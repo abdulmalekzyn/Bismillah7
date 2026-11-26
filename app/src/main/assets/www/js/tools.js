@@ -15,10 +15,12 @@ const Tools = (() => {
     ['toolListen', 'headphones', 'الاستماع والترديد', 'قارئ متقن مع تكرار الآية والمقطع'],
     ['toolRecite', 'mic', 'سمِّع وسجّل', 'أخفِ النص وسجّل تسميعك ثم طابقه'],
     ['toolMarks', 'bookmark', 'العلامات المرجعية', 'علاماتك مقسّمة كما تحب'],
+    ['toolQuiz', 'target', 'أيّ طريقة تناسبني؟', 'اختبار قصير يرشّح لك الطريقة والمقدار'],
+    ['reciterPick', 'headphones', 'القرّاء', 'شيوخك المفضّلون من أكثر من مئتي قارئ'],
     ['toolKhatma', 'book', 'ختمة التلاوة', 'تابع ختمتك وورد قراءتك اليومي'],
     ['toolSearch', 'search', 'البحث في المصحف', 'ابحث عن كلمة ولو بلا تشكيل'],
     ['toolTafsir', 'text', 'التفاسير', 'الطبري وابن كثير والبغوي والمختصر…'],
-    ['toolDownloads', 'download', 'التحميلات', 'تلاوات وتفاسير وطبعات دون إنترنت'],
+    ['toolDownloads', 'download', 'التنزيلات', 'نزّل التلاوات والتفاسير على هاتفك'],
     ['toolTimer', 'timer', 'مؤقّت التركيز', 'جلسة حفظ بلا مشتّتات'],
     ['toolGuide', 'book', 'دليل الطرق', 'شرح الحصون الخمسة وبقية الطرق'],
   ];
@@ -176,7 +178,7 @@ const Tools = (() => {
   const listen = () => UI.push('الاستماع والترديد', root => {
     const c = S().cfg, tasks = Plan.day().tasks.filter(t => !t.done);
     root.innerHTML = `<div class="pad">
-      <label class="fld">القارئ<select data-c="lsReciter">${RECITERS.map(([v, l]) => `<option value="${v}" ${v === c.reciter ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
+      <button class="tfsel" data-a="reciterPick"><span class="tic">${ic('headphones')}</span><span class="grow"><b style="display:block">${esc(Reciters.name(c.reciter))}</b><small class="mut">${esc(Reciters.sub(c.reciter))} — اضغط لتغيير القارئ</small></span>${ic('list')}</button>
       <p class="lbl">تكرار كل آية</p>${W.chips('lsEach', [[1, 'مرة'], [2, '٢'], [3, '٣'], [5, '٥'], [10, '١٠']], c.playRepeat)}
       <p class="lbl">تكرار المقطع كله</p>${W.chips('lsLoop', [[1, 'مرة'], [2, '٢'], [3, '٣'], [5, '٥'], [10, '١٠']], L.loop)}
       <p class="lbl">مهلة الترديد بعد كل آية</p>${W.chips('lsGap', [[0, 'بلا مهلة'], [1, 'بقدر الآية'], [2, 'ضعف الآية']], c.playGap)}

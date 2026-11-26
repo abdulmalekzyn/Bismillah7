@@ -104,7 +104,7 @@ const Store = (() => {
       newAmt: 1, dir: 'fwd', memDays: [1, 1, 1, 1, 0, 0, 1], // Sun..Sat
       nearPages: 20, farAmt: 20, tilawaAmt: 40, listenAmt: 10, repeat: 20, linkRepeat: 20,
       tracks: { tilawa: 1, listen: 1, weekly: 1, nightly: 1, pre: 1, new: 1, near: 1, far: 1, srs: 0, manzil: 0 },
-      reciter: 'Husary_64kbps', playRepeat: 1, playGap: 0,
+      reciter: 'Husary_64kbps', playRepeat: 1, playGap: 0, favRec: [], mq: {},
     },
     mem: new Array(Q.N).fill(0),
     ptr: { far: 0, tilawa: 0, listen: 0, manzil: 0 },

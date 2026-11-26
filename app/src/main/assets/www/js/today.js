@@ -74,6 +74,7 @@ const Today = (() => {
     </header>
     <section class="card quote">${quote()}</section>
     ${Khatma.card()}
+    ${!S.quiz && !S.ui.quizSeen ? `<div class="card quizcta" style="margin:12px 16px 0;width:auto">${ic('target')}<button class="grow" data-a="toolQuiz" style="text-align:start"><b style="display:block">جديد: أيّ طريقة تناسبني؟</b><small>٨ أسئلة عن حفظك ونسيانك ووقتك، ثم نرتّب لك الطرق كلها — والاختيار لك</small></button><button class="ib sm" data-a="quizDismiss" aria-label="إخفاء">${ic('x')}</button></div>` : ''}
     <button class="method-chip" data-a="methodInfo">${ic('layers')}<span>خطتك: <b>${Plan.METHODS[S.method].name}</b></span>${ic('next')}</button>`;
     if (!tasks.length) html += W.empty('star', 'لا أوراد اليوم', 'فعّل بعض الأوراد من الإعدادات، أو حدّد ما تحفظه لتظهر لك المراجعة.');
     const idx = tasks.map((t, i) => i);

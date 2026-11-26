@@ -6,6 +6,18 @@ const Mushaf = (() => {
   const adig = n => String(n).replace(/\d/g, d => AD[d]);
   const inCtx = g => !!R.ctx && R.ctx.ranges.some(([a, b]) => g >= a && g <= b);
   const ed = () => Editions.get(Store.S.ui.edition);
+  const tfOn = () => !!Store.S.ui.tfView && !R.hide; // tafsir under each ayah (not while reciting from memory)
+  const fillTafsir = async () => {
+    if (!tfOn() || !isText()) return;
+    const p = R.page, slug = Store.S.ui.tfLine || 'ar-tafsir-muyassar', [a, b] = Q.pageRange(p);
+    for (let g = a; g <= b; g++) {
+      let html;
+      try { const x = await Tafsir.ayah(slug, g); html = !x.txt ? '' : x.same ? esc(x.txt) : `<i>انظر تفسير الآية ${num(x.from)}</i>`; }
+      catch (e) { html = g === a ? '<i>تعذّر جلب التفسير — تحقّق من الإنترنت أو نزّله من «التنزيلات»</i>' : ''; }
+      if (R.page !== p) return;
+      const el = $('#tfl-' + g); if (el) el.innerHTML = html;
+    }
+  };
   const isText = () => ed().id === 'text';
 
   const pageHtml = p => {
@@ -22,6 +34,7 @@ const Mushaf = (() => {
       const hl = inCtx(g), hd = R.hide && (!R.ctx || hl) && !R.rv.has(g), mk = S.marks[g];
       const cls = ['ay', S.mem[g] ? 'mem' : '', hl ? 'hl' : '', hd ? 'hd' : '', R.hide === 2 ? 'h2' : '', mk ? (mk === S.cats.marks[0] ? 'mk-e' : 'mk-m') : '', noted.has(g) ? 'nt' : '', Player.cur() === g ? 'playing' : ''].join(' ');
       h += `<span class="${cls}" data-g="${g}" data-a="ayTap"><span class="fw">${esc(fw)}</span><span class="rs">${esc(rest)}</span> <span class="aend" data-a="ayNum" data-g="${g}">${adig(r.a)}</span></span> `;
+      if (tfOn()) h += `<span class="tfl" id="tfl-${g}" data-a="tflTap" data-g="${g}"></span>`;
     }
     return h;
   };
@@ -77,7 +90,7 @@ const Mushaf = (() => {
       <div class="mtools" id="mtools">${tools()}</div>`;
     Store.S.ui.page = R.page; Store.save();
     swipe($('#mwrap'));
-    if (!isText()) { zoomer = Zoom.attach($('#mwrap'), $('#pbox')); loadImage(); } else zoomer = null;
+    if (!isText()) { zoomer = Zoom.attach($('#mwrap'), $('#pbox')); loadImage(); } else { zoomer = null; fillTafsir(); }
   };
   const update = () => { if (UI.tab === 'mushaf' && !UI.depth) { const y = $('#mwrap') ? $('#mwrap').scrollTop : 0; UI.render(); if ($('#mwrap')) $('#mwrap').scrollTop = y; } };
   const goPage = p => { R.page = Math.max(1, Math.min(Q.NP, p)); if (UI.tab === 'mushaf' && !UI.depth) UI.render(); };
@@ -116,15 +129,20 @@ const Mushaf = (() => {
   Act.mKhHere = () => { Khatma.advance(R.page); if (Store.S.khatma) goPage(R.page + 1); else { R.kh = false; update(); } };
   Act.mKhGo = () => goPage(Store.S.khatma.page);
   Act.mKhClose = () => { R.kh = false; update(); };
-  Act.mTafsir = () => Tafsir.open(R.ctx ? R.ctx.ranges[0][0] : Q.pageRange(R.page)[0]);
+  Act.mTafsir = () => Tafsir.picker(R.ctx ? R.ctx.ranges[0][0] : Q.pageRange(R.page)[0]);
+  Act.tflTap = el => Tafsir.open(+el.dataset.g);
 
   /* view: edition + font size */
   Act.mView = () => {
     const cur = ed().id;
     UI.sheet(`<h3>طبعة العرض</h3><div class="col gap">${Editions.LIST.map(e => `<button class="mcard ${e.id === cur ? 'on' : ''}" data-a="mEdSet" data-v="${e.id}"><b>${e.name}</b><p>${e.note || `صور الصفحات — تُجلب عند التصفح أو تُحمَّل كاملة (≈ ${num(e.mb)} م.ب)${e.other ? ' · ترقيم صفحاتها قد يخالف خطة الحفظ' : ''}`}</p></button>`).join('')}</div>
-      ${isText() ? `<p class="lbl">حجم الخط</p>${W.chips('mFontSet', [[20, 'صغير'], [23, 'متوسط'], [26, 'كبير'], [30, 'أكبر'], [34, 'الأكبر']], Store.S.ui.font)}` : '<p class="mut sm">في الطبعات المصوّرة: كبّر بإصبعين أو بالضغط مرتين، واضغط الصفحة لاختيار آية.</p>'}
+      ${isText() ? `<p class="lbl">ربط المصحف بالتفسير</p><div class="row"><label class="sw"><input type="checkbox" data-c="mTfView" ${Store.S.ui.tfView ? 'checked' : ''}><i></i></label><span class="grow">اعرض تفسيرًا مختصرًا تحت كل آية</span></div>
+      ${Store.S.ui.tfView ? `<select data-c="mTfLine">${Tafsir.LIST.filter(t => t[2] !== 'rabt').concat(Tafsir.LIST.filter(t => t[0] === 'nazam-al-durar-al-biqa-i')).map(([v, n]) => `<option value="${v}" ${v === (Store.S.ui.tfLine || 'ar-tafsir-muyassar') ? 'selected' : ''}>${n}</option>`).join('')}</select>` : ''}
+      <p class="lbl">حجم الخط</p>${W.chips('mFontSet', [[20, 'صغير'], [23, 'متوسط'], [26, 'كبير'], [30, 'أكبر'], [34, 'الأكبر']], Store.S.ui.font)}` : '<p class="mut sm">في الطبعات المصوّرة: كبّر بإصبعين أو بالضغط مرتين، واضغط الصفحة لاختيار آية.</p>'}
       <div class="row gap"><button class="btn grow" data-a="toolDownloads">${ic('download')} التحميلات</button><button class="btn pri grow" data-a="sheetClose">تم</button></div>`);
   };
+  Chg.mTfView = el => { Store.S.ui.tfView = el.checked; Store.save(); Act.mView(); update(); };
+  Chg.mTfLine = el => { Store.S.ui.tfLine = el.value; Store.save(); update(); };
   Act.mEdSet = el => { Store.S.ui.edition = el.dataset.v; if (el.dataset.v !== 'text') R.hide = 0; Store.save(); UI.closeSheet(); update(); };
   Act.mFontSet = el => { Store.S.ui.font = +el.dataset.v; Store.save(); UI.theme(); Act.mView(); };
   let imgTap = 0, imgLast = 0;
@@ -159,7 +177,7 @@ const Mushaf = (() => {
       </div>
       ${notes.map(n => `<div class="mini-note" data-a="noteEdit" data-id="${n.id}"><b>${esc(n.title || 'ملاحظة')}</b><p>${esc(n.text)}</p></div>`).join('')}`);
   };
-  Act.ayTafsir = el => { UI.closeSheet(); Tafsir.open(+el.dataset.g); };
+  Act.ayTafsir = el => Tafsir.picker(+el.dataset.g);
   Act.ayPlay = el => { UI.closeSheet(); Player.play([[+el.dataset.g, +el.dataset.g]], { each: 3 }); };
   Act.ayCount = el => { UI.closeSheet(); Tools.counter({ ranges: [[+el.dataset.g, +el.dataset.g]] }); };
   Act.ayNote = el => { UI.closeSheet(); Journal.editNote(null, +el.dataset.g); };

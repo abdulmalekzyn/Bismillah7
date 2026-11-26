@@ -161,17 +161,36 @@ const Editions = (() => {
 /* ---------- tafsir ---------- */
 const Tafsir = (() => {
   const BASE = 'https://raw.githubusercontent.com/spa5k/tafsir_api/main/tafsir/';
+  // g: 'hifz' short tafsirs that help memorise, 'rabt' references that help link verses, 'lugha' words & grammar
   const LIST = [
-    ['ar-tafsir-al-mukhtasar', 'المختصر في التفسير'], ['ar-tafsir-muyassar', 'التفسير الميسَّر'], ['ar-tafseer-al-saddi', 'تفسير السعدي'],
-    ['ar-tafsir-ibn-kathir', 'تفسير ابن كثير'], ['ar-tafsir-al-tabari', 'تفسير الطبري'], ['ar-tafsir-al-baghawi', 'تفسير البغوي'],
-    ['ar-tafseer-al-qurtubi', 'تفسير القرطبي'], ['ar-tafsir-al-jalalayn', 'تفسير الجلالين'], ['ar-tafseer-tahrir-al-tanwir', 'التحرير والتنوير (ابن عاشور)'],
-    ['ar-tafsir-al-wasit', 'التفسير الوسيط (طنطاوي)'], ['adwa-al-bayan', 'أضواء البيان (الشنقيطي)'], ['fath-al-qadir-al-shawkani', 'فتح القدير (الشوكاني)'],
-    ['tafsir-ibn-al-jawzi', 'زاد المسير (ابن الجوزي)'], ['tafsir-ibn-uthaymeen', 'تفسير ابن عثيمين'],
-    ['asseraj-fi-bayan-gharib-alquran', 'السراج في بيان غريب القرآن'], ['al-i-rab-al-muyassar', 'الإعراب الميسَّر'],
+    ['ar-tafsir-al-mukhtasar', 'المختصر في التفسير', 'hifz', 'مختصر واضح، يبدأ كل سورة بمقاصدها فيعين على تصوّر موضوعها'],
+    ['ar-tafsir-muyassar', 'التفسير الميسَّر', 'hifz', 'معنى الآية بعبارة سهلة قصيرة — مناسب قبل الحفظ مباشرة'],
+    ['ar-tafseer-al-saddi', 'تفسير السعدي', 'hifz', 'معانٍ وفوائد سلسة تقرّب الآية إلى القلب'],
+    ['ar-tafsir-al-jalalayn', 'تفسير الجلالين', 'hifz', 'شرح موجز ملاصق للفظ الآية'],
+    ['al-wajiz-wahidi', 'الوجيز للواحدي', 'hifz', 'من أوجز التفاسير وأقدمها'],
+    ['al-muyassar-fi-al-gharib', 'الميسَّر في غريب القرآن', 'lugha', 'معاني الكلمات الغريبة في الآية — يمنع حفظ ما لا تفهم'],
+    ['asseraj-fi-bayan-gharib-alquran', 'السراج في بيان غريب القرآن', 'lugha', 'معاني المفردات بإيجاز'],
+    ['al-i-rab-al-muyassar', 'الإعراب الميسَّر', 'lugha', 'إعراب مبسّط يضبط حركات الكلمات'],
+    ['nazam-al-durar-al-biqa-i', 'نظم الدرر في تناسب الآيات والسور (البقاعي)', 'rabt', 'أوسع كتاب في وجه اتصال كل آية بما قبلها — أصل في ربط الآيات'],
+    ['ar-tafseer-tahrir-al-tanwir', 'التحرير والتنوير (ابن عاشور)', 'rabt', 'يعتني بالمناسبة بين الآيات ومقاصد السور'],
+    ['ar-tafsir-ibn-kathir', 'تفسير ابن كثير', 'rabt', 'يفسّر القرآن بالقرآن فيربط الآية بنظائرها'],
+    ['adwa-al-bayan', 'أضواء البيان (الشنقيطي)', 'rabt', 'تفسير القرآن بالقرآن — يجمع المواضع المتشابهة'],
+    ['tadabbur-wa-amal', 'تدبّر وعمل', 'rabt', 'وقفات تدبّرية وعملية تثبّت المعنى'],
+    ['ar-tafsir-al-tabari', 'تفسير الطبري', 'rabt', 'المرجع الأم بالمأثور'],
+    ['ar-tafsir-al-baghawi', 'تفسير البغوي', 'rabt', 'تفسير بالمأثور متوسط الحجم'],
+    ['ar-tafseer-al-qurtubi', 'تفسير القرطبي', 'rabt', 'الجامع لأحكام القرآن'],
+    ['ar-tafsir-al-wasit', 'التفسير الوسيط (طنطاوي)', 'rabt', 'تفسير معاصر مفصّل'],
+    ['fath-al-qadir-al-shawkani', 'فتح القدير (الشوكاني)', 'rabt', 'يجمع بين الرواية والدراية'],
+    ['tafsir-ibn-al-jawzi', 'زاد المسير (ابن الجوزي)', 'rabt', 'يجمع الأقوال باختصار'],
+    ['tafsir-ibn-uthaymeen', 'تفسير ابن عثيمين', 'rabt', 'فوائد مستنبطة من الآيات'],
   ];
-  const name = slug => (LIST.find(t => t[0] === slug) || ['', slug])[1];
+  const GROUPS = [['hifz', 'تعين على الحفظ', 'قصيرة وسهلة، اقرأها قبل حفظ المقطع ليثبت بفهم'], ['lugha', 'المفردات والإعراب', 'لضبط معاني الكلمات وحركاتها'], ['rabt', 'مراجع تعين على الربط والفهم', 'لربط الآية بما قبلها وبنظائرها، وفهم مقاصد السورة']];
+  const info = slug => LIST.find(t => t[0] === slug) || LIST[0];
+  const name = slug => info(slug)[1];
+  const SHORT = { 'nazam-al-durar-al-biqa-i': 'نظم الدرر', 'ar-tafseer-tahrir-al-tanwir': 'ابن عاشور', 'ar-tafsir-ibn-kathir': 'ابن كثير', 'adwa-al-bayan': 'أضواء البيان', 'ar-tafsir-al-mukhtasar': 'المختصر', 'ar-tafsir-muyassar': 'الميسَّر', 'ar-tafseer-al-saddi': 'السعدي', 'ar-tafsir-al-jalalayn': 'الجلالين', 'al-muyassar-fi-al-gharib': 'غريب القرآن', 'asseraj-fi-bayan-gharib-alquran': 'السراج', 'al-i-rab-al-muyassar': 'الإعراب' };
+  const short = slug => SHORT[slug] || name(slug).split(' (')[0].replace('تفسير ', '');
   const key = (slug, s) => `tf/${slug}/${String(s + 1).padStart(3, '0')}`;
-  const clean = t => String(t || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n').replace(/<[^>]+>/g, '').trim();
+  const clean = t => String(t || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n').replace(/<[^>]+>/g, '').replace(/\(p-[\d٠-٩]+\)/g, '').trim(); // drop printed-page markers
   const fetchSurah = async (slug, s) => {
     const r = await fetch(`${BASE}${slug}/${s + 1}.json`); if (!r.ok) throw new Error('http ' + r.status);
     const raw = await r.json(), arr = raw.ayahs || raw, out = new Array(Q.SU[s].count).fill('');
@@ -179,6 +198,12 @@ const Tafsir = (() => {
     await Blobs.put(key(slug, s), out); return out;
   };
   const surah = async (slug, s) => (await Blobs.get(key(slug, s)).catch(() => null)) || fetchSurah(slug, s);
+  // text for one ayah; grouped ayahs are explained with an earlier one
+  const ayah = async (slug, g) => {
+    const r = Q.ref(g), arr = await surah(slug, r.s);
+    let a = r.a - 1; while (a > 0 && !arr[a]) a--;
+    return { txt: arr[a] || '', from: a + 1, same: a === r.a - 1 };
+  };
   const count = slug => Blobs.keys(`tf/${slug}/`).then(k => k.length).catch(() => 0);
   const download = async (slug, only) => {
     const have = new Set(await Blobs.keys(`tf/${slug}/`).catch(() => []));
@@ -187,37 +212,47 @@ const Tafsir = (() => {
     DL.run('tf:' + slug, name(slug), items, s => fetchSurah(slug, s));
   };
   const remove = slug => Blobs.delPrefix(`tf/${slug}/`);
+  const paras = t => t.split(/\n+/).map(p => `<p>${esc(p)}</p>`).join('');
+
+  /* quick picker: tap an ayah → choose a tafsir */
+  const picker = (g, here) => { // here: already on the tafsir screen → update it instead of opening another
+    const cur = Store.S.ui.tafsir;
+    UI.sheet(`<h3>${ic('text')} اختر التفسير</h3><small class="mut">${F.ayahRef(g)}</small>
+      ${GROUPS.map(([k, t, d]) => `<p class="lbl">${t}</p><p class="mut sm" style="margin-top:-4px">${d}</p><div class="col gap">${LIST.filter(x => x[2] === k).map(([slug, n, , h]) => `<button class="mcard ${slug === cur ? 'on' : ''}" data-a="tfPickGo" data-v="${slug}" data-g="${g}" data-here="${here ? 1 : ''}"><b>${n}</b><p>${h}</p></button>`).join('')}</div>`).join('')}`);
+  };
+  Act.tfPickGo = el => { Store.S.ui.tafsir = el.dataset.v; Store.save(); UI.closeSheet(); if (el.dataset.here) UI.refresh(); else open(+el.dataset.g); };
 
   const V = { g: 0 };
   const body = async root => {
-    const slug = Store.S.ui.tafsir, r = Q.ref(V.g), box = $('#tf-body', root); if (!box) return;
+    const slug = Store.S.ui.tafsir, g = V.g, box = $('#tf-body', root); if (!box) return;
     box.innerHTML = '<p class="mut c">جارٍ التحميل…</p>';
     try {
-      const arr = await surah(slug, r.s);
-      if (Q.ref(V.g).a !== r.a || Store.S.ui.tafsir !== slug) return;
-      let a = r.a - 1; while (a > 0 && !arr[a]) a--; // grouped ayahs are explained with an earlier one
-      const txt = arr[a];
-      box.innerHTML = txt ? `${a !== r.a - 1 ? `<p class="tag">تفسير هذه الآية مذكور مع الآية ${num(a + 1)}</p>` : ''}${txt.split(/\n+/).map(p => `<p>${esc(p)}</p>`).join('')}` : '<p class="mut c">لا يوجد تفسير لهذه الآية في هذا الكتاب.</p>';
-    } catch (e) { box.innerHTML = `<div class="empty">${ic('download')}<b>تعذّر جلب التفسير</b><p>تحقّق من اتصال الإنترنت، أو حمّل هذا التفسير من «التحميلات» ليعمل دون إنترنت.</p></div>`; }
+      const x = await ayah(slug, g);
+      if (V.g !== g || Store.S.ui.tafsir !== slug) return;
+      box.innerHTML = x.txt ? `${x.same ? '' : `<p class="tag">تفسير هذه الآية مذكور مع الآية ${num(x.from)}</p>`}${paras(x.txt)}` : '<p class="mut c">لا يوجد تفسير لهذه الآية في هذا الكتاب.</p>';
+    } catch (e) { box.innerHTML = `<div class="empty">${ic('download')}<b>تعذّر جلب التفسير</b><p>تحقّق من اتصال الإنترنت، أو نزّل هذا التفسير من «التنزيلات» ليعمل دون إنترنت.</p></div>`; }
   };
   const open = g => {
     V.g = g == null ? Q.pageRange(Mushaf.R.page)[0] : g;
     UI.push('التفسير', root => {
+      const t = info(Store.S.ui.tafsir), grp = GROUPS.find(x => x[0] === t[2]);
       root.innerHTML = `<div class="pad"><small class="mut">${F.ayahRef(V.g)} · صفحة ${num(Q.pageOf[V.g])}</small><p class="qprev">${W.ayah(V.g)}</p>
-        <select data-c="tfPick">${LIST.map(([v, l]) => `<option value="${v}" ${v === Store.S.ui.tafsir ? 'selected' : ''}>${l}</option>`).join('')}</select>
+        <button class="tfsel" data-a="tfPicker"><span class="tag">${grp[1]}</span><b class="grow">${t[1]}</b>${ic('list')}</button>
+        <div class="chips mt8">${LIST.filter(x => x[2] === t[2]).slice(0, 5).map(([slug, n]) => `<button class="chip ${slug === t[0] ? 'on' : ''}" data-a="tfQuick" data-v="${slug}">${short(slug)}</button>`).join('')}</div>
         <div class="tfbody" id="tf-body"></div>
-        <div class="row gap mt8"><button class="btn grow" data-a="tfStep" data-v="-1">${ic('prev')} السابقة</button><button class="btn" data-a="tfNote">${ic('edit')}</button><button class="btn" data-a="tfGo">${ic('book')}</button><button class="btn grow" data-a="tfStep" data-v="1">التالية ${ic('next')}</button></div>
-        <button class="btn grow mt8" data-a="tfSave">${ic('download')} حمّل تفسير هذه السورة ليعمل دون إنترنت</button></div><div class="sp"></div>`;
+        <div class="row gap mt8"><button class="btn grow" data-a="tfStep" data-v="-1">${ic('prev')} السابقة</button><button class="btn" data-a="tfNote" aria-label="ملاحظة">${ic('edit')}</button><button class="btn" data-a="tfGo" aria-label="المصحف">${ic('book')}</button><button class="btn grow" data-a="tfStep" data-v="1">التالية ${ic('next')}</button></div>
+        <button class="btn grow mt8" data-a="tfSave">${ic('download')} نزّل تفسير هذه السورة ليعمل دون إنترنت</button></div><div class="sp"></div>`;
       body(root);
     });
   };
-  Chg.tfPick = el => { Store.S.ui.tafsir = el.value; Store.save(); body(document); };
+  Act.tfPicker = () => picker(V.g, true);
+  Act.tfQuick = el => { Store.S.ui.tafsir = el.dataset.v; Store.save(); UI.refresh(); };
   Act.tfStep = el => { V.g = Math.max(0, Math.min(Q.N - 1, V.g + +el.dataset.v)); UI.render(); };
   Act.tfNote = () => Journal.editNote(null, V.g);
   Act.tfGo = () => Mushaf.open({ ranges: [[V.g, V.g]], title: 'آية التفسير' });
   Act.tfSave = () => download(Store.S.ui.tafsir, Q.ref(V.g).s);
   Act.toolTafsir = () => open(null);
-  return { LIST, name, open, count, download, remove };
+  return { LIST, GROUPS, name, info, open, picker, ayah, count, download, remove };
 })();
 
 /* ---------- search (typed without tashkeel) ---------- */
@@ -317,63 +352,99 @@ const Khatma = (() => {
 /* ---------- downloads screen ---------- */
 const Downloads = (() => {
   const A = { kind: 'surah', n: 0 };
-  const audioInfo = rec => { try { return Native && Native.dirInfo ? JSON.parse(Native.dirInfo('audio/' + rec)) : null; } catch (e) { return null; } };
-  const audioHtml = () => {
-    const rec = Store.S.cfg.reciter;
-    if (!(Native && Native.dlStart)) return '<p class="mut">تحميل التلاوات متاح داخل تطبيق أندرويد.</p>';
-    const inf = audioInfo(rec) || { n: 0, bytes: 0 };
-    const opts = A.kind === 'surah' ? Q.SU.map((s, i) => `<option value="${i}" ${i === A.n ? 'selected' : ''}>${num(i + 1)}. ${s.name}</option>`).join('')
-      : A.kind === 'juz' ? Array.from({ length: 30 }, (_, i) => `<option value="${i}" ${i === A.n ? 'selected' : ''}>الجزء ${num(i + 1)}</option>`).join('') : '';
-    return `<label class="fld" style="margin-top:0">القارئ<select data-c="dlReciter">${RECITERS.map(([v, l]) => `<option value="${v}" ${v === rec ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-      <p class="lbl">ماذا تحمّل؟</p>${W.chips('dlKind', [['surah', 'سورة'], ['juz', 'جزء'], ['all', 'القرآن كاملًا']], A.kind)}
-      ${opts ? `<select class="mt8" data-c="dlNum">${opts}</select>` : '<p class="mut sm mt8">القرآن كاملًا ٦٢٣٦ ملفًا وقد يتجاوز حجمه ١ غيغابايت؛ يُفضَّل اتصال Wi‑Fi وإبقاء التطبيق مفتوحًا.</p>'}
-      <button class="btn pri grow mt8" data-a="dlAudio">${ic('download')} حمّل التلاوة</button><div id="dl-au">${DL.bar('au:' + rec)}</div>
-      <p class="mut sm mt8">المحمَّل لهذا القارئ: ${num(inf.n)} آية (${F.size(inf.bytes)}). ما حُمّل يُشغَّل تلقائيًا دون إنترنت.</p>
-      ${inf.n ? `<button class="btn sm danger" data-a="dlAudioDel">${ic('trash')} حذف تلاوات هذا القارئ</button>` : ''}`;
+  const S = () => Store.S;
+  const audioInfo = rec => { try { return Native && Native.dirInfo ? JSON.parse(Native.dirInfo('audio/' + Reciters.folder(rec))) : null; } catch (e) { return null; } };
+  const units = rec => { // what the chosen scope means for this reciter
+    if (Reciters.isSurah(rec)) {
+      let ss = [];
+      if (A.kind === 'surah') ss = [A.n];
+      else if (A.kind === 'juz') { const [a, b] = Q.juzRange(A.n + 1); for (let s = Q.surahOf[a]; s <= Q.surahOf[b]; s++) ss.push(s); }
+      else for (let s = 0; s < 114; s++) ss.push(s);
+      return ss.filter(s => Reciters.avail(rec, s)).map(s => ({ s }));
+    }
+    const r = A.kind === 'surah' ? Q.surahRange(A.n) : A.kind === 'juz' ? Q.juzRange(A.n + 1) : [0, Q.N - 1];
+    const out = []; for (let g = r[0]; g <= r[1]; g++) out.push({ g }); return out;
   };
-  const row = (kind, id, title, sub, n, total) => `<div class="trow"><div class="row"><div class="grow"><b>${title}</b><small class="mut" style="display:block">${sub}${n ? ` · المحمَّل ${num(n)}/${num(total)}` : ''}</small></div>
+  const audioHtml = () => {
+    const rec = S().cfg.reciter;
+    if (!(Native && Native.dlStart)) return '<p class="mut">تنزيل التلاوات يعمل داخل تطبيق أندرويد.</p>';
+    const inf = audioInfo(rec) || { n: 0, bytes: 0 }, surahType = Reciters.isSurah(rec);
+    const opts = A.kind === 'surah' ? Q.SU.map((s, i) => `<option value="${i}" ${i === A.n ? 'selected' : ''} ${Reciters.avail(rec, i) ? '' : 'disabled'}>${num(i + 1)}. ${s.name}${Reciters.avail(rec, i) ? '' : ' (غير مسجّلة)'}</option>`).join('')
+      : A.kind === 'juz' ? Array.from({ length: 30 }, (_, i) => `<option value="${i}" ${i === A.n ? 'selected' : ''}>الجزء ${num(i + 1)}</option>`).join('') : '';
+    return `<button class="tfsel" data-a="reciterPick"><span class="tic">${ic('headphones')}</span><span class="grow"><b style="display:block">${esc(Reciters.name(rec))}</b><small class="mut">${esc(Reciters.sub(rec))} — اضغط لتغيير القارئ</small></span>${ic('list')}</button>
+      <p class="lbl">ماذا تنزّل؟</p>${W.chips('dlKind', [['surah', 'سورة'], ['juz', 'جزء'], ['all', 'القرآن كاملًا']], A.kind)}
+      ${opts ? `<select class="mt8" data-c="dlNum">${opts}</select>` : `<p class="mut sm mt8">القرآن كاملًا ${surahType ? '١١٤ ملفًا' : '٦٢٣٦ ملفًا'} وقد يتجاوز حجمه ${surahType ? '٥٠٠ ميغابايت' : '١ غيغابايت'}؛ يُفضَّل اتصال Wi‑Fi وإبقاء التطبيق مفتوحًا.</p>`}
+      ${surahType && A.kind === 'juz' ? '<p class="mut sm">هذا القارئ مسجَّل سورًا كاملة، فتُنزَّل السور التي يقع فيها الجزء.</p>' : ''}
+      <button class="btn pri grow mt8" data-a="dlAudio">${ic('download')} نزّل التلاوة</button><div id="dl-au">${DL.bar('au:' + rec)}</div>
+      <p class="mut sm mt8">المنزَّل لهذا القارئ: ${num(inf.n)} ملف (${F.size(inf.bytes)}). ما نُزّل يُشغَّل تلقائيًا دون إنترنت.</p>
+      ${inf.n ? `<div class="row gap"><button class="btn sm grow" data-a="dlExport">${ic('folder')} احفظ نسخة في ذاكرة الهاتف</button><button class="btn sm danger" data-a="dlAudioDel">${ic('trash')} حذف</button></div><div id="dl-ex"></div>` : ''}`;
+  };
+  const row = (kind, id, title, sub, n, total) => `<div class="trow"><div class="row"><div class="grow"><b>${title}</b><small class="mut" style="display:block">${sub}${n ? ` · المنزَّل ${num(n)}/${num(total)}` : ''}</small></div>
     ${n >= total ? `<span class="tag">${ic('check')} كامل</span>` : `<button class="btn sm" data-a="dlGet" data-k="${kind}" data-id="${id}">${ic('download')}</button>`}
     ${n ? `<button class="ib sm" data-a="dlDel" data-k="${kind}" data-id="${id}">${ic('trash')}</button>` : ''}</div><div id="dl-${kind}-${id.replace(/\W/g, '_')}">${DL.bar(kind + ':' + id)}</div></div>`;
+  let tab = 'audio';
   const screen = async root => {
-    root.innerHTML = `<div class="pad col gap"><section class="card"><h3>${ic('headphones')} التلاوات الصوتية</h3><div id="dl-audio">${audioHtml()}</div></section>
-      <section class="card"><h3>${ic('text')} التفاسير</h3><p class="mut sm">يُحمَّل التفسير كاملًا (١١٤ سورة). الكتب المطوّلة كالطبري والقرطبي كبيرة الحجم.</p><div id="dl-tf"><p class="mut">…</p></div></section>
-      <section class="card"><h3>${ic('image')} طبعات المصحف</h3><p class="mut sm">٦٠٤ صفحات مصوّرة لكل طبعة. اختر طبعة العرض من زر «العرض» في المصحف.</p><div id="dl-pg"><p class="mut">…</p></div></section>
-      <p class="mut sm c">المصادر: التلاوات من EveryAyah.com، والتفاسير من مستودع tafsir_api (بيانات quran.com وQUL)، وصور الصفحات من QuranHub.</p></div><div class="sp"></div>`;
-    const tf = await Promise.all(Tafsir.LIST.map(async ([s, n]) => row('tf', s, n, 'تفسير', await Tafsir.count(s), 114)));
+    root.innerHTML = `<div class="pad"><div class="seg">${[['audio', 'التلاوات'], ['tf', 'التفاسير'], ['pg', 'طبعات المصحف']].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-a="dlTab" data-v="${k}">${l}</button>`).join('')}</div>
+      <div class="col gap mt8" id="dl-main"></div>
+      <p class="mut sm c mt8">المصادر: التلاوات من EveryAyah.com وMP3Quran.net، والتفاسير من مستودع tafsir_api (بيانات quran.com وQUL)، وصور الصفحات من QuranHub.</p></div><div class="sp"></div>`;
+    const m = $('#dl-main', root);
+    if (tab === 'audio') { m.innerHTML = `<section class="card"><h3>${ic('headphones')} تنزيل التلاوات على الهاتف</h3><div id="dl-audio">${audioHtml()}</div></section>`; return; }
+    if (tab === 'tf') {
+      m.innerHTML = '<p class="mut">…</p>';
+      const rows = await Promise.all(Tafsir.LIST.map(async ([sl, n, g]) => [g, row('tf', sl, n, 'تفسير', await Tafsir.count(sl), 114)]));
+      if ($('#dl-main')) $('#dl-main').innerHTML = Tafsir.GROUPS.map(([k, t]) => `<section class="card"><h3>${t}</h3>${rows.filter(r => r[0] === k).map(r => r[1]).join('')}</section>`).join('') + '<p class="mut sm">الكتب المطوّلة كالطبري والقرطبي ونظم الدرر كبيرة الحجم.</p>';
+      return;
+    }
+    m.innerHTML = '<p class="mut">…</p>';
     const pg = await Promise.all(Editions.LIST.filter(e => e.ext).map(async e => row('pg', e.id, e.name, `≈ ${num(e.mb)} م.ب${e.other ? ' · ترقيم الصفحات قد يخالف خطة الحفظ' : ''}`, await Editions.count(e.id), 604)));
-    if ($('#dl-tf', root)) { $('#dl-tf', root).innerHTML = tf.join(''); $('#dl-pg', root).innerHTML = pg.join(''); }
+    if ($('#dl-main')) $('#dl-main').innerHTML = `<section class="card"><p class="mut sm">٦٠٤ صفحات مصوّرة لكل طبعة. اختر طبعة العرض من زر «العرض» في المصحف.</p>${pg.join('')}</section>`;
   };
-  Act.toolDownloads = () => { UI.closeSheet(); UI.push('التحميلات', screen); };
+  const open = () => { UI.closeSheet(); tab = 'audio'; UI.push('التنزيلات', screen); };
+  Act.toolDownloads = open;
+  Act.dlTab = el => { tab = el.dataset.v; UI.refresh(); };
   Act.dlGet = el => { if (el.dataset.k === 'tf') Tafsir.download(el.dataset.id); else Editions.download(el.dataset.id); };
-  Act.dlDel = el => UI.confirm('حذف هذا المحتوى المحمَّل من الجهاز؟', 'حذف', async () => { DL.stop(el.dataset.k + ':' + el.dataset.id); await (el.dataset.k === 'tf' ? Tafsir.remove(el.dataset.id) : Editions.remove(el.dataset.id)); UI.refresh(); }, true);
-  Chg.dlReciter = el => { Store.S.cfg.reciter = el.value; Store.save(); Player.restart(); $('#dl-audio').innerHTML = audioHtml(); };
-  Act.dlKind = el => { A.kind = el.dataset.v; A.n = 0; $('#dl-audio').innerHTML = audioHtml(); };
+  Act.dlDel = el => UI.confirm('حذف هذا المحتوى المنزَّل من الجهاز؟', 'حذف', async () => { DL.stop(el.dataset.k + ':' + el.dataset.id); await (el.dataset.k === 'tf' ? Tafsir.remove(el.dataset.id) : Editions.remove(el.dataset.id)); UI.refresh(); }, true);
+  const redraw = () => { const el = $('#dl-audio'); if (el) el.innerHTML = audioHtml(); };
+  Act.dlKind = el => { A.kind = el.dataset.v; A.n = 0; if (A.kind === 'surah') { const rec = S().cfg.reciter; while (A.n < 113 && !Reciters.avail(rec, A.n)) A.n++; } redraw(); };
   Chg.dlNum = el => { A.n = +el.value; };
   Act.dlAudio = () => {
-    const rec = Store.S.cfg.reciter, r = A.kind === 'surah' ? Q.surahRange(A.n) : A.kind === 'juz' ? Q.juzRange(A.n + 1) : [0, Q.N - 1];
-    const items = []; for (let g = r[0]; g <= r[1]; g++) items.push({ u: Player.remote(rec, g), p: Player.local(rec, g) });
-    const go = () => { const id = 'au:' + rec; DL.jobs[id] = { label: Player.recName(), total: items.length, done: 0, fail: 0, on: true }; Native.dlStart(id, JSON.stringify(items)); $('#dl-audio').innerHTML = audioHtml(); };
-    if (A.kind === 'all') UI.confirm('تحميل القرآن كاملًا بصوت هذا القارئ؟ الحجم كبير ويستغرق وقتًا.', 'ابدأ التحميل', go); else go();
+    const rec = S().cfg.reciter, us = units(rec);
+    if (!us.length) { UI.toast('لا توجد ملفات مسجّلة لهذا الاختيار'); return; }
+    const items = us.map(u => ({ u: Reciters.remote(rec, u), p: Reciters.local(rec, u) }));
+    const go = () => { const id = 'au:' + rec; DL.jobs[id] = { label: Reciters.name(rec), total: items.length, done: 0, fail: 0, on: true }; Native.dlStart(id, JSON.stringify(items)); redraw(); };
+    if (A.kind === 'all') UI.confirm('تنزيل القرآن كاملًا بصوت هذا القارئ؟ الحجم كبير ويستغرق وقتًا.', 'ابدأ التنزيل', go); else go();
   };
-  Act.dlAudioDel = () => UI.confirm('حذف كل التلاوات المحمَّلة لهذا القارئ؟', 'حذف', () => { Native.deleteDir('audio/' + Store.S.cfg.reciter); $('#dl-audio').innerHTML = audioHtml(); }, true);
+  Act.dlAudioDel = () => UI.confirm('حذف كل التلاوات المنزَّلة لهذا القارئ من التطبيق؟', 'حذف', () => { Native.deleteDir('audio/' + Reciters.folder(S().cfg.reciter)); redraw(); }, true);
+  Act.dlExport = () => {
+    if (!(Native && Native.exportDir)) return;
+    const rec = S().cfg.reciter;
+    UI.confirm(`نسخ تلاوات «${Reciters.name(rec)}» المنزَّلة إلى مجلد الموسيقى في الهاتف (Music/حصون الحفظ) لتستمع إليها بأي مشغّل؟`, 'انسخ', () => {
+      if (!Native.exportDir('audio/' + Reciters.folder(rec), Reciters.name(rec))) UI.toast('النسخ إلى ذاكرة الهاتف يتطلب أندرويد ١٠ فأحدث');
+    });
+  };
+  window.onExport = (done, total, fin) => {
+    const el = $('#dl-ex'); if (el) el.innerHTML = fin ? '' : `<div class="dlp"><div class="prog"><i style="width:${total ? done / total * 100 : 0}%"></i></div><small class="mut">نسخ ${num(done)} / ${num(total)}</small></div>`;
+    if (fin) UI.toast(`نُسخ ${num(done)} ملف إلى Music/حصون الحفظ`);
+  };
   document.addEventListener('dlchange', e => {
-    const id = e.detail, j = DL.get(id), [kind, rest] = [id.slice(0, 2), id.slice(3)];
-    if (kind === 'au') { const el = $('#dl-au'); if (el) { if (j.on) el.innerHTML = DL.bar(id); else $('#dl-audio').innerHTML = audioHtml(); } return; }
+    const id = e.detail, j = DL.get(id), kind = id.slice(0, 2), rest = id.slice(3);
+    if (kind === 'au') { const el = $('#dl-au'); if (el) { if (j.on) el.innerHTML = DL.bar(id); else redraw(); } return; }
     const el = $(`#dl-${kind}-${rest.replace(/\W/g, '_')}`);
     if (el) { if (j.on) el.innerHTML = DL.bar(id); else if (UI.depth) UI.refresh(); }
   });
-  // reciter quick picker (from the mushaf and the player bar)
+  // listening sheet (from the mushaf / player bar)
   const reciterSheet = ranges => {
-    const c = Store.S.cfg;
+    const c = S().cfg, surahType = Reciters.isSurah(c.reciter);
     UI.sheet(`<h3>${ic('headphones')} الاستماع</h3>
-      <label class="fld" style="margin-top:0">القارئ<select data-c="rpReciter">${RECITERS.map(([v, l]) => `<option value="${v}" ${v === c.reciter ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
-      <p class="lbl">تكرار كل آية</p>${W.chips('rpEach', [[1, 'مرة'], [2, '٢'], [3, '٣'], [5, '٥'], [10, '١٠']], c.playRepeat)}
+      <button class="tfsel" data-a="rpLib"><span class="tic">${ic('headphones')}</span><span class="grow"><b style="display:block">${esc(Reciters.name(c.reciter))}</b><small class="mut">${esc(Reciters.sub(c.reciter))} — اضغط لاختيار قارئ آخر</small></span>${ic('list')}</button>
+      ${(c.favRec || []).length ? `<div class="chips">${c.favRec.slice(0, 8).map(id => `<button class="chip ${id === c.reciter ? 'on' : ''}" data-a="rpFav" data-id="${esc(id)}">${esc(Reciters.name(id))}</button>`).join('')}</div>` : ''}
+      ${surahType ? '<p class="mut sm">هذا القارئ يُشغَّل سورةً كاملة.</p>' : `<p class="lbl">تكرار كل آية</p>${W.chips('rpEach', [[1, 'مرة'], [2, '٢'], [3, '٣'], [5, '٥'], [10, '١٠']], c.playRepeat)}`}
       ${ranges ? `<button class="btn pri grow" data-a="rpPlay">${ic('play')} شغّل — ${F.ranges(ranges)}</button>` : `<button class="btn pri grow" data-a="sheetClose">تم</button>`}
-      <button class="btn grow" data-a="toolDownloads">${ic('download')} تحميل تلاوات للاستماع دون إنترنت</button>`);
+      <button class="btn grow" data-a="toolDownloads">${ic('download')} تنزيل التلاوات على الهاتف</button>`);
     Act.rpPlay = () => { UI.closeSheet(); Player.play(ranges); };
     Act.rpEach = el => { c.playRepeat = +el.dataset.v; Store.save(); reciterSheet(ranges); };
+    Act.rpFav = el => { Reciters.select(el.dataset.id); reciterSheet(ranges); };
+    Act.rpLib = () => Reciters.open(ranges);
   };
-  Chg.rpReciter = el => { Store.S.cfg.reciter = el.value; Store.save(); Player.restart(); };
-  Act.reciterPick = () => reciterSheet(null);
-  return { reciterSheet };
+  return { reciterSheet, open };
 })();

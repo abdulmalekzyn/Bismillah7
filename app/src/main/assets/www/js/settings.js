@@ -34,7 +34,8 @@ const Settings = (() => {
   const screen = root => {
     const c = S().cfg, u = S().ui;
     root.innerHTML = `<div class="pad col gap">
-      <section class="card"><h3>طريقة الحفظ</h3><div class="col gap">${methodCards('setMethod')}</div></section>
+      <section class="card"><h3>طريقة الحفظ</h3><button class="card quizcta" data-a="toolQuiz">${ic('target')}<span class="grow"><b>أيّ طريقة تناسبني؟</b><small>اختبار قصير يرتّب الطرق بحسب حالك</small></span>${ic('next')}</button><div class="col gap mt8">${methodCards('setMethod')}</div></section>
+      <section class="card"><h3>${ic('headphones')} القرّاء والتنزيلات</h3><p class="mut sm">القارئ الحالي: ${esc(Reciters.name(S().cfg.reciter))}</p><div class="row gap"><button class="btn grow" data-a="reciterPick">${ic('headphones')} القرّاء</button><button class="btn grow" data-a="toolDownloads">${ic('download')} التنزيلات</button></div></section>
       <section class="card"><h3>الحفظ الجديد</h3>${planFields()}</section>
       <section class="card"><h3>الأوراد ومقاديرها</h3>
         ${trackRow('tilawa', 'tilawaAmt', BIG)}${trackRow('listen', 'listenAmt', BIG.slice(0, 3))}${trackRow('weekly')}${trackRow('pre')}${trackRow('new')}${trackRow('nightly')}
@@ -113,7 +114,10 @@ const Settings = (() => {
         <p>رفيقك اليومي لحفظ القرآن الكريم ومراجعته: خطة واضحة، وأوراد تُحصّن حفظك، وأدوات تعينك على الإتقان والمواظبة.</p></div>
         <label class="fld">بمَ نناديك؟<input type="text" data-c="setName" placeholder="اسمك (اختياري)" value="${esc(S().name)}"></label>`,
       () => `<h2>ماذا تحفظ الآن؟</h2><div id="memhost">${memHtml()}</div><p class="mut sm">إن لم تحفظ شيئًا بعد فتابع مباشرة.</p>`,
-      () => `<h2>اختر طريقتك</h2><p class="mut">يمكنك تغييرها في أي وقت من الإعدادات.</p><div class="col gap">${methodCards('obMethod')}</div>`,
+      () => `<h2>اختر طريقتك</h2><p class="mut">يمكنك تغييرها في أي وقت من الإعدادات.</p>
+        <button class="card quizcta" data-a="obQuiz">${ic('target')}<span class="grow"><b>لست متأكدًا؟ اختبار قصير (٨ أسئلة)</b><small>عن سهولة حفظك ونسيانك ووقتك، ثم نرتّب لك الطرق كلها بحسب مناسبتها — والاختيار لك</small></span>${ic('next')}</button>
+        ${S().quiz ? `<p class="mut sm">الأنسب لك بحسب الاختبار: <b>${Plan.METHODS[S().quiz.best].name}</b></p>` : ''}
+        <div class="col gap">${methodCards('obMethod')}</div>`,
       () => needPlan ? `<h2>خطة الحفظ الجديد</h2>${planFields()}` : `<h2>ورد التثبيت</h2><p>ستراجع القرآن كاملًا كل أسبوع على تحزيب «فمي بشوق»، مع ورد استماع يومي. يمكنك إضافة أوراد أخرى من الإعدادات.</p>`,
       () => `<h2>ذكّرني بوردي</h2><p class="mut">المواظبة سرّ الحفظ؛ اختر أوقاتًا ثابتة لا تتغيّر.</p><div class="card">${remFields()}</div>
         <div class="card quote"><p class="q-hadith">«أحبّ الأعمال إلى الله أدومها وإن قلّ»</p><small>متفق عليه</small></div>`,
@@ -123,6 +127,12 @@ const Settings = (() => {
     v.scrollTop = y;
   };
   Act.obMethod = el => { Plan.applyMethod(el.dataset.v); ob(); };
+  Act.obQuiz = () => {
+    const v = $('#view'); Quiz.reset();
+    v.innerHTML = `<div class="ob-body"><button class="btn sm" data-a="obQuizBack">${ic('back')} رجوع إلى الطرق</button><h2 class="mt8">أيّ طريقة تناسبني؟</h2><div id="qz" class="mt8"></div></div>`;
+    v.scrollTop = 0; Quiz.mount($('#qz'), () => { step = 3; ob(); v.scrollTop = 0; });
+  };
+  Act.obQuizBack = () => ob();
   Act.obPrev = () => { step--; ob(); $('#view').scrollTop = 0; };
   Act.obNext = () => {
     if (step < 4) { step++; ob(); $('#view').scrollTop = 0; return; }

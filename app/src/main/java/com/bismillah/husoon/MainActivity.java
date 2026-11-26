@@ -3,6 +3,11 @@ package com.bismillah.husoon;
 import android.Manifest;
 import android.app.Activity;
 import android.content.ClipData;
+import android.content.ContentResolver;
+import android.content.ContentValues;
+import android.database.Cursor;
+import android.os.Environment;
+import android.provider.MediaStore;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.net.Uri;
@@ -27,6 +32,12 @@ import java.io.FileInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.HashMap;
 import java.util.Map;
 
@@ -44,6 +55,9 @@ public class MainActivity extends Activity {
     private PermissionRequest pendingMic;
     private byte[] pendingSave;
     private Downloader downloader;
+    private final ExecutorService io = Executors.newSingleThreadExecutor();
+    /** Hosts the page may read text from through the bridge (they do not all allow cross-origin reads). */
+    private static final String[] HTTP_HOSTS = {"www.mp3quran.net", "mp3quran.net"};
 
     @Override
     protected void onCreate(Bundle state) {
@@ -87,6 +101,7 @@ public class MainActivity extends Activity {
     @Override
     protected void onDestroy() {
         downloader.shutdown();
+        io.shutdownNow();
         web.destroy();
         web = null;
         super.onDestroy();
@@ -239,6 +254,76 @@ public class MainActivity extends Activity {
         }
     }
 
+    private void js(String code) {
+        runOnUiThread(() -> {
+            if (web != null) web.evaluateJavascript(code, null);
+        });
+    }
+
+    private static String readText(String url) throws IOException {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        try {
+            c.setConnectTimeout(15000);
+            c.setReadTimeout(30000);
+            c.setRequestProperty("User-Agent", "Mozilla/5.0 (Android) HusoonAlHifz");
+            if (c.getResponseCode() != 200) throw new IOException("HTTP " + c.getResponseCode());
+            try (InputStream in = c.getInputStream()) {
+                java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+                byte[] buf = new byte[16384];
+                int n;
+                while ((n = in.read(buf)) > 0) {
+                    out.write(buf, 0, n);
+                    if (out.size() > 8 * 1024 * 1024) throw new IOException("too large");
+                }
+                return new String(out.toByteArray(), StandardCharsets.UTF_8);
+            }
+        } finally {
+            c.disconnect();
+        }
+    }
+
+    /** Copies downloaded audio into Music/<app>/<folder> through MediaStore (Android 10+). */
+    private void exportAudio(File dir, String folder) {
+        File[] files = dir.listFiles((d, n) -> n.endsWith(".mp3"));
+        if (files == null) files = new File[0];
+        Arrays.sort(files);
+        String rel = Environment.DIRECTORY_MUSIC + "/" + getString(R.string.app_name) + "/" + folder.replaceAll("[\\\\/:*?\"<>|]", " ").trim() + "/";
+        ContentResolver cr = getContentResolver();
+        int done = 0;
+        for (File f : files) {
+            try {
+                boolean exists;
+                try (Cursor q = cr.query(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, new String[]{MediaStore.MediaColumns._ID},
+                        MediaStore.MediaColumns.RELATIVE_PATH + "=? AND " + MediaStore.MediaColumns.DISPLAY_NAME + "=?", new String[]{rel, f.getName()}, null)) {
+                    exists = q != null && q.getCount() > 0;
+                }
+                if (!exists) {
+                    ContentValues v = new ContentValues();
+                    v.put(MediaStore.MediaColumns.DISPLAY_NAME, f.getName());
+                    v.put(MediaStore.MediaColumns.MIME_TYPE, "audio/mpeg");
+                    v.put(MediaStore.MediaColumns.RELATIVE_PATH, rel);
+                    v.put(MediaStore.MediaColumns.IS_PENDING, 1);
+                    Uri uri = cr.insert(MediaStore.Audio.Media.EXTERNAL_CONTENT_URI, v);
+                    if (uri == null) continue;
+                    try (InputStream in = new FileInputStream(f); OutputStream out = cr.openOutputStream(uri)) {
+                        if (out == null) throw new IOException("no stream");
+                        byte[] buf = new byte[65536];
+                        int n;
+                        while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                    }
+                    v.clear();
+                    v.put(MediaStore.MediaColumns.IS_PENDING, 0);
+                    cr.update(uri, v, null, null);
+                }
+                done++;
+            } catch (Exception ignored) {
+                // skip this file and continue with the rest
+            }
+            if (done % 10 == 0) js("window.onExport&&window.onExport(" + done + "," + files.length + ",false)");
+        }
+        js("window.onExport&&window.onExport(" + done + "," + files.length + ",true)");
+    }
+
     /* ---------- JavaScript bridge (window.Android) ---------- */
     private final class Bridge {
         @JavascriptInterface
@@ -274,6 +359,33 @@ public class MainActivity extends Activity {
         public void deleteDir(String path) {
             File f = downloader.resolve(path);
             if (f != null) Downloader.deleteTree(f);
+        }
+
+        @JavascriptInterface
+        public void httpGet(String id, String url) {
+            Uri u = Uri.parse(url);
+            if (!"https".equals(u.getScheme()) || !Arrays.asList(HTTP_HOSTS).contains(u.getHost())) {
+                js("window.onHttp&&window.onHttp(" + org.json.JSONObject.quote(id) + ",false,'blocked')");
+                return;
+            }
+            io.execute(() -> {
+                String code;
+                try {
+                    code = "window.onHttp&&window.onHttp(" + org.json.JSONObject.quote(id) + ",true," + org.json.JSONObject.quote(readText(url)) + ")";
+                } catch (Exception e) {
+                    code = "window.onHttp&&window.onHttp(" + org.json.JSONObject.quote(id) + ",false," + org.json.JSONObject.quote(String.valueOf(e.getMessage())) + ")";
+                }
+                js(code);
+            });
+        }
+
+        @JavascriptInterface
+        public boolean exportDir(String path, String folder) {
+            if (Build.VERSION.SDK_INT < 29) return false;
+            File dir = downloader.resolve(path);
+            if (dir == null || !dir.isDirectory()) return false;
+            io.execute(() -> exportAudio(dir, folder == null ? "tilawa" : folder));
+            return true;
         }
 
         @JavascriptInterface

@@ -210,3 +210,16 @@ textarea { resize: vertical; line-height: 1.8; }
 .qline.one { display: -webkit-box; -webkit-line-clamp: 1; -webkit-box-orient: vertical; overflow: hidden; font-weight: 400; }
 .mcard b { display: block; }
 .agrid span { text-align: center; line-height: 1.3; }
+
+/* v1.2: reciters, quiz, tafsir links */
+.rrow { display: flex; align-items: center; gap: 4px; padding: 8px 4px; border-bottom: 1px solid var(--line); }
+.rrow.on { background: var(--soft); border-radius: 12px; }
+.rsel { text-align: start; min-width: 0; } .rsel b { display: block; } .rsel small { color: var(--mut); display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.ib.fav { color: var(--gold); } .ib.fav .ic { fill: var(--gold); }
+.tfsel { display: flex; align-items: center; gap: 10px; width: 100%; padding: 10px 12px; border-radius: 14px; border: 1.5px solid var(--line); background: var(--card); text-align: start; }
+.quizcta { display: flex; align-items: center; gap: 10px; width: 100%; text-align: start; background: var(--gold-s); border-color: transparent; margin: 10px 0 0; }
+.quizcta > .ic:first-child { width: 28px; height: 28px; color: var(--gold); } .quizcta small { display: block; color: var(--mut); line-height: 1.5; }
+.qzr .prog { margin: 6px 0 2px; } .qzr .btn { margin-top: 8px; }
+.tfl { display: block; font: 400 14.5px/1.9 Tajawal, sans-serif; color: var(--mut); text-align: start; text-align-last: start; padding: 4px 10px 8px; margin: 2px 0 8px; border-inline-start: 3px solid var(--gold); background: var(--gold-s); border-radius: 0 8px 8px 0; }
+.tfl:empty { display: none; } .tfl i { font-style: normal; color: var(--gold); }
+.now .tic { width: 40px; height: 40px; }
