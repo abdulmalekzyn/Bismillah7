@@ -11,7 +11,8 @@ const Tools = (() => {
   const LIST = [
     ['toolTakrar', 'repeat', 'جلسة التكرار والربط', 'تكرار كل آية ثم ربط الآيات خطوة بخطوة'],
     ['toolCounter', 'target', 'عدّاد التكرار', 'عدّ مرات تكرارك لأي مقطع'],
-    ['toolTest', 'help', 'اختبر حفظك', 'أكمل من حيث تقف الآية'],
+    ['toolTest', 'help', 'اختبر حفظك', 'ما بعد الآية، والكلمة الناقصة، ومن أي سورة'],
+    ['toolMist', 'flag', 'سجلّ أخطائي', 'كل خطأ في التسميع والاختبار بكلمته، لتعود إليه'],
     ['toolListen', 'headphones', 'الاستماع والترديد', 'قارئ متقن مع تكرار الآية والمقطع'],
     ['toolTasmee', 'target', 'التسميع الآلي', 'اقرأ من حفظك والتطبيق يتابعك ويُظهر الكلمات'],
     ['toolRecite', 'mic', 'سمِّع وسجّل', 'أخفِ النص وسجّل تسميعك ثم طابقه'],
@@ -130,37 +131,78 @@ const Tools = (() => {
     return [[Q.gid(s, a), Q.gid(s, b)]];
   };
 
-  /* ---------- self test ---------- */
-  const T = { pool: [], g: -1, shown: 0, ok: 0, all: 0, label: '' };
-  const pick = () => { T.g = T.pool.length ? T.pool[Math.floor(Math.random() * T.pool.length)] : -1; T.shown = 0; };
+  /* ---------- self test: what comes next, which surah, the missing word ---------- */
+  const T = { pool: [], all1: [], g: -1, shown: 0, ok: 0, all: 0, label: '', mode: 'next', q: null, ans: -1 };
+  const rnd = a => a[Math.floor(Math.random() * a.length)];
+  const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+  // a question for the "surah" and "blank" modes: the right answer and three others
+  const makeQ = () => {
+    const g = T.g;
+    if (T.mode === 'surah') {
+      const s = Q.surahOf[g], near = [s - 2, s - 1, s + 1, s + 2, s + 3].filter(x => x >= 0 && x < 114 && x !== s);
+      const others = shuffle(near).slice(0, 3);
+      return { opts: shuffle([s, ...others]), right: s, text: W.ayah(g) };
+    }
+    const U = Q.A[g].split(' ').filter(Boolean), idx = U.map((w, i) => i).filter(i => bare(U[i]).length >= 3 && i > 0);
+    const i = idx.length ? rnd(idx) : 0, right = U[i], seen = new Set([bare(right)]), opts = [right];
+    // distractors from the same surah (and the look-alike ayahs), so the choice needs the memory, not a guess
+    const src = Similar.of(g).concat(Array.from({ length: 12 }, () => Q.SU[Q.surahOf[g]].start + Math.floor(Math.random() * Q.SU[Q.surahOf[g]].count)));
+    for (const o of src) { for (const w of shuffle(Q.A[o].split(' ').filter(Boolean))) { if (opts.length >= 4) break; if (bare(w).length >= 3 && !seen.has(bare(w))) { seen.add(bare(w)); opts.push(w); } } if (opts.length >= 4) break; }
+    return { opts: shuffle(opts), right, i, text: U.map((w, k) => (k === i ? '<span class="blank">…</span>' : esc(w))).join(' ') };
+  };
+  const pick = () => {
+    const pool = T.mode === 'next' ? T.pool : T.all1;
+    T.g = pool.length ? rnd(pool) : -1; T.shown = 0; T.ans = -1;
+    T.q = T.g >= 0 && T.mode !== 'next' ? makeQ() : null;
+  };
   const mkPool = ranges => {
-    const m = S().mem, out = [];
-    const add = g => { if (m[g] && g + 1 < Q.N && m[g + 1] && Q.surahOf[g] === Q.surahOf[g + 1]) out.push(g); };
+    const m = S().mem, out = [], all1 = [];
+    const add = g => { if (!m[g]) return; all1.push(g); if (g + 1 < Q.N && m[g + 1] && Q.surahOf[g] === Q.surahOf[g + 1]) out.push(g); };
     if (ranges) for (const g of Q.expand(ranges)) add(g); else for (let g = 0; g < Q.N; g++) add(g);
+    T.all1 = all1;
     return out;
   };
   const test = ranges => {
-    T.pool = mkPool(ranges); T.label = ranges ? F.ranges(ranges) : 'كل المحفوظ'; T.ok = 0; T.all = 0; pick();
-    UI.push('اختبر حفظك', root => {
-      if (T.g < 0) { root.innerHTML = W.empty('help', 'لا يوجد محفوظ للاختبار', 'علّم ما تحفظه من الإعدادات أو أنجز ورد الحفظ الجديد أولًا.'); return; }
-      const nexts = [];
-      for (let k = 1; k <= T.shown; k++) { const g = T.g + k; if (g < Q.N && Q.surahOf[g] === Q.surahOf[T.g]) nexts.push(g); }
-      root.innerHTML = `<div class="pad">
-        <p class="c mut">${esc(T.label)} · النتيجة: ${num(T.ok)} من ${num(T.all)}</p>
+    T.pool = mkPool(ranges); T.label = ranges ? F.ranges(ranges) : 'كل المحفوظ'; T.ok = 0; T.all = 0;
+    Similar.load().then(() => { pick(); UI.push('اختبر حفظك', draw); });
+  };
+  const modes = () => W.chips('testMode', [['next', 'ما بعد الآية'], ['blank', 'الكلمة الناقصة'], ['surah', 'من أي سورة؟']], T.mode);
+  const draw = root => {
+    if (T.g < 0) { root.innerHTML = `<div class="pad">${modes()}${W.empty('help', 'لا يوجد محفوظ للاختبار', 'علّم ما تحفظه من الإعدادات أو أنجز ورد الحفظ الجديد أولًا.')}</div>`; return; }
+    const head = `<div class="pad">${modes()}<p class="c mut mt8">${esc(T.label)} · النتيجة: ${num(T.ok)} من ${num(T.all)}</p>`;
+    if (T.mode !== 'next') {
+      const q = T.q, done = T.ans >= 0;
+      const cls = k => (!done ? '' : (T.mode === 'surah' ? q.opts[k] === q.right : q.opts[k] === q.right) ? 'right' : k === T.ans ? 'wrong' : '');
+      root.innerHTML = `${head}<p class="lbl">${T.mode === 'surah' ? 'من أي سورة هذه الآية؟' : 'ما الكلمة الناقصة؟'}</p><div class="qbox" translate="no">${q.text}</div>
+        <div class="qopts ${T.mode === 'blank' ? 'hafs' : ''}" ${T.mode === 'blank' ? 'translate="no"' : ''}>${q.opts.map((o, k) => `<button class="${cls(k)}" data-a="testChoose" data-k="${k}" ${done ? 'disabled' : ''}>${T.mode === 'surah' ? `<span translate="no">${esc(F.surah(o))}</span>` : esc(o)}</button>`).join('')}</div>
+        ${done ? `<p class="mut sm c mt8">${F.ayahRef(T.g)} · صفحة ${num(Q.pageOf[T.g])}</p><button class="btn pri grow mt8" data-a="testSkip">السؤال التالي</button>` : ''}
+        <p class="mut sm c mt8">الخطأ يُسجَّل في «سجلّ أخطائي» لتعود إليه.</p></div>`;
+      return;
+    }
+    const nexts = [];
+    for (let k = 1; k <= T.shown; k++) { const g = T.g + k; if (g < Q.N && Q.surahOf[g] === Q.surahOf[T.g]) nexts.push(g); }
+    root.innerHTML = `${head}
         <p class="lbl">اتلُ غيبًا ما بعد قوله تعالى:</p>
         <div class="qbox">${W.ayah(T.g)}</div>
         ${T.shown ? `<p class="lbl">الجواب (${F.ayahRef(T.g + 1)} · ص ${num(Q.pageOf[T.g + 1])}):</p><div class="qbox ans">${nexts.map(g => W.ayah(g, true)).join(' ')}</div>
           <div class="row gap"><button class="btn pri grow" data-a="testGrade" data-v="1">${ic('check')} أصبت</button><button class="btn danger grow" data-a="testGrade" data-v="0">${ic('x')} أخطأت</button></div>
           <button class="btn grow mt8" data-a="testMore">أظهر آية أخرى</button>`
           : `<button class="btn pri grow" data-a="testMore">${ic('eye')} أظهر الجواب</button><button class="btn grow mt8" data-a="testSkip">سؤال آخر</button>`}
-        <p class="mut sm c mt8">عند الخطأ تُضاف الآية إلى «مواضع الخطأ» لتراجعها.</p></div>`;
-    });
+        <p class="mut sm c mt8">عند الخطأ تُضاف الآية إلى «مواضع الخطأ» وإلى «سجلّ أخطائي» لتراجعها.</p></div>`;
+  };
+  Act.testMode = el => { T.mode = el.dataset.v; pick(); UI.refresh(); };
+  Act.testChoose = el => {
+    if (T.ans >= 0) return;
+    const k = +el.dataset.k, q = T.q, ok = q.opts[k] === q.right;
+    T.ans = k; T.all++; S().stats.testAll++;
+    if (ok) { T.ok++; S().stats.testOk++; } else Mist.add(T.g, T.mode === 'blank' ? q.i : null, 'test');
+    Store.save(); Badges.check(); UI.refresh();
   };
   Act.testMore = () => { T.shown++; UI.refresh(); };
   Act.testSkip = () => { pick(); UI.refresh(); };
   Act.testGrade = el => {
     const ok = el.dataset.v === '1'; T.all++; S().stats.testAll++;
-    if (ok) { T.ok++; S().stats.testOk++; } else { S().marks[T.g + 1] = S().marks[T.g + 1] || S().cats.marks[0] || 'مواضع الخطأ'; }
+    if (ok) { T.ok++; S().stats.testOk++; } else { S().marks[T.g + 1] = S().marks[T.g + 1] || S().cats.marks[0] || 'مواضع الخطأ'; Mist.add(T.g + 1, null, 'test'); }
     Store.save(); Badges.check(); pick(); UI.refresh();
   };
   Act.toolTest = () => {

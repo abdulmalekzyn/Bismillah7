@@ -47,6 +47,7 @@ const Today = (() => {
   const toolBtns = (t, i) => {
     const b = [];
     if (['listen', 'nightly', 'weekly', 'pre'].includes(t.t)) b.push(`<button class="btn sm" data-a="taskListen" data-i="${i}">${ic('headphones')} استمع</button>`);
+    if (t.t === 'new') b.push(`<button class="btn sm" data-a="taskGuide" data-i="${i}">${ic('layers')} جلسة موجّهة</button>`);
     if (t.t === 'new') b.push(`<button class="btn sm" data-a="taskTakrar" data-i="${i}">${ic('repeat')} تكرار وربط</button>`, `<button class="btn sm" data-a="taskRecite" data-i="${i}">${ic('mic')} سمِّع</button>`);
     if (['near', 'far', 'srs', 'manzil'].includes(t.t)) b.push(`<button class="btn sm" data-a="taskRecite" data-i="${i}">${ic('eyeoff')} سمِّع غيبًا</button>`, `<button class="btn sm" data-a="taskTest" data-i="${i}">${ic('target')} اختبرني</button>`);
     return b.join('');
@@ -136,6 +137,26 @@ const Today = (() => {
   };
   Act.taskListen = el => { const t = T(el); Mushaf.open({ ranges: t.r, title: title(t), ti: +el.dataset.i }); Player.play(t.r); };
   Act.taskTakrar = el => Tools.takrar(T(el).r);
+  /* a guided session for the new portion: listen to the sheikh, repeat and link, recite from memory, done */
+  const guide = i => {
+    const t = Plan.day().tasks[i]; if (!t) return;
+    const gs = t.gs || [], step = (k, ic1, title, sub) => `<button class="step ${gs[k] ? 'done' : ''}" data-a="guideStep" data-i="${i}" data-k="${k}"><span class="n">${gs[k] ? ic('check') : num(k + 1)}</span><span class="grow"><b>${title}</b><small>${sub}</small></span>${ic(ic1)}</button>`;
+    UI.sheet(`<h3>${ic('layers')} جلسة الحفظ الموجّهة</h3><p class="mut">${F.ranges(t.r)}</p><div class="steps">
+      ${step(0, 'headphones', 'استمع إلى الشيخ', 'كل آية ثلاث مرات، وتابع بعينك في المصحف')}
+      ${step(1, 'repeat', 'كرّر واربط', 'كرّر كل آية حتى تثبت، ثم اربطها بما قبلها')}
+      ${step(2, 'target', 'سمّع غيبًا', 'اقرأ من حفظك والتطبيق يتابعك كلمة كلمة')}
+      ${step(3, 'check', 'تمّ الحفظ', 'علّم المقطع محفوظًا ليدخل المراجعة')}</div>`);
+  };
+  Act.taskGuide = el => guide(+el.dataset.i);
+  Act.guideStep = el => {
+    const i = +el.dataset.i, k = +el.dataset.k, t = Plan.day().tasks[i]; if (!t) return;
+    t.gs = t.gs || []; t.gs[k] = 1; Store.save(); UI.closeSheet();
+    const fake = document.createElement('i'); fake.dataset.i = i;
+    if (k === 0) { Mushaf.open({ ranges: t.r, title: title(t), ti: i }); Player.play(t.r, { each: 3 }); }
+    else if (k === 1) Tools.takrar(t.r);
+    else if (k === 2) Act.taskRecite(fake);
+    else Act.taskDone(fake);
+  };
   Act.taskTest = el => Tools.test(T(el).r);
   Act.taskTip = el => { const t = T(el); UI.sheet(`<h3>${title(t)}</h3><p>${Plan.TRACKS[t.t].tip}</p><button class="btn grow" data-a="sheetClose">فهمت</button>`); };
   Act.methodInfo = () => {

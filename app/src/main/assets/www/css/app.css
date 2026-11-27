@@ -331,3 +331,16 @@ textarea { resize: vertical; line-height: 1.8; }
 .tw.h.lh::first-letter { color: var(--gold); }
 .ctx.tsm .sim, .ctx.tsm .conf { color: var(--gold); display: block; } .ctx.tsm .conf { color: var(--red); font-weight: 700; }
 .weak { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; } .weak > div { padding: 6px 10px; border-radius: 10px; background: var(--soft); } .weak b { display: block; }
+
+/* v1.6: mistakes log, peeking, quiz choices, guided session */
+.tw.h.pk { color: var(--ink); background: var(--gold-s); }
+.mist .qline { font-size: 20px; } .mist .mw, .qopt .mw { color: var(--red); text-decoration: underline wavy var(--red) 1px; text-underline-offset: .5em; }
+.tag.red { color: var(--red); background: var(--red-s); }
+.qopts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 10px; }
+.qopts button { padding: 12px 8px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--card); font-weight: 600; }
+.qopts button.right { border-color: var(--pri); background: var(--soft); color: var(--pri); } .qopts button.wrong { border-color: var(--red); background: var(--red-s); color: var(--red); }
+.qopts.hafs button { font: 22px/1.8 Hafs, serif; }
+.qbox .blank { display: inline-block; min-width: 3em; border-bottom: 2px dashed var(--gold); color: transparent; }
+.steps { display: flex; flex-direction: column; gap: 8px; } .steps .step { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); text-align: start; }
+.steps .step .n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--soft); color: var(--pri); font-weight: 700; flex: none; }
+.steps .step.done .n { background: var(--pri); color: var(--pri-ink); } .steps .step small { display: block; color: var(--mut); }

@@ -39,6 +39,7 @@
         <div class="card">${ic('repeat')}<b>${num(st.reps)}</b><small>تكرار بالعدّاد</small></div>
         <div class="card">${ic('target')}<b>${acc == null ? '—' : num(acc) + '٪'}</b><small>دقة الاختبار</small></div>
       </div>
+      ${Mist.count() ? `<button class="card quizcta" data-a="toolMist">${ic('flag')}<span class="grow"><b style="display:block">سجلّ أخطائي: ${num(Mist.count())} آية</b><small>كل خطأ بكلمته وبما سمعه التطبيق منك — سمّعها مرة أخرى</small></span>${ic('next')}</button>` : ''}
       <section class="card"><h3>هذا الأسبوع</h3>${week()}</section>
       <section class="card"><h3>المواظبة — آخر ١٤ أسبوعًا</h3>${heat()}</section>
       <section class="card"><h3>خريطة الأجزاء</h3><div class="jmap">${Array.from({ length: 30 }, (_, i) => { const f = Plan.rangeMemFrac(Q.juzRange(i + 1)); return `<button data-a="pgJuz" data-v="${i + 1}" class="${f >= 0.999 ? 'full' : ''}" style="--f:${Math.round(f * 100)}%"><b>${num(i + 1)}</b></button>`; }).join('')}</div>

@@ -199,7 +199,7 @@ const Mushaf = (() => {
     if (R.hide && ay && (!R.ctx || inCtx(+ay.dataset.g))) { // reveal a hidden ayah while reciting from memory
       const g = +ay.dataset.g; if (R.rv.has(g)) R.rv.delete(g); else R.rv.add(g); ay.classList.toggle('hd'); return;
     }
-    if (Tasmee.on) return;
+    if (Tasmee.on) { const w = e.target.closest('.tw.h'); if (w) Tasmee.peek(w); return; } // a look at a hidden word
     if (Tafsir.on) { // the panel follows the ayah that is tapped
       if (ay && +ay.dataset.g !== Tafsir.V.g) { Tafsir.V.g = +ay.dataset.g; Tafsir.sync(); }
       return;
