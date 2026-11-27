@@ -230,8 +230,10 @@ const Mushaf = (() => {
   Act.mHide = () => { R.hide = (R.hide + 1) % 3; R.rv = new Set(); update(); };
   Act.mTasmee = () => {
     if (Tasmee.on) { Act.tsmStop(); return; }
-    if (R.ctx) { const c = R.ctx; Tasmee.start(c.ranges, c.title).then(() => { R.ctx = c; update(); }); return; } // a wird: just its range
-    tasmeeFrom(R.sel != null ? R.sel : rangeOf(R.page)[0]); // otherwise from this page (or the selected ayah), and on into the following pages and surahs
+    // always from what is on the screen: the selected ayah, or the start of the wird if it is on this page, or the top of the page
+    const [p0, p1] = rangeOf(R.page), c = R.ctx, w = c && c.ranges[0][0] >= p0 && c.ranges[0][0] <= p1 ? c.ranges[0][0] : null;
+    const pr = tasmeeFrom(R.sel != null ? R.sel : w != null ? w : p0);
+    if (c) pr.then(() => { R.ctx = c; update(); }); // the wird stays the current one (its ✓ button)
   };
   const tasmeeFrom = g => Tasmee.start([[g, rangeOf(pageOfAyah(g))[1]]], 'تسميع من ' + F.ayahRef(g), true);
   Act.ayTasmee = el => { UI.closeSheet(); tasmeeFrom(+el.dataset.g); };

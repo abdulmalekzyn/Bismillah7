@@ -1737,192 +1737,192 @@
  {
   "id": "18w6ac7",
   "k": "تسميع من",
-  "at": "mushaf.js:236"
+  "at": "mushaf.js:238"
  },
  {
   "id": "031i9sx",
   "k": "صفحة {} — {}",
-  "at": "mushaf.js:238"
+  "at": "mushaf.js:240"
  },
  {
   "id": "08ewhwd",
   "k": "هذا الورد مسجَّل منجزًا ✓",
-  "at": "mushaf.js:245"
+  "at": "mushaf.js:247"
  },
  {
   "id": "06ag1iv",
   "k": "تم تسجيل الورد ✓",
-  "at": "mushaf.js:247"
+  "at": "mushaf.js:249"
  },
  {
   "id": "04zi4y5",
   "k": "سُجّلت الختمة عند صفحة",
-  "at": "mushaf.js:251"
+  "at": "mushaf.js:253"
  },
  {
   "id": "0j3da6b",
   "k": "موضع ختمتك صفحة",
-  "at": "mushaf.js:252"
+  "at": "mushaf.js:254"
  },
  {
   "id": "0on5oqx",
   "k": "جارٍ التنزيل {}٪",
-  "at": "mushaf.js:260"
+  "at": "mushaf.js:262"
  },
  {
   "id": "06ngnv3",
   "k": "منزَّلة على جهازك",
-  "at": "mushaf.js:260"
+  "at": "mushaf.js:262"
  },
  {
   "id": "1xvhqfn",
   "k": "ترقيم صفحاتها قد يخالف خطة الحفظ",
-  "at": "mushaf.js:261"
+  "at": "mushaf.js:263"
  },
  {
   "id": "0tlhyk7",
   "k": "صغير",
-  "at": "mushaf.js:262"
+  "at": "mushaf.js:264"
  },
  {
   "id": "0idvrvg",
   "k": "متوسط",
-  "at": "mushaf.js:262"
+  "at": "mushaf.js:264"
  },
  {
   "id": "01u3s6f",
   "k": "كبير",
-  "at": "mushaf.js:262"
+  "at": "mushaf.js:264"
  },
  {
   "id": "0i60t1c",
   "k": "أكبر",
-  "at": "mushaf.js:262"
+  "at": "mushaf.js:264"
  },
  {
   "id": "1m6ed27",
   "k": "الأكبر",
-  "at": "mushaf.js:262"
+  "at": "mushaf.js:264"
  },
  {
   "id": "06qme5l",
   "k": "حجم الخط",
-  "at": "mushaf.js:262"
+  "at": "mushaf.js:264"
  },
  {
   "id": "1yni6dx",
   "k": "في الطبعات المصوّرة: كبّر بإصبعين أو بالضغط مرتين. اضغط مطوّلًا على الآية لخياراتها.",
-  "at": "mushaf.js:262"
+  "at": "mushaf.js:264"
  },
  {
   "id": "158zo0r",
   "k": "طبعة المصحف",
-  "at": "mushaf.js:261"
+  "at": "mushaf.js:263"
  },
  {
   "id": "18xl91n",
   "k": "الطبعة النصية خفيفة ولا تحتاج تنزيلًا. اختيار طبعة مصوّرة ينزّلها كاملة على جهازك ويحذف الطبعة المصوّرة السابقة لتوفير المساحة.",
-  "at": "mushaf.js:261"
+  "at": "mushaf.js:263"
  },
  {
   "id": "0v1blh0",
   "k": "متشابهاتها ({})",
-  "at": "mushaf.js:287"
+  "at": "mushaf.js:289"
  },
  {
   "id": "1tdf68l",
   "k": "ملاحظاتك ({})",
-  "at": "mushaf.js:288"
+  "at": "mushaf.js:290"
  },
  {
   "id": "1gyrmgf",
   "k": "ملاحظتك — تعديل",
-  "at": "mushaf.js:288"
+  "at": "mushaf.js:290"
  },
  {
   "id": "1g0iopj",
   "k": "ملاحظة",
-  "at": "mushaf.js:288"
+  "at": "mushaf.js:290"
  },
  {
   "id": "0lk6iqp",
   "k": "محفوظة",
-  "at": "mushaf.js:290"
+  "at": "mushaf.js:292"
  },
  {
   "id": "0a4vsh0",
   "k": "علّمها محفوظة",
-  "at": "mushaf.js:290"
+  "at": "mushaf.js:292"
  },
  {
   "id": "0z3eqz4",
   "k": "{} · صفحة {}",
-  "at": "mushaf.js:280"
+  "at": "mushaf.js:282"
  },
  {
   "id": "0c0b3h5",
   "k": "كرّرها",
-  "at": "mushaf.js:280"
+  "at": "mushaf.js:282"
  },
  {
   "id": "0ctsefk",
   "k": "سمّع من هنا",
-  "at": "mushaf.js:280"
+  "at": "mushaf.js:282"
  },
  {
   "id": "040u8j4",
   "k": "نسخ",
-  "at": "mushaf.js:280"
+  "at": "mushaf.js:282"
  },
  {
   "id": "1gmxub9",
   "k": "رقم الصفحة (١–٦٠٤)",
-  "at": "mushaf.js:311"
+  "at": "mushaf.js:313"
  },
  {
   "id": "08dxp79",
   "k": "اذهب",
-  "at": "mushaf.js:311"
+  "at": "mushaf.js:313"
  },
  {
   "id": "0g4527i",
   "k": "ابحث عن سورة",
-  "at": "mushaf.js:312"
+  "at": "mushaf.js:314"
  },
  {
   "id": "0hbo4v4",
   "k": "مكية",
-  "at": "mushaf.js:314"
+  "at": "mushaf.js:316"
  },
  {
   "id": "1y74tzc",
   "k": "مدنية",
-  "at": "mushaf.js:314"
+  "at": "mushaf.js:316"
  },
  {
   "id": "1o7yark",
   "k": "{} آية · ص {}",
-  "at": "mushaf.js:314"
+  "at": "mushaf.js:316"
  },
  {
   "id": "1xqujsa",
   "k": "آخر المواضع",
-  "at": "mushaf.js:318"
+  "at": "mushaf.js:320"
  },
  {
   "id": "1cj9jzd",
   "k": "الأجزاء",
-  "at": "mushaf.js:320"
+  "at": "mushaf.js:322"
  },
  {
   "id": "0v389si",
   "k": "الصفحة",
-  "at": "mushaf.js:320"
+  "at": "mushaf.js:322"
  },
  {
   "id": "1vcvy0g",
   "k": "البحث عن كلمة في المصحف",
-  "at": "mushaf.js:320"
+  "at": "mushaf.js:322"
  },
  {
   "id": "0nc5j55",
@@ -3795,189 +3795,249 @@
   "at": "tafsir.js:235"
  },
  {
+  "id": "1hi2ahx",
+  "k": "الف",
+  "at": "tasmee.js:35"
+ },
+ {
+  "id": "0se76qj",
+  "k": "لام",
+  "at": "tasmee.js:35"
+ },
+ {
+  "id": "0jxd5r5",
+  "k": "ميم",
+  "at": "tasmee.js:35"
+ },
+ {
+  "id": "00o3kpa",
+  "k": "صاد",
+  "at": "tasmee.js:35"
+ },
+ {
+  "id": "0ajkeld",
+  "k": "را",
+  "at": "tasmee.js:35"
+ },
+ {
+  "id": "0xc6kne",
+  "k": "كاف",
+  "at": "tasmee.js:35"
+ },
+ {
+  "id": "1vxou8j",
+  "k": "ها",
+  "at": "tasmee.js:35"
+ },
+ {
+  "id": "0a9jyoe",
+  "k": "يا",
+  "at": "tasmee.js:35"
+ },
+ {
+  "id": "1fsee8k",
+  "k": "عين",
+  "at": "tasmee.js:35"
+ },
+ {
+  "id": "15lloub",
+  "k": "طا",
+  "at": "tasmee.js:35"
+ },
+ {
+  "id": "0c6y2yi",
+  "k": "سين",
+  "at": "tasmee.js:35"
+ },
+ {
+  "id": "0ahnm4t",
+  "k": "حا",
+  "at": "tasmee.js:35"
+ },
+ {
+  "id": "1kjiapx",
+  "k": "قاف",
+  "at": "tasmee.js:35"
+ },
+ {
+  "id": "0kdw8u7",
+  "k": "نون",
+  "at": "tasmee.js:35"
+ },
+ {
   "id": "10p0fxj",
   "k": "لا توجد خدمة تعرّف على الكلام على هذا الهاتف — ثبّت تطبيق Google أو فعّل الإدخال الصوتي من إعدادات الهاتف",
-  "at": "tasmee.js:164"
+  "at": "tasmee.js:224"
  },
  {
   "id": "08eh7yq",
   "k": "تعذّر على محرك التعرّف على الكلام العمل — جرّب محركًا آخر من «محرك التسميع» في الإعدادات",
-  "at": "tasmee.js:165"
+  "at": "tasmee.js:225"
  },
  {
   "id": "0y96mdt",
   "k": "التعرّف على الكلام يحتاج اتصالًا بالإنترنت على بعض الهواتف",
-  "at": "tasmee.js:166"
+  "at": "tasmee.js:226"
  },
  {
   "id": "0ih3mt4",
   "k": "تعذّر محرك التعرّف المباشر — استعملنا الإملاء بلوحة المفاتيح: اضغط الحقل ثم زر الميكروفون في لوحة مفاتيحك",
-  "at": "tasmee.js:178"
+  "at": "tasmee.js:238"
  },
  {
   "id": "0fo1gtk",
   "k": "التسميع متوقف مؤقتًا",
-  "at": "tasmee.js:236"
+  "at": "tasmee.js:293"
  },
  {
   "id": "15wmg6f",
   "k": "أسمعك… اقرأ من حفظك",
-  "at": "tasmee.js:236"
+  "at": "tasmee.js:293"
  },
  {
   "id": "1t46n8l",
   "k": "جارٍ تشغيل الميكروفون…",
-  "at": "tasmee.js:236"
- },
- {
-  "id": "1t6gjnp",
-  "k": "⚠ هذه الآية تتشابه مع {} — انتبه",
-  "at": "tasmee.js:237"
- },
- {
-  "id": "0h9t9ky",
-  "k": "⚠ لها {} متشابه — انتبه للفرق",
-  "at": "tasmee.js:237"
+  "at": "tasmee.js:293"
  },
  {
   "id": "125mq8c",
   "k": "اضغط هنا ثم زر الميكروفون في لوحة المفاتيح واقرأ…",
-  "at": "tasmee.js:238"
+  "at": "tasmee.js:295"
  },
  {
   "id": "1rxm0xr",
   "k": "الإملاء بلوحة المفاتيح",
-  "at": "tasmee.js:236"
+  "at": "tasmee.js:293"
  },
  {
   "id": "1t7hfr4",
   "k": "{} صحيحة · {} فائتة · {} بالتلميح · {} باقية",
-  "at": "tasmee.js:236"
+  "at": "tasmee.js:293"
  },
  {
   "id": "1yxo1nr",
   "k": "تلميح",
-  "at": "tasmee.js:236"
+  "at": "tasmee.js:293"
  },
  {
   "id": "1gffid1",
   "k": "التسميع",
-  "at": "tasmee.js:256"
+  "at": "tasmee.js:313"
+ },
+ {
+  "id": "0ccoun4",
+  "k": "توقف التسميع بعد ٣٠ ثانية دون كلام",
+  "at": "tasmee.js:323"
  },
  {
   "id": "0loz967",
   "k": "ما شاء الله، تسميع متقن",
-  "at": "tasmee.js:282"
+  "at": "tasmee.js:345"
  },
  {
   "id": "0t1ep4d",
   "k": "أحسنت، راجع المواضع الفائتة",
-  "at": "tasmee.js:282"
+  "at": "tasmee.js:345"
  },
  {
   "id": "12ayoco",
   "k": "يحتاج المقطع مراجعة أكثر",
-  "at": "tasmee.js:282"
+  "at": "tasmee.js:345"
  },
  {
   "id": "1ob7cbh",
   "k": "احتجتَ تلميحًا",
-  "at": "tasmee.js:284"
+  "at": "tasmee.js:347"
  },
  {
   "id": "0il1rpj",
   "k": "تلميح الحرف الأول",
-  "at": "tasmee.js:284"
- },
- {
-  "id": "02w5atd",
-  "k": "توقفتَ طويلًا",
-  "at": "tasmee.js:284"
+  "at": "tasmee.js:347"
  },
  {
   "id": "0nyebif",
   "k": "أخطأتَ فيها",
-  "at": "tasmee.js:284"
+  "at": "tasmee.js:347"
  },
  {
   "id": "1q7vn4d",
   "k": "أُضيف {} موضعًا إلى مراجعة الغد.",
-  "at": "tasmee.js:284"
+  "at": "tasmee.js:347"
  },
  {
   "id": "06xjlel",
   "k": "مواضع تحتاج مراجعة",
-  "at": "tasmee.js:284"
+  "at": "tasmee.js:347"
  },
  {
   "id": "07zcytb",
   "k": "علّمها في «{}»",
-  "at": "tasmee.js:284"
+  "at": "tasmee.js:347"
  },
  {
   "id": "08lz9zn",
   "k": "تباعد موعد مراجعة {} مقطعًا أتقنتَه.",
-  "at": "tasmee.js:284"
+  "at": "tasmee.js:347"
  },
  {
   "id": "0z0skvn",
   "k": "نسبة الصحيح",
-  "at": "tasmee.js:282"
+  "at": "tasmee.js:345"
  },
  {
   "id": "0kvw7g2",
   "k": "كلمة صحيحة",
-  "at": "tasmee.js:282"
+  "at": "tasmee.js:345"
  },
  {
   "id": "0br5oqr",
   "k": "كلمة فائتة",
-  "at": "tasmee.js:282"
+  "at": "tasmee.js:345"
  },
  {
   "id": "07u651c",
   "k": "بالتلميح",
-  "at": "tasmee.js:282"
+  "at": "tasmee.js:345"
  },
  {
   "id": "1x6n63g",
   "k": "أعد التسميع",
-  "at": "tasmee.js:282"
+  "at": "tasmee.js:345"
  },
  {
   "id": "0g44lxf",
   "k": "أُضيفت إلى العلامات",
-  "at": "tasmee.js:286"
+  "at": "tasmee.js:349"
  },
  {
   "id": "1aau1qg",
   "k": "التسميع الآلي",
-  "at": "tasmee.js:301"
+  "at": "tasmee.js:364"
  },
  {
   "id": "0btv78a",
   "k": "اقرأ من حفظك، والتطبيق يستمع: تظهر كل كلمة تقرؤها بعد أن كانت مخفية، وتظهر الكلمات التي تتجاوزها باللون الأحمر.",
-  "at": "tasmee.js:301"
+  "at": "tasmee.js:364"
  },
  {
   "id": "09i0155",
   "k": "ماذا تسمّع؟",
-  "at": "tasmee.js:301"
+  "at": "tasmee.js:364"
  },
  {
   "id": "0d77p92",
   "k": "ابدأ التسميع",
-  "at": "tasmee.js:301"
+  "at": "tasmee.js:364"
  },
  {
   "id": "0iuvces",
   "k": "يستعمل خدمة التعرّف على الكلام في هاتفك، وقد تحتاج اتصالًا بالإنترنت. اقرأ بوضوح وبسرعة معتدلة.",
-  "at": "tasmee.js:301"
+  "at": "tasmee.js:364"
  },
  {
   "id": "0njg021",
   "k": "محرك التسميع وتجربته",
-  "at": "tasmee.js:301"
+  "at": "tasmee.js:364"
  },
  {
   "id": "1x1n2kg",
@@ -4228,11 +4288,6 @@
   "id": "1mw5ucw",
   "k": "افتح",
   "at": "today.js:62"
- },
- {
-  "id": "0a9jyoe",
-  "k": "يا",
-  "at": "today.js:69"
  },
  {
   "id": "1v8bt8b",

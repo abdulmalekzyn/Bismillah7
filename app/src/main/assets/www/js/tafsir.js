@@ -155,20 +155,20 @@ const Tafsir = (() => {
     el.innerHTML = n >= (isTr(slug) ? 1 : 114) ? `<span class="ok">${ic('check')}</span>` : `<button class="ib sm" data-a="tfDl" aria-label="تنزيل">${ic('download')}</button>`;
   };
   const sync = () => { // after a change: keep the mushaf selection and the panel in step
-    if (window.Mushaf) Mushaf.select(V.on ? V.g : null);
+    if (typeof Mushaf !== 'undefined') Mushaf.select(V.on ? V.g : null);
     if ($('#tfp')) $('#tfp').innerHTML = V.on ? panelHtml() : '';
     const root = $('#view'); if (root) root.classList.toggle('tfon', V.on);
     if (V.on) { fill(); const w = $('#mwrap'); if (w) w.classList.add('tfpad'); }
   };
   // open the panel on ayah g (on the mushaf screen)
   const open = g => {
-    V.g = g == null ? (window.Mushaf ? Mushaf.current() : 0) : g; V.on = true;
+    V.g = g == null ? (typeof Mushaf !== 'undefined' ? Mushaf.current() : 0) : g; V.on = true;
     if (UI.tab !== 'mushaf' || UI.depth) { Mushaf.open({ page: Editions.pageOf(Store.S.ui.edition, V.g) }); }
     else if (Mushaf.pageOfAyah(V.g) !== Mushaf.R.page) Mushaf.goPage(Mushaf.pageOfAyah(V.g));
     else UI.render();
     setTimeout(() => Mushaf.reveal(V.g), 60);
   };
-  const close = () => { V.on = false; if (window.Mushaf) Mushaf.select(null); UI.render(); };
+  const close = () => { V.on = false; if (typeof Mushaf !== 'undefined') Mushaf.select(null); UI.render(); };
   const step = d => {
     V.g = Math.max(0, Math.min(Q.N - 1, V.g + d));
     if (Mushaf.pageOfAyah(V.g) !== Mushaf.R.page) { Mushaf.goPage(Mushaf.pageOfAyah(V.g)); return; } // render() redraws the panel

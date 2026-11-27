@@ -13,6 +13,7 @@ import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.media.AudioManager;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
@@ -258,7 +259,7 @@ public class MainActivity extends Activity {
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, lang);
         i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
-        i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5); // several guesses: the page follows the one that matches the text best
         i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2500);
         try {
             recognizer.startListening(i);
@@ -267,9 +268,28 @@ public class MainActivity extends Activity {
         }
     }
 
+    /* The recogniser beeps every time it starts and stops listening, which happens after every pause.
+       Only the very first beep is heard; the system sounds are muted while reciting and restored at the end. */
+    private boolean srMuted;
+    private static final int[] SR_STREAMS = {AudioManager.STREAM_MUSIC, AudioManager.STREAM_NOTIFICATION, AudioManager.STREAM_SYSTEM};
+
+    private void srMute(boolean on) {
+        if (on == srMuted) return;
+        srMuted = on;
+        AudioManager am = (AudioManager) getSystemService(AUDIO_SERVICE);
+        if (am == null) return;
+        for (int st : SR_STREAMS) {
+            try {
+                am.adjustStreamVolume(st, on ? AudioManager.ADJUST_MUTE : AudioManager.ADJUST_UNMUTE, 0);
+            } catch (Throwable ignored) { // e.g. Do Not Disturb forbids changing a stream
+            }
+        }
+    }
+
     private void srStopNow() {
         srActive = false;
         main.removeCallbacksAndMessages(null);
+        main.postDelayed(() -> { if (!srActive) srMute(false); }, 400);
         if (recognizer != null) {
             try {
                 recognizer.cancel();
@@ -278,13 +298,24 @@ public class MainActivity extends Activity {
         }
     }
 
+    /** All the guesses of the recogniser as a JSON array. */
+    private static String all(Bundle b) {
+        ArrayList<String> r = b == null ? null : b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+        org.json.JSONArray a = new org.json.JSONArray();
+        if (r != null) for (String x : r) if (x != null && !x.isEmpty()) a.put(x);
+        return a.toString();
+    }
+
     private static String first(Bundle b) {
         ArrayList<String> r = b == null ? null : b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
         return r == null || r.isEmpty() || r.get(0) == null ? "" : r.get(0);
     }
 
     private final class SrListener implements RecognitionListener {
-        @Override public void onReadyForSpeech(Bundle params) { js("window.onSr&&window.onSr('ready','')"); }
+        @Override public void onReadyForSpeech(Bundle params) {
+            js("window.onSr&&window.onSr('ready','')");
+            if (srActive) main.postDelayed(() -> { if (srActive) srMute(true); }, 600); // after the first start beep
+        }
         @Override public void onBeginningOfSpeech() { }
         @Override public void onRmsChanged(float rmsdB) { }
         @Override public void onBufferReceived(byte[] buffer) { }
@@ -296,7 +327,7 @@ public class MainActivity extends Activity {
             String t = first(b);
             if (!t.isEmpty()) {
                 srHeard = true;
-                js("window.onSr&&window.onSr('partial'," + org.json.JSONObject.quote(t) + ")");
+                js("window.onSr&&window.onSr('partials'," + org.json.JSONObject.quote(all(b)) + ")");
             }
         }
 
@@ -305,7 +336,7 @@ public class MainActivity extends Activity {
             srNetErrors = 0;
             String t = first(b);
             if (!t.isEmpty()) srHeard = true;
-            js("window.onSr&&window.onSr('final'," + org.json.JSONObject.quote(t) + ")");
+            js("window.onSr&&window.onSr('finals'," + org.json.JSONObject.quote(all(b)) + ")");
             if (srActive) main.postDelayed(MainActivity.this::srListen, 120);
         }
 
@@ -377,6 +408,7 @@ public class MainActivity extends Activity {
 
     @Override
     protected void onDestroy() {
+        srMute(false);
         srStopNow();
         if (recognizer != null) recognizer.destroy();
         downloader.shutdown();

@@ -128,9 +128,9 @@ const UI = (() => {
   };
   const back = () => { // returns true when handled
     if (closeSheet()) return true;
-    if (window.Tafsir && Tafsir.on && tab === 'mushaf' && !stack.length) { Tafsir.close(); return true; }
-    if (window.Mushaf && Mushaf.R.full && tab === 'mushaf' && !stack.length) { Mushaf.exitFull(); return true; }
-    if (window.Tasmee && Tasmee.on && tab === 'mushaf' && !stack.length) { Act.tsmStop(); return true; }
+    if (typeof Tafsir !== 'undefined' && Tafsir.on && tab === 'mushaf' && !stack.length) { Tafsir.close(); return true; }
+    if (typeof Mushaf !== 'undefined' && Mushaf.R.full && tab === 'mushaf' && !stack.length) { Mushaf.exitFull(); return true; }
+    if (typeof Tasmee !== 'undefined' && Tasmee.on && tab === 'mushaf' && !stack.length) { Act.tsmStop(); return true; }
     if (stack.length) { pop(); return true; }
     if (tab !== 'today') { go('today'); return true; }
     return false;
