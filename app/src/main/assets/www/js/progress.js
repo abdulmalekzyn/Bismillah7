@@ -30,7 +30,7 @@
     const acc = st.testAll ? Math.round(st.testOk / st.testAll * 100) : null;
     root.innerHTML = `<header class="top"><h1>تقدّمك</h1><p>«أحبّ الأعمال إلى الله أدومها وإن قلّ»</p></header>
     <div class="pad col gap">
-      <section class="card row gap">${W.ring(pages / Q.NP, 118, num(Math.round(pages / Q.NP * 1000) / 10) + '٪', 'من القرآن')}
+      <section class="card row gap">${W.ring(pages / Q.NP, 118, num2(pages / Q.NP * 100) + '٪', 'من القرآن')}
         <div class="grow col"><b class="big">${num(Math.round(pages * 10) / 10)} <small>صفحة</small></b><span class="mut">≈ ${num(Math.round(pages / 20 * 10) / 10)} جزء من ٣٠</span>
         <span class="mut">${num(Plan.memCount())} آية من ${num(Q.N)}</span>${fin ? `<span class="tag">${ic('flag')} الختم المتوقع: ${F.date(fin, { month: 'long', year: 'numeric' })}</span>` : ''}</div></section>
       <div class="stat4">

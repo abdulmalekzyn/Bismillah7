@@ -118,7 +118,7 @@ const Tools = (() => {
 
   /* ---------- range picker (surah + from/to ayah) ---------- */
   const rangePick = id => {
-    const s = Q.surahOf[Q.pageRange(Mushaf.R.page)[0]];
+    const s = Q.surahOf[Mushaf.current()];
     return `<div class="rpick"><label>السورة ${W.surahSelect(id + '-s', s, `data-c="rpSurah" data-id="${id}"`)}</label>
       <label>من الآية <input type="number" id="${id}-a" value="1" min="1" inputmode="numeric"></label>
       <label>إلى الآية <input type="number" id="${id}-b" value="${Q.SU[s].count}" min="1" inputmode="numeric"></label></div>`;

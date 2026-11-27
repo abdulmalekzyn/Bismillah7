@@ -74,6 +74,7 @@ const Today = (() => {
     </header>
     <section class="card quote">${quote()}</section>
     ${Khatma.card()}
+    ${lateCard()}
     ${!S.quiz && !S.ui.quizSeen ? `<div class="card quizcta" style="margin:12px 16px 0;width:auto">${ic('target')}<button class="grow" data-a="toolQuiz" style="text-align:start"><b style="display:block">جديد: أيّ طريقة تناسبني؟</b><small>٨ أسئلة عن حفظك ونسيانك ووقتك، ثم نرتّب لك الطرق كلها — والاختيار لك</small></button><button class="ib sm" data-a="quizDismiss" aria-label="إخفاء">${ic('x')}</button></div>` : ''}
     <button class="method-chip" data-a="methodInfo">${ic('layers')}<span>خطتك: <b>${Plan.METHODS[S.method].name}</b></span>${ic('next')}</button>`;
     if (!tasks.length) html += W.empty('star', 'لا أوراد اليوم', 'فعّل بعض الأوراد من الإعدادات، أو حدّد ما تحفظه لتظهر لك المراجعة.');
@@ -95,6 +96,14 @@ const Today = (() => {
     if (fin) html += `<p class="foot-note">${ic('flag')} بهذا المعدل تختم الحفظ بإذن الله في ${F.date(fin, { month: 'long', year: 'numeric' })}</p>`;
     root.innerHTML = html + '<div class="sp"></div>';
   };
+  // reviews that fell behind (a busy or sick week): a way back that does not weigh on the user
+  const lateCard = () => {
+    const l = Plan.srsLate(); if (l.n < 3 && l.max < 3) return '';
+    return `<section class="card late">${ic('clock')}<div class="grow"><b>مراجعات متأخرة: ${num(l.n)}</b><p class="mut sm">أقدمها متأخرة ${num(l.max)} يومًا. لا حرج — ربما شغلتك ظروف. اختر كيف تعود:</p>
+      <div class="row gap"><button class="btn sm pri grow" data-a="srsSpread">وزّعها على الأيام القادمة</button><button class="btn sm grow" data-a="srsNow">امسح التأخير</button></div></div></section>`;
+  };
+  Act.srsSpread = () => { const n = Plan.srsClear('spread'); UI.refresh(); UI.toast(`وُزّعت ${num(n)} مراجعة على الأيام القادمة`); };
+  Act.srsNow = () => UI.confirm('تُعتبر كل المراجعات المتأخرة مستحقة اليوم، ويُزال وسم التأخر؟ (يظهر منها ١٢ في اليوم)', 'امسح التأخير', () => { const n = Plan.srsClear('now'); UI.refresh(); UI.toast(`أُزيل تأخر ${num(n)} مراجعة`); });
   const T = el => Plan.day().tasks[+el.dataset.i];
   const title = t => Plan.trackTitle(t.t);
   const after = () => {

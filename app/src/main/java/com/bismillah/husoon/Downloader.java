@@ -3,6 +3,9 @@ package com.bismillah.husoon;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import android.graphics.Bitmap;
+import android.graphics.BitmapFactory;
+
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.InputStream;
@@ -61,7 +64,7 @@ final class Downloader {
             final JSONObject it = items.optJSONObject(i);
             pool.execute(() -> {
                 if (!stop.get()) {
-                    boolean ok = it != null && fetch(it.optString("u"), resolve(it.optString("p")));
+                    boolean ok = it != null && fetch(it.optString("u"), resolve(it.optString("p")), "webp".equals(it.optString("x")));
                     if (!ok) failed.incrementAndGet();
                 }
                 int d = done.incrementAndGet();
@@ -81,7 +84,7 @@ final class Downloader {
         pool.shutdownNow();
     }
 
-    private boolean fetch(String url, File target) {
+    private boolean fetch(String url, File target, boolean toWebp) {
         if (target == null || url == null || !url.startsWith("https://")) return false;
         if (target.isFile() && target.length() > 0) return true;
         File dir = target.getParentFile();
@@ -99,12 +102,36 @@ final class Downloader {
                 int n;
                 while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
             }
-            return tmp.length() > 0 && tmp.renameTo(target);
+            if (tmp.length() == 0) return false;
+            if (toWebp) return recode(tmp, target);
+            return tmp.renameTo(target);
         } catch (Exception e) {
             return false;
         } finally {
             if (c != null) c.disconnect();
             if (tmp.exists() && !target.exists()) tmp.delete();
+        }
+    }
+
+    /** Re-encodes a downloaded page image as WebP (about 40% of the JPEG size); keeps the original bytes if decoding fails. */
+    @SuppressWarnings("deprecation")
+    private static boolean recode(File src, File target) {
+        Bitmap bmp = null;
+        File out = new File(target.getPath() + ".w");
+        try {
+            bmp = BitmapFactory.decodeFile(src.getPath());
+            if (bmp == null) return false;
+            try (OutputStream os = new FileOutputStream(out)) {
+                Bitmap.CompressFormat f = android.os.Build.VERSION.SDK_INT >= 30 ? Bitmap.CompressFormat.WEBP_LOSSY : Bitmap.CompressFormat.WEBP;
+                if (!bmp.compress(f, 78, os)) return false;
+            }
+            return out.length() > 0 && out.renameTo(target);
+        } catch (Throwable e) {
+            return false;
+        } finally {
+            if (bmp != null) bmp.recycle();
+            src.delete();
+            if (out.exists()) out.delete();
         }
     }
 

@@ -104,11 +104,26 @@ const I18N = (() => {
   /* Translations of the meanings: downloaded once per language and kept on the device.
    * Editions (fawazahmed0/quran-api, from Tanzil and QuranEnc): Saheeh International (Umm Muhammad),
    * Diyanet İşleri, Indonesian Islamic Affairs Ministry, Abul A'la Maududi, Muhammad Hamidullah. */
-  const EDITION = { en: 'eng-ummmuhammad', tr: 'tur-diyanetisleri', id: 'ind-indonesianislam', ur: 'urd-abulaalamaududi', fr: 'fra-muhammadhamidul' };
+  // every translation that can be downloaded (code, name in its own language, edition of fawazahmed0/quran-api);
+  // the first five are also the interface languages
+  const TRANS = [
+    ['en', 'English', 'eng-ummmuhammad'], ['tr', 'Türkçe', 'tur-diyanetisleri'], ['id', 'Bahasa Indonesia', 'ind-indonesianislam'], ['ur', 'اردو', 'urd-abulaalamaududi'], ['fr', 'Français', 'fra-muhammadhamidul'],
+    ['es', 'Español', 'spa-juliocortes'], ['ru', 'Русский', 'rus-elmirkuliev'], ['zh', '中文', 'zho-majian'], ['fa', 'فارسی', 'fas-abdolmohammaday'], ['ms', 'Bahasa Melayu', 'msa-abdullahmuhamma'],
+    ['hi', 'हिन्दी', 'hin-suhelfarooqkhan'], ['bn', 'বাংলা', 'ben-muhiuddinkhan'], ['de', 'Deutsch', 'deu-asfbubenheimand'], ['ps', 'پښتو', 'pus-abdulwalikhan'], ['so', 'Soomaali', 'som-mahmudmuhammada'],
+    ['sw', 'Kiswahili', 'swa-alimuhsinalbarw'], ['ha', 'Hausa', 'hau-abubakarmahmoud'], ['ko', '한국어', 'kor-hamidchoi'], ['ja', '日本語', 'jpn-ryoichimita'], ['th', 'ไทย', 'tha-kingfahadquranc'],
+    ['ku', 'کوردی', 'kur-muhammadsalehba'], ['uz', 'Oʻzbekcha', 'uzb-muhammadsodikmu'], ['nl', 'Nederlands', 'nld-fredleemhuis'], ['it', 'Italiano', 'ita-hamzarobertopic'], ['pt', 'Português', 'por-helminasr'],
+    ['az', 'Azərbaycanca', 'aze-vasimmammadaliy'], ['sq', 'Shqip', 'sqi-hassannahi'], ['bs', 'Bosanski', 'bos-korkut'], ['ml', 'മലയാളം', 'mal-abdulhameedmada'], ['ta', 'தமிழ்', 'tam-abdulhameedbaqa'],
+    ['te', 'తెలుగు', 'tel-muhammadazizurr'], ['vi', 'Tiếng Việt', 'vie-hassanabdulkari'], ['am', 'አማርኛ', 'amh-muhammedsadiqan'], ['kk', 'Қазақша', 'kaz-khalifahaltai'], ['fil', 'Filipino', 'fil-abdullatifeduar'],
+    ['ro', 'Română', 'ron-georgegrigore'], ['tg', 'Тоҷикӣ', 'tgk-khojamirov'], ['ne', 'नेपाली', 'nep-ahlalhadithcent'], ['si', 'සිංහල', 'sin-naseemismailand'], ['km', 'ខ្មែរ', 'khm-cambodianmuslim'],
+    ['rw', 'Kinyarwanda', 'kin-rwandamuslimsas'], ['yo', 'Yorùbá', 'yor-shaykhaburahima'], ['uk', 'Українська', 'ukr-yakubovych'], ['pl', 'Polski', 'pol-jozefabielawski'], ['sv', 'Svenska', 'swe-knutbernstrom'],
+    ['he', 'עברית', 'heb-darusalamhousei'], ['my', 'မြန်မာ', 'mya-hashimtinmyint'], ['gu', 'ગુજરાતી', 'guj-rabilaalomari'],
+  ];
+  const EDITION = Object.fromEntries(TRANS.map(t => [t[0], t[2]]));
   const CDN = 'https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions/';
   const MEAN_KEY = l => 'mean/' + l;
   const meaning = { cur: null, loading: null };
   const fetchMeaning = async l => {
+    if (!EDITION[l]) throw new Error('no edition');
     const r = await fetch(CDN + EDITION[l] + '.min.json'); if (!r.ok) throw new Error('http ' + r.status);
     const d = await r.json(), a = (d.quran || []).map(x => x.text);
     if (a.length !== Q.N) throw new Error('unexpected size ' + a.length);
@@ -124,7 +139,7 @@ const I18N = (() => {
     const l = lang, p = (async () => {
       let a = await Blobs.get(MEAN_KEY(l)).catch(() => null);
       if (!a) {
-        if (download === false) return null;
+        if (download === false || !Net.auto()) return null;
         try { a = await fetchMeaning(l); } catch (e) { return null; }
       }
       meaning.cur = { lang: l, a };
@@ -134,7 +149,7 @@ const I18N = (() => {
   };
   // after the first start in another language, fetch its meanings quietly
   const ensureMeaning = async () => {
-    if (lang === 'ar' || !EDITION[lang]) return;
+    if (lang === 'ar' || !EDITION[lang] || !Net.auto()) return;
     if (await hasMeaning(lang)) return;
     loadMeaning().then(m => { if (m) document.dispatchEvent(new Event('meaning')); });
   };
@@ -146,5 +161,5 @@ const I18N = (() => {
   };
   document.addEventListener('meaning', () => fillMeanings());
   const meaningHtml = g => (lang === 'ar' ? '' : `<p class="mean" data-tr="${g}" translate="no"></p>`);
-  return { LANGS, EDITION, init, set, tr, get lang() { return lang; }, get loc() { return LOCALE[lang]; }, get rtl() { return !!RTL[lang]; }, loadMeaning, hasMeaning, removeMeaning, ensureMeaning, fillMeanings, meaningHtml, detect };
+  return { LANGS, TRANS, EDITION, fetchMeaning, init, set, tr, get lang() { return lang; }, get loc() { return LOCALE[lang]; }, get rtl() { return !!RTL[lang]; }, loadMeaning, hasMeaning, removeMeaning, ensureMeaning, fillMeanings, meaningHtml, detect };
 })();

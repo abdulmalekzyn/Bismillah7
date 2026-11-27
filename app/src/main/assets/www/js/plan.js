@@ -283,5 +283,13 @@ const Plan = (() => {
   };
   const rangeMemFrac = ([a, b]) => { let c = 0; const m = S().mem; for (let g = a; g <= b; g++) if (m[g]) c++; return c / (b - a + 1); };
 
-  return { TRACKS, FORTS, METHODS, SRS_STEPS, MANZIL_NAMES, order, queue, applyMethod, trackTitle, memCount, memPages, nearSet, build, day, rebuild, daySum, counted, addExtra, removeExtra, complete, undo, streak, activeDays, finishDate, setMem, rangeMemFrac, seedSrs };
+  // overdue spaced reviews: how many, and how many days late the oldest is
+  const srsLate = () => { const dn = DT.num(DT.today()), l = S().srs.filter(x => x.due < dn); return { n: l.length, max: l.reduce((m, x) => Math.max(m, dn - x.due), 0) }; };
+  // clear the delay: 'now' makes every late review due today; 'spread' puts them on the coming days (about `per` a day); the stage reached is kept either way
+  const srsClear = (mode, per = 6) => {
+    const dn = DT.num(DT.today()), l = S().srs.filter(x => x.due < dn).sort((a, b) => a.due - b.due);
+    l.forEach((x, i) => { x.due = mode === 'spread' ? dn + Math.floor(i / per) : dn; });
+    S().week = null; Store.save(); rebuild(); return l.length;
+  };
+  return { srsLate, srsClear, TRACKS, FORTS, METHODS, SRS_STEPS, MANZIL_NAMES, order, queue, applyMethod, trackTitle, memCount, memPages, nearSet, build, day, rebuild, daySum, counted, addExtra, removeExtra, complete, undo, streak, activeDays, finishDate, setMem, rangeMemFrac, seedSrs };
 })();

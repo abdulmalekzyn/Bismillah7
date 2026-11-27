@@ -27,6 +27,7 @@ const ICONS = {
   sun: 'M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7zM12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1L7 17M17 7l2.1-2.1',
   gear: 'M4 6h9M17 6h3M4 12h3M11 12h9M4 18h11M19 18h1M15 4v4M9 10v4M17 16v4',
   bookmark: 'M6 3h12v18l-6-4-6 4z',
+  copy: 'M9 9h11v11H9zM5 15V5h10',
   zin: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4M8 11h6M11 8v6', zout: 'M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4M8 11h6',
   image: 'M4 5h16v14H4zM4 15l4-4 4 4 3-3 5 5M15 9h.01',
   folder: 'M3 6h6l2 2h10v11H3z',
@@ -98,21 +99,37 @@ const UI = (() => {
     const t = $('#toast'); t.textContent = msg; t.hidden = false;
     clearTimeout(toastT); toastT = setTimeout(() => { t.hidden = true; }, 2600);
   };
+  // a quick, faint note at the top that does not cover the text and goes away by itself
+  let noteT = 0;
+  const note = msg => {
+    let n = $('#qnote'); if (!n) { n = document.createElement('div'); n.id = 'qnote'; document.body.appendChild(n); }
+    n.textContent = msg; n.classList.add('on'); clearTimeout(noteT); noteT = setTimeout(() => n.classList.remove('on'), 1300);
+  };
+  // copy text to the clipboard (the page's clipboard first, a hidden field as the fallback)
+  const copy = async text => {
+    let ok = false;
+    try { await navigator.clipboard.writeText(text); ok = true; } catch (e) {}
+    if (!ok) { try { const t = document.createElement('textarea'); t.value = text; t.style.cssText = 'position:fixed;top:0;opacity:0'; document.body.appendChild(t); t.select(); ok = document.execCommand('copy'); t.remove(); } catch (e) {} }
+    toast(ok ? 'نُسخ النص' : 'تعذّر النسخ');
+  };
   const confirm = (msg, yes, cb, danger) => {
     sheet(`<h3>${esc(msg)}</h3><div class="row gap"><button class="btn ${danger ? 'danger' : 'pri'} grow" data-a="confirmYes">${esc(yes)}</button><button class="btn grow" data-a="sheetClose">إلغاء</button></div>`);
     Act.confirmYes = () => { closeSheet(); cb(); };
   };
   const vibrate = p => { try { navigator.vibrate && navigator.vibrate(p); } catch (e) {} };
-  const isDark = () => { const t = Store.S.ui.theme; return t === 'dark' || (t === 'auto' && matchMedia('(prefers-color-scheme: dark)').matches); };
+  // light, sepia (brown, easy on the eyes) or dark; "auto" follows the phone
+  const resolved = () => { const t = Store.S.ui.theme; return t === 'dark' || t === 'sepia' || t === 'light' ? t : (matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'); };
+  const isDark = () => resolved() === 'dark';
   const theme = () => {
-    const dark = isDark();
-    document.documentElement.dataset.theme = dark ? 'dark' : 'light';
-    if (Native && Native.setDark) Native.setDark(dark);
+    const t = resolved();
+    document.documentElement.dataset.theme = t;
+    if (Native && Native.setDark) Native.setDark(t === 'dark');
     document.documentElement.style.setProperty('--qsize', Store.S.ui.font + 'px');
   };
   const back = () => { // returns true when handled
     if (closeSheet()) return true;
-    if (document.body.classList.contains('immersive') && window.Mushaf) { Mushaf.exitFull(); return true; }
+    if (window.Tafsir && Tafsir.on && tab === 'mushaf' && !stack.length) { Tafsir.close(); return true; }
+    if (window.Mushaf && Mushaf.R.full && tab === 'mushaf' && !stack.length) { Mushaf.exitFull(); return true; }
     if (window.Tasmee && Tasmee.on && tab === 'mushaf' && !stack.length) { Act.tsmStop(); return true; }
     if (stack.length) { pop(); return true; }
     if (tab !== 'today') { go('today'); return true; }
@@ -126,13 +143,13 @@ const UI = (() => {
   const onChg = e => { const el = e.target.closest('[data-c]'); if (el && Chg[el.dataset.c]) Chg[el.dataset.c](el, e); };
   document.addEventListener('change', onChg);
   document.addEventListener('input', e => { const el = e.target.closest('[data-i]'); if (el && Chg[el.dataset.i]) Chg[el.dataset.i](el, e); });
-  Act.themeToggle = () => { Store.S.ui.theme = isDark() ? 'light' : 'dark'; Store.save(); theme(); refresh(); };
+  Act.themeToggle = () => { const o = ['light', 'sepia', 'dark']; Store.S.ui.theme = o[(o.indexOf(resolved()) + 1) % 3]; Store.save(); theme(); refresh(); };
   Act.tab = el => go(el.dataset.id);
   Act.back = () => back();
   Act.sheetClose = () => closeSheet();
   window.onAndroidBack = () => back();
 
-  return { screens, render, refresh, go, push, pop, sheet, closeSheet, toast, confirm, vibrate, theme, isDark, back, get tab() { return tab; }, get depth() { return stack.length; } };
+  return { screens, render, refresh, go, push, pop, sheet, closeSheet, toast, note, copy, confirm, vibrate, theme, isDark, back, get tab() { return tab; }, get depth() { return stack.length; } };
 })();
 
 /* shared small widgets */

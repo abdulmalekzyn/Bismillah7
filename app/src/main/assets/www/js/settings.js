@@ -6,7 +6,8 @@ const Settings = (() => {
   const AMT = [[0.25, 'ربع صفحة'], [0.5, 'نصف صفحة'], [1, 'صفحة'], [2, 'صفحتان'], [3, '٣ صفحات'], [5, '٥ صفحات']];
   const DIRS = [['fwd', 'من الفاتحة إلى الناس'], ['juzback', 'من جزء عمَّ نزولًا (٣٠ ثم ٢٩…)'], ['surahback', 'من الناس صعودًا سورةً سورة']];
   const BIG = [[5, 'ربع جزء'], [10, 'حزب'], [20, 'جزء'], [40, 'جزآن'], [60, '٣ أجزاء']];
-  const changed = () => { S().week = null; Store.save(); Plan.rebuild(); };
+  let dirty = false; // the plan was edited on this screen: offer a one-tap way back to the home page
+  const changed = () => { S().week = null; Store.save(); Plan.rebuild(); if (S().setup) dirty = true; };
 
   const methodCards = act => Object.entries(Plan.METHODS).map(([id, m]) => `<button class="mcard ${S().method === id ? 'on' : ''}" data-a="${act}" data-v="${id}"><div class="row"><b class="grow">${m.name}</b><span class="tag">${m.tag}</span></div><p>${m.desc}</p></button>`).join('');
   const startFields = () => {
@@ -51,8 +52,9 @@ const Settings = (() => {
         ${trackRow('near', 'nearPages', [[5, '٥ صفحات'], [10, '١٠'], [20, '٢٠ (جزء)'], [40, '٤٠']])}${trackRow('far', 'farAmt', BIG)}${trackRow('srs')}${trackRow('manzil')}</section>
       <section class="card"><h3>محفوظك</h3><p class="mut">${num(Math.round(Plan.memPages() * 10) / 10)} صفحة محفوظة. حدّد الأجزاء والسور التي تحفظها لتدخل في المراجعة وتخرج من الحفظ الجديد.</p><button class="btn grow" data-a="openMem">${ic('edit')} تعديل المحفوظ</button></section>
       <section class="card"><h3>${ic('bell')} التنبيهات اليومية</h3>${remFields()}</section>
+      <section class="card"><h3>${ic('download')} التنزيل التلقائي</h3><p class="mut sm">لا ينزّل التطبيق شيئًا من تلقاء نفسه إلا على الواي فاي. وما تطلبه بنفسك يسألك قبل استخدام بيانات الجوال.</p>${W.chips('setData', [['wifi', 'الواي فاي فقط'], ['always', 'اسمح ببيانات الجوال']], S().cfg.dataMode || 'wifi')}</section>
       <section class="card"><h3>اللغة · Language</h3><div class="chips" translate="no">${I18N.LANGS.map(([c, n]) => `<button class="chip ${I18N.lang === c ? 'on' : ''}" data-a="setLang" data-v="${c}">${n}</button>`).join('')}</div></section>
-      <section class="card"><h3>المظهر</h3>${W.chips('setTheme', [['auto', 'تلقائي'], ['light', 'فاتح'], ['dark', 'داكن']], u.theme)}
+      <section class="card"><h3>المظهر</h3>${W.chips('setTheme', [['auto', 'تلقائي'], ['light', 'فاتح'], ['sepia', 'بنّي'], ['dark', 'داكن']], u.theme)}
         <label class="fld">اسمك (للتحية)<input type="text" data-c="setName" value="${esc(S().name)}" placeholder="اختياري"></label></section>
       <section class="card"><h3>النسخ الاحتياطي</h3><p class="mut">تحفظ النسخة خطتك وتقدّمك وملاحظاتك (دون التسجيلات والملفات).</p>
         <div class="row gap"><button class="btn grow" data-a="bkExport">${ic('download')} تصدير نسخة</button><button class="btn grow" data-a="bkImport">استيراد نسخة</button></div>
@@ -60,12 +62,13 @@ const Settings = (() => {
       <section class="card about"><h3>عن التطبيق</h3><p>«حصون الحفظ» رفيقك في حفظ القرآن الكريم ومراجعته. يعمل دون إنترنت، وبياناتك كلها على جهازك فقط.</p>
         <p class="mut sm">نص المصحف: الرسم العثماني برواية حفص عن «موسوعة القرآن الكريم» QuranEnc.com (عبر quran-json، رخصة CC BY 4.0) دون أي تعديل. فهرس الصفحات والأجزاء: quran-meta (مصحف المدينة، ٦٠٤ صفحات). خط المصحف: خط حفص العثماني (KFGQPC HAFS Uthmanic Script) من مجمع الملك فهد لطباعة المصحف الشريف، دون تعديل. خط الواجهة: Tajawal (رخصة OFL). عرض PDF: ‏PDF.js. التلاوات الصوتية: EveryAyah.com.</p>
         <p class="mut sm">مقادير الأوراد اجتهادية قابلة للتعديل؛ فخذ من الخطة ما يناسب طاقتك ووقتك، واستشر شيخك.</p></section>
-    </div><div class="sp"></div>`;
+    </div><div class="sp"></div>${dirty && S().setup ? `<div class="savebar"><button class="btn pri grow" data-a="setBack">${ic('check')} حفظ والعودة إلى الرئيسية</button></div>` : ''}`;
   };
-  Act.openSettings = () => { UI.closeSheet(); UI.push('الإعدادات والخطة', screen); };
+  Act.setBack = () => { dirty = false; UI.go('today'); UI.toast('حُفظ تعديل الخطة'); };
+  Act.openSettings = () => { dirty = false; UI.closeSheet(); UI.push('الإعدادات والخطة', screen); };
   Act.setMethod = el => {
     const id = el.dataset.v; if (id === S().method) return;
-    UI.confirm(`الانتقال إلى «${Plan.METHODS[id].name}»؟ يبقى محفوظك وتقدّمك كما هو وتتغيّر أوراد اليوم.`, 'انتقل', () => { Plan.applyMethod(id); Plan.rebuild(); UI.refresh(); });
+    UI.confirm(`الانتقال إلى «${Plan.METHODS[id].name}»؟ يبقى محفوظك وتقدّمك كما هو وتتغيّر أوراد اليوم.`, 'انتقل', () => { Plan.applyMethod(id); Plan.rebuild(); dirty = false; if (S().setup) { UI.go('today'); UI.toast('تغيّرت أوراد اليوم حسب الطريقة الجديدة'); } else UI.refresh(); });
   };
   const setStart = v => { const c = S().cfg; c.startAt = v; changed(); obOrRefresh(); };
   Act.startMode = el => { const m = el.dataset.v, c = S().cfg; c.startMode = m; if (m === 'auto') setStart(null); else if (m === 'j') setStart(Q.D.juz[c.startAt != null ? Q.juzOf[c.startAt] - 1 : 0]); else setStart(Q.SU[c.startAt != null ? Q.surahOf[c.startAt] : 0].start); };
@@ -82,6 +85,7 @@ const Settings = (() => {
     S().method = Object.keys(Plan.METHODS).find(id => { const m = Plan.METHODS[id].tracks; return m && Object.keys(T).every(k => !!T[k] === !!m[k]); }) || 'custom';
     changed(); UI.refresh();
   };
+  Act.setData = el => { S().cfg.dataMode = el.dataset.v; Store.save(); UI.refresh(); };
   Act.setTheme = el => { S().ui.theme = el.dataset.v; Store.save(); UI.theme(); UI.refresh(); };
   Chg.setName = el => { S().name = el.value.trim(); Store.save(); };
 

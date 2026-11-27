@@ -15,19 +15,21 @@ const Journal = (() => {
       <button class="btn sm" data-a="catsManage" data-k="notes">${ic('folder')} إدارة التقسيمات</button>
       <div id="nlist">${list.length ? list.map(n => `<article class="card note" data-a="noteEdit" data-id="${n.id}">
         <div class="row"><b class="grow">${esc(n.title || n.text.slice(0, 40))}</b><span class="tag">${esc(n.cat)}</span></div>
-        <p>${esc(n.text)}</p><small class="mut">${n.g != null ? ic('link') + ' ' + F.ayahRef(n.g) + ' · ' : ''}${F.ts(n.ts)}</small></article>`).join('')
+        ${n.g != null ? `<p class="qline one" translate="no">${W.ayah(n.g)}</p>` : ''}${n.tfText ? `<div class="ntf" translate="no"><small class="mut">${esc(n.tfName || 'التفسير')}</small><p class="clamp">${esc(n.tfText)}</p></div>` : ''}<p>${esc(n.text)}</p><small class="mut">${n.g != null ? ic('link') + ' ' + F.ayahRef(n.g) + ' · ' : ''}${F.ts(n.ts)}</small></article>`).join('')
       : W.empty('note', 'لا ملاحظات بعد', 'دوّن فوائد التفسير، والمتشابهات، وأخطاءك في التلاوة؛ أو اضغط آية في المصحف واكتب ملاحظة عليها.')}</div>`;
   };
-  const editNote = (id, g, fresh) => {
+  let xtf = null; // tafsir the new note is written under (from the tafsir panel)
+  const editNote = (id, g, fresh, extra) => {
+    xtf = extra || null;
     if (!id && g != null && !fresh) { // an ayah that already has notes: open the latest one to edit
       const ex = S().notes.filter(x => x.g === g).sort((a, b) => b.ts - a.ts)[0];
       if (ex) id = ex.id;
     }
     const others = g != null || id ? S().notes.filter(x => x.g != null && x.g === (id ? (S().notes.find(y => y.id === id) || {}).g : g)).length : 0;
-    const n = id ? S().notes.find(x => x.id === id) : { id: '', title: '', text: '', cat: cat || NC()[0] || 'عامة', g };
+    const n = id ? S().notes.find(x => x.id === id) : Object.assign({ id: '', title: '', text: '', cat: cat || NC()[0] || 'عامة', g }, xtf);
     if (!n) return;
     UI.sheet(`<h3>${id ? 'تعديل الملاحظة' : 'ملاحظة جديدة'}</h3>
-      ${n.g != null ? `<p class="qline">${W.ayah(n.g)}</p><small class="mut">${F.ayahRef(n.g)}</small>` : ''}
+      ${n.g != null ? `<p class="qline">${W.ayah(n.g)}</p><small class="mut">${F.ayahRef(n.g)}</small>${n.tfText ? `<div class="ntf" translate="no"><small class="mut">${esc(n.tfName || 'التفسير')}</small><p>${esc(n.tfText)}</p></div>` : ''}` : ''}
       <input type="text" id="n-title" placeholder="العنوان (اختياري)" value="${esc(n.title)}">
       <textarea id="n-text" rows="6" placeholder="اكتب ملاحظتك…">${esc(n.text)}</textarea>
       <select id="n-cat">${NC().concat(NC().includes(n.cat) ? [] : [n.cat]).map(c => `<option ${c === n.cat ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>
@@ -52,7 +54,7 @@ const Journal = (() => {
     if (nc && !NC().includes(nc)) NC().push(nc);
     const id = el.dataset.id, o = { title, text, cat: nc || $('#n-cat').value, ts: Date.now() };
     if (id) Object.assign(S().notes.find(x => x.id === id), o);
-    else S().notes.unshift(Object.assign({ id: newId(), g: el.dataset.g === '' ? null : +el.dataset.g }, o));
+    else S().notes.unshift(Object.assign({ id: newId(), g: el.dataset.g === '' ? null : +el.dataset.g }, xtf ? { tf: xtf.tf, tfName: xtf.tfName, tfText: xtf.tfText } : {}, o));
     Store.save(); Badges.check(); UI.closeSheet(); UI.refresh(); UI.toast('حُفظت الملاحظة');
   };
   Act.noteDel = el => UI.confirm('حذف هذه الملاحظة؟', 'حذف', () => { S().notes = S().notes.filter(x => x.id !== el.dataset.id); Store.save(); UI.refresh(); }, true);

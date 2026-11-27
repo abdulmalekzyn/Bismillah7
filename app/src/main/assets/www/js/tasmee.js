@@ -4,7 +4,7 @@
  * plain-spelling words are matched against the plain spelling of the ayahs (data/search.js), and every
  * plain word is tied to the Uthmani word it belongs to (QSPLIT), so the displayed word is revealed. */
 const Tasmee = (() => {
-  const T = { engine: '', on: false, listening: false, paused: false, words: [], exp: [], base: 0, cur: 0, tmp: null, wrong: 0, hints: 0, ranges: null, title: '', heard: '' };
+  const T = { engine: '', diag: [], dict: false, on: false, listening: false, paused: false, words: [], exp: [], base: 0, cur: 0, tmp: null, wrong: 0, hints: 0, ranges: null, title: '', heard: '' };
   const norm = s => bare(s).replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/ء/g, '').replace(/[^ء-ي ]/g, '');
   const lev = (a, b) => {
     if (a === b) return 0;
@@ -101,8 +101,24 @@ const Tasmee = (() => {
         engine: 'تعذّر على محرك التعرّف على الكلام العمل — جرّب محركًا آخر من «محرك التسميع» في الإعدادات',
         network: 'التعرّف على الكلام يحتاج اتصالًا بالإنترنت على بعض الهواتف',
       }[text];
-      if (msg) { UI.toast(msg); stop(); }
-    }
+      // the phone's speech service does not work: fall back to the keyboard's own voice typing, which every phone has
+      if (text === 'engine' || text === 'unavailable' || text === 'network') { if (T.on) startDict(true); }
+      else if (msg) { UI.toast(msg); stop(); }
+    } else if (type === 'diag') { T.diag.push(text); if (T.diag.length > 8) T.diag.shift(); }
+  };
+  /* dictation mode: the user speaks through the keyboard's microphone key (Gboard, Samsung, SwiftKey, Indian / Japanese / Korean keyboards …)
+   * into a field, and the words that appear are followed exactly like recognised speech. Works wherever voice typing works. */
+  const startDict = auto => {
+    mute(); T.paused = false; T.dict = true; T.listening = true; bar();
+    const el = $('#tsm-dict');
+    if (auto) UI.toast('تعذّر محرك التعرّف المباشر — استعملنا الإملاء بلوحة المفاتيح: اضغط الحقل ثم زر الميكروفون في لوحة مفاتيحك');
+    if (el) setTimeout(() => el.focus(), 50);
+  };
+  Act.tsmDict = () => { if (T.dict) { T.dict = false; listen(); bar(); } else startDict(false); };
+  Chg.tsmDictIn = el => {
+    if (!T.on) return;
+    const n = words(el.value).length;
+    if (n > 30) { onFinal(el.value); el.value = ''; } else onPartial(el.value);
   };
   // browser fallback (desktop Chrome) — Android uses the native recogniser
   let web = null;
@@ -136,7 +152,7 @@ const Tasmee = (() => {
     // follow to the page of the next word
     if (cw >= 0) {
       const g = T.words[cw].g;
-      if (Q.pageOf[g] !== Mushaf.R.page) Mushaf.goPage(Q.pageOf[g]);
+      if (Mushaf.pageOfAyah(g) !== Mushaf.R.page) Mushaf.goPage(Mushaf.pageOfAyah(g));
       else { const el = document.getElementById('tw-' + cw); if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
     }
     bar();
@@ -148,10 +164,11 @@ const Tasmee = (() => {
   };
   const bar = () => {
     const el = $('#tsm-bar'); if (!el || !T.on) return;
-    const s = stats();
+    const s = stats(), keep = $('#tsm-dict'), val = keep ? keep.value : '', focus = keep && document.activeElement === keep;
     el.innerHTML = `<span class="${T.listening && !T.paused ? 'pulse' : 'pulse off'}"></span><div class="grow"><b>${T.paused ? 'التسميع متوقف مؤقتًا' : T.listening ? 'أسمعك… اقرأ من حفظك' : 'جارٍ تشغيل الميكروفون…'}</b>
       <small>${num(s.ok)} صحيحة · ${num(s.sk)} فائتة · ${num(s.hint)} بالتلميح · ${num(s.total - s.ok - s.sk - s.hint)} باقية${T.engine ? ' · ' + esc(T.engine) : ''}</small>${T.heard ? `<small class="heard" translate="no">«${esc(T.heard)}»</small>` : ''}</div>
-      <button class="btn sm" data-a="tsmHint">تلميح</button><button class="ib sm" data-a="tsmPause">${ic(T.paused ? 'play' : 'pause')}</button><button class="ib sm" data-a="tsmStop">${ic('x')}</button>`;
+      <button class="ib sm ${T.dict ? 'on' : ''}" data-a="tsmDict" aria-label="الإملاء بلوحة المفاتيح">${ic('edit')}</button><button class="btn sm" data-a="tsmHint">تلميح</button><button class="ib sm" data-a="tsmPause">${ic(T.paused ? 'play' : 'pause')}</button><button class="ib sm" data-a="tsmStop">${ic('x')}</button>${T.dict ? `<input id="tsm-dict" class="dict" type="text" dir="rtl" lang="ar" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="اضغط هنا ثم زر الميكروفون في لوحة المفاتيح واقرأ…" data-i="tsmDictIn">` : ''}`;
+    const nd = $('#tsm-dict'); if (nd) { nd.value = val; if (focus) nd.focus(); }
   };
   const html = (g, i, uth) => { // one Uthmani word, called by Mushaf while rendering a page
     if (!T.on) return null;
@@ -169,7 +186,7 @@ const Tasmee = (() => {
     Player.stop();
     await ready();
     const b = build(ranges);
-    Object.assign(T, { on: true, paused: false, listening: false, words: b.words, exp: b.exp, base: 0, cur: 0, tmp: null, wrong: 0, hints: 0, ranges, title: title || 'التسميع', heard: '' });
+    Object.assign(T, { dict: false, diag: [], on: true, paused: false, listening: false, words: b.words, exp: b.exp, base: 0, cur: 0, tmp: null, wrong: 0, hints: 0, ranges, title: title || 'التسميع', heard: '' });
     T.exp.forEach(x => { x.st = 0; });
     T.index = new Map(T.words.map((w, k) => [w.g * 1000 + w.i, k]));
     Mushaf.open({ ranges, title: T.title, tasmee: true });
@@ -202,7 +219,7 @@ const Tasmee = (() => {
     while (T.base < T.exp.length && T.exp[T.base].w === w) T.exp[T.base++].st = 3;
     T.tmp = null; paint(); if (T.base >= T.exp.length) finish();
   };
-  Act.tsmPause = () => { if (T.paused) listen(); else { mute(); T.paused = true; } bar(); };
+  Act.tsmPause = () => { if (T.paused) { if (T.dict) T.paused = false; else listen(); } else { mute(); T.paused = true; } bar(); };
   Act.tsmStop = () => { if (stats().ok + stats().sk + stats().hint) finish(); else stop(); };
   Act.toolTasmee = () => {
     UI.sheet(`<h3>${ic('mic')} التسميع الآلي</h3><p class="mut">اقرأ من حفظك، والتطبيق يستمع: تظهر كل كلمة تقرؤها بعد أن كانت مخفية، وتظهر الكلمات التي تتجاوزها باللون الأحمر.</p>
@@ -211,5 +228,5 @@ const Tasmee = (() => {
       <button class="btn sm grow" data-a="srSetup">${ic('gear')} محرك التسميع وتجربته</button>`);
   };
   Act.tsmGo = () => { const r = Tools.readRange('tsm'); UI.closeSheet(); start(r, 'تسميع — ' + F.ranges(r)); };
-  return { start, stop, html, bar, get on() { return T.on; }, _T: T, _align: align, _norm: norm };
+  return { start, stop, html, bar, get diag() { return T.diag; }, dict: () => startDict(false), get on() { return T.on; }, _T: T, _align: align, _norm: norm };
 })();

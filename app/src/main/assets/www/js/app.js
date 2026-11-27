@@ -5,9 +5,10 @@ const Startup = {
   run() {
     if (this.done || !Store.S.setup) return; this.done = true;
     const ui = Store.S.ui;
-    if (!ui.edInit) { ui.edInit = 1; ui.edition = 'kfgqpc/hafs-wasat'; Store.save(); } // default: the Madinah mushaf of the King Fahd Complex
+    if (!ui.edInit) { ui.edInit = 1; ui.edition = 'text'; Store.save(); } // default: the light text mushaf set in the lines of the King Fahd Complex printing
+    Editions.migrate(); // frees the page images the first versions downloaded by themselves
     setTimeout(() => {
-      const e = Editions.get(ui.edition); if (e.ext) Editions.download(e.id, true); // completes (or resumes) the chosen printed edition
+      const e = Editions.get(ui.edition); if (e.ext) Editions.download(e.id, true); // completes (or resumes) a chosen printed edition (Wi-Fi only unless allowed)
       Tafsir.ensure('ar-tafsir-muyassar'); Tafsir.ensure(ui.tafsir); // the default tafsir and the chosen one stay on the device
       I18N.ensureMeaning(); // the meanings of the ayahs in the interface language
     }, 2500);

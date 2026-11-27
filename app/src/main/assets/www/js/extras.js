@@ -84,230 +84,6 @@ const Zoom = {
   },
 };
 
-/* ---------- generic download jobs (run inside the page) ---------- */
-const DL = (() => {
-  const jobs = {};
-  const emit = id => document.dispatchEvent(new CustomEvent('dlchange', { detail: id }));
-  const run = async (id, label, items, worker, quiet) => {
-    if (jobs[id] && jobs[id].on) return;
-    const j = jobs[id] = { label, total: items.length, done: 0, fail: 0, on: true, stop: false, quiet: !!quiet };
-    let i = 0; emit(id);
-    const next = async () => {
-      while (i < items.length && !j.stop) {
-        const it = items[i++];
-        try { await worker(it); } catch (e) { j.fail++; }
-        j.done++; emit(id);
-      }
-    };
-    await Promise.all([next(), next(), next(), next()]);
-    j.on = false; emit(id);
-    if (!j.stop && !(j.quiet && j.fail)) UI.toast(j.fail ? `انتهى «${label}» مع تعذّر ${num(j.fail)} عنصر — أعد المحاولة لإكمالها` : `اكتمل تحميل «${label}»`);
-  };
-  const stop = id => { if (jobs[id]) jobs[id].stop = true; };
-  // native jobs (audio) report through window.onDl
-  window.onDl = (id, done, total, fail, fin) => {
-    const j = jobs[id] || (jobs[id] = { label: id });
-    Object.assign(j, { done, total, fail, on: !fin });
-    emit(id);
-    if (fin && !j.stop && !(j.quiet && fail)) UI.toast(fail ? `انتهى التحميل مع تعذّر ${num(fail)} ملف — أعد المحاولة لإكمالها` : (id.startsWith('pg:') ? `اكتمل تحميل «${j.label}»` : 'اكتمل تحميل التلاوة'));
-  };
-  const bar = id => {
-    const j = jobs[id];
-    if (!j || !j.on) return '';
-    return `<div class="dlp"><div class="prog"><i style="width:${j.total ? j.done / j.total * 100 : 0}%"></i></div><div class="row"><small class="grow mut">${num(j.done)} / ${num(j.total)}${j.fail ? ' · تعذّر ' + num(j.fail) : ''}</small><button class="btn sm danger" data-a="dlStop" data-id="${esc(id)}">إيقاف</button></div></div>`;
-  };
-  Act.dlStop = el => { const id = el.dataset.id; stop(id); if (id.startsWith('au:') && Native && Native.dlCancel) Native.dlCancel(id); };
-  return { run, stop, bar, jobs, get: id => jobs[id] };
-})();
-
-/* ---------- printed mushaf editions (page images) ---------- */
-const Editions = (() => {
-  const BASE = 'https://raw.githubusercontent.com/QuranHub/quran-pages-images/main/';
-  const LIST = [
-    { id: 'kfgqpc/hafs-wasat', ext: 'jpg', name: 'مصحف المدينة النبوية — مجمع الملك فهد (حفص)', mb: 180, pos: true, note: 'الطبعة الحديثة للمجمع؛ تختلف بداية ٢٥ صفحة عن الطبعة القديمة بآية أو آيتين' },
-    { id: 'text', name: 'النص التفاعلي (خط حفص العثماني)', note: 'مدمج في التطبيق: يدعم الإخفاء والتسميع والتفسير تحت الآيات — لا يحتاج تنزيلًا' },
-    { id: 'ayat/hafs', ext: 'png', name: 'مصحف المدينة — نسخة «آيات» (حفص)', mb: 60 },
-    { id: 'ayat/tajweed', ext: 'png', name: 'مصحف التجويد الملوَّن (حفص)', mb: 75 },
-    { id: 'kfgqpc/warsh', ext: 'jpg', name: 'مصحف المدينة برواية ورش — مجمع الملك فهد', mb: 220, other: true },
-    { id: 'ayat/warsh', ext: 'png', name: 'مصحف ورش — نسخة «آيات»', mb: 70, other: true },
-  ];
-  const get = id => LIST.find(e => e.id === id) || LIST[0];
-  const p3 = p => String(p).padStart(3, '0');
-  const dir = id => 'pages/' + id.replace(/\//g, '-');
-  const file = (e, p) => `${dir(e.id)}/${p3(p)}.${e.ext}`;
-  const key = (id, p) => `pg/${id}/${p3(p)}`;
-  const remote = (e, p) => `${BASE}${e.id}/${p}.${e.ext}`;
-  const native = () => !!(Native && Native.dlStart);
-  const fetchPage = async (e, p) => { // browser fallback: keep pages in IndexedDB
-    const r = await fetch(remote(e, p)); if (!r.ok) throw new Error('http ' + r.status);
-    const b = await r.blob(); await Blobs.put(key(e.id, p), b); return b;
-  };
-  const urls = new Map();
-  const url = async (id, p) => {
-    const e = get(id);
-    if (native()) return Reciters.has(file(e, p)) ? '/dl/' + file(e, p) : remote(e, p); // <img> loads either
-    const k = key(id, p);
-    if (urls.has(k)) return urls.get(k);
-    const b = (await Blobs.get(k).catch(() => null)) || await fetchPage(e, p);
-    const u = URL.createObjectURL(b); urls.set(k, u);
-    if (urls.size > 8) { const first = urls.keys().next().value; URL.revokeObjectURL(urls.get(first)); urls.delete(first); }
-    return u;
-  };
-  const count = async id => {
-    if (native()) { try { return JSON.parse(Native.dirInfo(dir(id))).n; } catch (e) { return 0; } }
-    return Blobs.keys(`pg/${id}/`).then(k => k.length).catch(() => 0);
-  };
-  const download = async (id, quiet) => {
-    const e = get(id); if (!e.ext) return;
-    const jid = 'pg:' + id; if ((DL.get(jid) || {}).on) return;
-    if ((await count(id)) >= 604) { if (!quiet) UI.toast('هذه الطبعة منزَّلة كاملة'); return; }
-    if (native()) {
-      const items = []; for (let p = 1; p <= 604; p++) items.push({ u: remote(e, p), p: file(e, p) }); // existing files are skipped
-      DL.jobs[jid] = { label: e.name, total: 604, done: 0, fail: 0, on: true, quiet: !!quiet };
-      Native.dlStart(jid, JSON.stringify(items));
-    } else {
-      const have = new Set(await Blobs.keys(`pg/${id}/`).catch(() => []));
-      const items = []; for (let p = 1; p <= 604; p++) if (!have.has(key(id, p))) items.push(p);
-      DL.run(jid, e.name, items, p => fetchPage(e, p), quiet);
-    }
-  };
-  const remove = async id => {
-    DL.stop('pg:' + id); if (native() && Native.dlCancel) Native.dlCancel('pg:' + id);
-    if (native()) Native.deleteDir(dir(id));
-    await Blobs.delPrefix(`pg/${id}/`).catch(() => {});
-  };
-  // choosing a printed edition downloads it completely and removes any other printed edition
-  const select = async id => {
-    const e = get(id); Store.S.ui.edition = e.id; Store.save();
-    if (!e.ext) return;
-    let freed = 0;
-    for (const o of LIST) if (o.ext && o.id !== e.id && (await count(o.id)) > 0) { await remove(o.id); freed++; }
-    if (freed) UI.toast('حُذفت الطبعة السابقة لتوفير المساحة');
-    download(e.id, true);
-  };
-  // which image page holds ayah g (the KFGQPC scan is the newer printing — see build-positions.mjs)
-  const pageOf = (id, g) => (get(id).pos && window.QPOS ? QPOS.pg[g] : Q.pageOf[g]);
-  // ayah at a point (image pixel coords) on page p, from the end-marker positions
-  const ayahAt = (p, x, y) => {
-    if (!window.QPOS) return -1;
-    const P = QPOS, LH = 70, line = v => Math.round((v - 92) / LH);
-    let first = -1, last = -1;
-    for (let g = 0; g < P.pg.length; g++) if (P.pg[g] === p) { if (first < 0) first = g; last = g; } else if (first >= 0) break;
-    if (first < 0) return -1;
-    const lp = Math.round((y - 92 - 12) / LH); // markers sit a little above-left of the ayah-number circle
-    for (let g = first; g <= last; g++) { const lm = line(P.y[g]); if (lm > lp || (lm === lp && P.x[g] <= x + 18)) return g; }
-    return last;
-  };
-  return { LIST, get, url, count, download, remove, select, pageOf, ayahAt, dir };
-})();
-
-/* ---------- tafsir ---------- */
-const Tafsir = (() => {
-  const BASE = 'https://raw.githubusercontent.com/spa5k/tafsir_api/main/tafsir/';
-  // g: 'hifz' short tafsirs that help memorise, 'rabt' references that help link verses, 'lugha' words & grammar
-  const LIST = [
-    ['ar-tafsir-al-mukhtasar', 'المختصر في التفسير', 'hifz', 'مختصر واضح، يبدأ كل سورة بمقاصدها فيعين على تصوّر موضوعها'],
-    ['ar-tafsir-muyassar', 'التفسير الميسَّر', 'hifz', 'معنى الآية بعبارة سهلة قصيرة — مناسب قبل الحفظ مباشرة'],
-    ['ar-tafseer-al-saddi', 'تفسير السعدي', 'hifz', 'معانٍ وفوائد سلسة تقرّب الآية إلى القلب'],
-    ['ar-tafsir-al-jalalayn', 'تفسير الجلالين', 'hifz', 'شرح موجز ملاصق للفظ الآية'],
-    ['al-wajiz-wahidi', 'الوجيز للواحدي', 'hifz', 'من أوجز التفاسير وأقدمها'],
-    ['al-muyassar-fi-al-gharib', 'الميسَّر في غريب القرآن', 'lugha', 'معاني الكلمات الغريبة في الآية — يمنع حفظ ما لا تفهم'],
-    ['asseraj-fi-bayan-gharib-alquran', 'السراج في بيان غريب القرآن', 'lugha', 'معاني المفردات بإيجاز'],
-    ['al-i-rab-al-muyassar', 'الإعراب الميسَّر', 'lugha', 'إعراب مبسّط يضبط حركات الكلمات'],
-    ['nazam-al-durar-al-biqa-i', 'نظم الدرر في تناسب الآيات والسور (البقاعي)', 'rabt', 'أوسع كتاب في وجه اتصال كل آية بما قبلها — أصل في ربط الآيات'],
-    ['ar-tafseer-tahrir-al-tanwir', 'التحرير والتنوير (ابن عاشور)', 'rabt', 'يعتني بالمناسبة بين الآيات ومقاصد السور'],
-    ['ar-tafsir-ibn-kathir', 'تفسير ابن كثير', 'rabt', 'يفسّر القرآن بالقرآن فيربط الآية بنظائرها'],
-    ['adwa-al-bayan', 'أضواء البيان (الشنقيطي)', 'rabt', 'تفسير القرآن بالقرآن — يجمع المواضع المتشابهة'],
-    ['tadabbur-wa-amal', 'تدبّر وعمل', 'rabt', 'وقفات تدبّرية وعملية تثبّت المعنى'],
-    ['ar-tafsir-al-tabari', 'تفسير الطبري', 'rabt', 'المرجع الأم بالمأثور'],
-    ['ar-tafsir-al-baghawi', 'تفسير البغوي', 'rabt', 'تفسير بالمأثور متوسط الحجم'],
-    ['ar-tafseer-al-qurtubi', 'تفسير القرطبي', 'rabt', 'الجامع لأحكام القرآن'],
-    ['ar-tafsir-al-wasit', 'التفسير الوسيط (طنطاوي)', 'rabt', 'تفسير معاصر مفصّل'],
-    ['fath-al-qadir-al-shawkani', 'فتح القدير (الشوكاني)', 'rabt', 'يجمع بين الرواية والدراية'],
-    ['tafsir-ibn-al-jawzi', 'زاد المسير (ابن الجوزي)', 'rabt', 'يجمع الأقوال باختصار'],
-    ['tafsir-ibn-uthaymeen', 'تفسير ابن عثيمين', 'rabt', 'فوائد مستنبطة من الآيات'],
-  ];
-  const GROUPS = [['hifz', 'تعين على الحفظ', 'قصيرة وسهلة، اقرأها قبل حفظ المقطع ليثبت بفهم'], ['lugha', 'المفردات والإعراب', 'لضبط معاني الكلمات وحركاتها'], ['rabt', 'مراجع تعين على الربط والفهم', 'لربط الآية بما قبلها وبنظائرها، وفهم مقاصد السورة']];
-  const info = slug => LIST.find(t => t[0] === slug) || LIST[0];
-  const name = slug => info(slug)[1];
-  const SHORT = { 'nazam-al-durar-al-biqa-i': 'نظم الدرر', 'ar-tafseer-tahrir-al-tanwir': 'ابن عاشور', 'ar-tafsir-ibn-kathir': 'ابن كثير', 'adwa-al-bayan': 'أضواء البيان', 'ar-tafsir-al-mukhtasar': 'المختصر', 'ar-tafsir-muyassar': 'الميسَّر', 'ar-tafseer-al-saddi': 'السعدي', 'ar-tafsir-al-jalalayn': 'الجلالين', 'al-muyassar-fi-al-gharib': 'غريب القرآن', 'asseraj-fi-bayan-gharib-alquran': 'السراج', 'al-i-rab-al-muyassar': 'الإعراب' };
-  const short = slug => SHORT[slug] || name(slug).split(' (')[0].replace('تفسير ', '');
-  const key = (slug, s) => `tf/${slug}/${String(s + 1).padStart(3, '0')}`;
-  const clean = t => String(t || '').replace(/<br\s*\/?>/gi, '\n').replace(/<\/p>/gi, '\n').replace(/<[^>]+>/g, '').replace(/\(p-[\d٠-٩]+\)/g, '').trim(); // drop printed-page markers
-  const fetchSurah = async (slug, s) => {
-    const r = await fetch(`${BASE}${slug}/${s + 1}.json`); if (!r.ok) throw new Error('http ' + r.status);
-    const raw = await r.json(), arr = raw.ayahs || raw, out = new Array(Q.SU[s].count).fill('');
-    for (const x of arr) if (x && x.ayah >= 1 && x.ayah <= out.length) out[x.ayah - 1] = clean(x.text);
-    await Blobs.put(key(slug, s), out); return out;
-  };
-  const surah = async (slug, s) => (await Blobs.get(key(slug, s)).catch(() => null)) || fetchSurah(slug, s);
-  // text for one ayah; grouped ayahs are explained with an earlier one
-  const ayah = async (slug, g) => {
-    const r = Q.ref(g), arr = await surah(slug, r.s);
-    let a = r.a - 1; while (a > 0 && !arr[a]) a--;
-    return { txt: arr[a] || '', from: a + 1, same: a === r.a - 1 };
-  };
-  const count = slug => Blobs.keys(`tf/${slug}/`).then(k => k.length).catch(() => 0);
-  const download = async (slug, only, quiet) => {
-    const have = new Set(await Blobs.keys(`tf/${slug}/`).catch(() => []));
-    const items = []; for (let s = 0; s < 114; s++) if ((only == null || only === s) && !have.has(key(slug, s))) items.push(s);
-    if (!items.length) { if (!quiet) UI.toast('محمّل من قبل'); return; }
-    DL.run('tf:' + slug, name(slug), items, s => fetchSurah(slug, s), quiet);
-  };
-  const remove = slug => Blobs.delPrefix(`tf/${slug}/`);
-  // every tafsir the user picks is kept complete on the device (deleted only by the user)
-  const tried = new Set();
-  const ensure = async slug => {
-    if (!slug || tried.has(slug) || (DL.get('tf:' + slug) || {}).on) return;
-    tried.add(slug);
-    if ((await count(slug)) < 114) download(slug, null, true);
-  };
-  const choose = slug => { Store.S.ui.tafsir = slug; Store.save(); ensure(slug); };
-  const paras = t => t.split(/\n+/).map(p => `<p>${esc(p)}</p>`).join('');
-
-  /* quick picker: tap an ayah → choose a tafsir */
-  const picker = (g, here) => { // here: already on the tafsir screen → update it instead of opening another
-    const cur = Store.S.ui.tafsir;
-    UI.sheet(`<h3>${ic('text')} اختر التفسير</h3><small class="mut">${F.ayahRef(g)}</small>
-      ${GROUPS.map(([k, t, d]) => `<p class="lbl">${t}</p><p class="mut sm" style="margin-top:-4px">${d}</p><div class="col gap">${LIST.filter(x => x[2] === k).map(([slug, n, , h]) => `<button class="mcard ${slug === cur ? 'on' : ''}" data-a="tfPickGo" data-v="${slug}" data-g="${g}" data-here="${here ? 1 : ''}"><b>${n}</b><p>${h}</p></button>`).join('')}</div>`).join('')}`);
-  };
-  Act.tfPickGo = el => { choose(el.dataset.v); UI.closeSheet(); if (el.dataset.here) UI.refresh(); else open(+el.dataset.g); };
-
-  const V = { g: 0 };
-  const body = async root => {
-    const slug = Store.S.ui.tafsir, g = V.g, box = $('#tf-body', root); if (!box) return;
-    box.innerHTML = '<p class="mut c">جارٍ التحميل…</p>';
-    try {
-      const x = await ayah(slug, g);
-      if (V.g !== g || Store.S.ui.tafsir !== slug) return;
-      box.innerHTML = x.txt ? `${x.same ? '' : `<p class="tag">تفسير هذه الآية مذكور مع الآية ${num(x.from)}</p>`}${paras(x.txt)}` : '<p class="mut c">لا يوجد تفسير لهذه الآية في هذا الكتاب.</p>';
-    } catch (e) { box.innerHTML = `<div class="empty">${ic('download')}<b>تعذّر جلب التفسير</b><p>تحقّق من اتصال الإنترنت، أو نزّل هذا التفسير من «التنزيلات» ليعمل دون إنترنت.</p></div>`; }
-  };
-  const open = g => {
-    V.g = g == null ? Q.pageRange(Mushaf.R.page)[0] : g;
-    ensure(Store.S.ui.tafsir);
-    UI.push('التفسير', root => {
-      const t = info(Store.S.ui.tafsir), grp = GROUPS.find(x => x[0] === t[2]);
-      root.innerHTML = `<div class="pad"><small class="mut">${F.ayahRef(V.g)} · صفحة ${num(Q.pageOf[V.g])}</small><p class="qprev">${W.ayah(V.g)}</p>${I18N.meaningHtml(V.g)}
-        <button class="tfsel" data-a="tfPicker"><span class="tag">${grp[1]}</span><b class="grow">${t[1]}</b>${ic('list')}</button>
-        <div class="chips mt8">${LIST.filter(x => x[2] === t[2]).slice(0, 5).map(([slug, n]) => `<button class="chip ${slug === t[0] ? 'on' : ''}" data-a="tfQuick" data-v="${slug}">${short(slug)}</button>`).join('')}</div>
-        <div id="tf-dl">${DL.bar('tf:' + t[0])}</div>
-        <div class="tfbody" id="tf-body" translate="no"></div>
-        <div class="row gap mt8"><button class="btn grow" data-a="tfStep" data-v="-1">${ic('prev')} السابقة</button><button class="btn" data-a="tfNote" aria-label="ملاحظة">${ic('edit')}</button><button class="btn" data-a="tfGo" aria-label="المصحف">${ic('book')}</button><button class="btn grow" data-a="tfStep" data-v="1">التالية ${ic('next')}</button></div>
-        <button class="btn grow mt8" data-a="tfPicker">${ic('list')} كل التفاسير</button></div><div class="sp"></div>`;
-      body(root);
-    });
-  };
-  Act.tfPicker = () => picker(V.g, true);
-  Act.tfQuick = el => { choose(el.dataset.v); UI.refresh(); };
-  Act.tfStep = el => { V.g = Math.max(0, Math.min(Q.N - 1, V.g + +el.dataset.v)); UI.render(); };
-  Act.tfNote = () => Journal.editNote(null, V.g);
-  Act.tfGo = () => Mushaf.open({ ranges: [[V.g, V.g]], title: 'آية التفسير' });
-  Act.toolTafsir = () => open(null);
-  document.addEventListener('dlchange', e => { const el = $('#tf-dl'); if (el && e.detail === 'tf:' + Store.S.ui.tafsir) el.innerHTML = DL.bar(e.detail); });
-  return { LIST, GROUPS, name, info, open, picker, ayah, count, download, remove, ensure, choose };
-})();
-
 /* ---------- search (typed without tashkeel) ---------- */
 const Search = (() => {
   let idx = null, loading = null, q = '';
@@ -379,7 +155,7 @@ const Khatma = (() => {
     }
     const k = i.k, p = Math.min(k.page, 604), r = Q.pageRange(p), end = Math.min(604, k.page + i.remainToday - 1);
     root.innerHTML = `<div class="pad col gap">
-      <section class="card row gap">${W.ring((k.page - 1) / 604, 118, num(Math.round((k.page - 1) / 604 * 100)) + '٪', 'من الختمة')}
+      <section class="card row gap">${W.ring((k.page - 1) / 604, 118, num2((k.page - 1) / 604 * 100) + '٪', 'من الختمة')}
         <div class="grow col"><b class="big">${num(k.page - 1)} <small>/ ٦٠٤ صفحة</small></b><span class="mut">موضعك: ${F.ayahRef(r[0])} · الجزء ${num(Q.juzOf[r[0]])}</span>
         <span class="mut">${i.late ? 'انتهت المدة المحددة — أكمل على مهلك' : `بقي ${num(i.daysLeft)} يوم`}</span></div></section>
       <section class="card"><h3>ورد اليوم</h3>
@@ -387,7 +163,7 @@ const Khatma = (() => {
         <p class="mut sm">قرأت اليوم ${num(i.readToday)} صفحة من ${num(i.quota)}.</p>
         <div class="prog mt8"><i style="width:${Math.min(100, i.readToday / i.quota * 100)}%"></i></div>
         <button class="btn pri grow" data-a="khRead">${ic('book')} تابع القراءة من صفحة ${num(p)}</button>
-        <p class="mut sm c mt8">في المصحف اضغط «وصلت هنا» عند الصفحة التي انتهيت إليها.</p></section>
+        <p class="mut sm c mt8">في المصحف اضغط علامة ✓ في الشريط العلوي عند الصفحة التي انتهيت إليها.</p></section>
       <section class="card"><h3>تسجيل يدوي</h3><div class="row gap"><input type="number" id="kh-to" min="${p}" max="604" placeholder="قرأت حتى صفحة…" inputmode="numeric"><button class="btn pri" data-a="khSet">سجّل</button></div></section>
       <button class="btn danger" data-a="khCancel">إلغاء هذه الختمة</button>
       ${S().khatmaDone ? `<p class="c mut">ختماتك المكتملة: ${num(S().khatmaDone)}</p>` : ''}</div><div class="sp"></div>`;
@@ -497,11 +273,11 @@ const Downloads = (() => {
     }
     if (tab === 'mean') {
       m.innerHTML = '<p class="mut">…</p>';
-      const has = {}; for (const [c] of I18N.LANGS) if (I18N.EDITION[c]) has[c] = await I18N.hasMeaning(c);
+      const has = {}; for (const [c] of I18N.TRANS) has[c] = await I18N.hasMeaning(c);
       if (!$('#dl-main')) return;
       $('#dl-main').innerHTML = `<section class="card"><h3>${ic('text')} ترجمة معاني الآيات</h3>
-        <p class="mut sm">تظهر تحت الآية حين تكون لغة التطبيق غير العربية. تُنزَّل مرة واحدة وتبقى على الجهاز (نحو ١ م.ب للغة).</p>
-        ${I18N.LANGS.filter(([c]) => I18N.EDITION[c]).map(([c, n]) => `<div class="trow"><div class="row"><div class="grow"><b translate="no">${n}</b><small class="mut" style="display:block">${esc(MEANING_BY[c] || '')}</small></div>
+        <p class="mut sm">اختر لغتك: تُنزَّل مرة واحدة (نحو ١–٣ م.ب) وتبقى على الجهاز، وتظهر مع التفسير في المصحف. كل ما في القائمة متاح أيضًا من «كل التفاسير» داخل المصحف.</p>
+        ${I18N.TRANS.map(([c, n, e]) => `<div class="trow"><div class="row"><div class="grow"><b translate="no">${n}</b>${(DL.get('tf:tr:' + c) || {}).on ? DL.bar('tf:tr:' + c) : ''}</div>
           ${has[c] ? `<span class="tag">${ic('check')} منزَّلة</span><button class="ib sm" data-a="dlMeanDel" data-v="${c}">${ic('trash')}</button>` : `<button class="btn sm" data-a="dlMeanGet" data-v="${c}">${ic('download')}</button>`}</div></div>`).join('')}</section>`;
       return;
     }
@@ -513,11 +289,7 @@ const Downloads = (() => {
   Act.toolDownloads = open;
   Act.dlTab = el => { tab = el.dataset.v; UI.refresh(); };
   Act.dlMeanGet = async el => {
-    const c = el.dataset.v, was = I18N.lang;
-    UI.toast('جارٍ تنزيل ترجمة المعاني…');
-    I18N.set(c); const m = await I18N.loadMeaning(); I18N.set(was);
-    UI.toast(m ? 'نُزّلت ترجمة المعاني' : 'تعذّر التنزيل — تحقّق من الإنترنت');
-    if (UI.depth) UI.refresh();
+    Tafsir.download('tr:' + el.dataset.v);
   };
   Act.dlMeanDel = el => UI.confirm('حذف ترجمة المعاني لهذه اللغة من الجهاز؟', 'حذف', async () => { await I18N.removeMeaning(el.dataset.v); UI.refresh(); }, true);
     Act.dlGet = el => { if (el.dataset.k === 'tf') Tafsir.download(el.dataset.id); else Editions.download(el.dataset.id); };
@@ -529,7 +301,8 @@ const Downloads = (() => {
     const rec = S().cfg.reciter, us = units(rec);
     if (!us.length) { UI.toast('لا توجد ملفات مسجّلة لهذا الاختيار'); return; }
     const items = us.map(u => ({ u: Reciters.remote(rec, u), p: Reciters.local(rec, u) }));
-    const go = () => { const id = 'au:' + rec; DL.jobs[id] = { label: Reciters.name(rec), total: items.length, done: 0, fail: 0, on: true }; Native.dlStart(id, JSON.stringify(items)); redraw(); };
+    const run = () => { const id = 'au:' + rec; DL.jobs[id] = { label: Reciters.name(rec), total: items.length, done: 0, fail: 0, on: true }; Native.dlStart(id, JSON.stringify(items)); redraw(); };
+    const go = () => Net.ask(Reciters.name(rec), 0, run);
     if (A.kind === 'all') UI.confirm('تنزيل القرآن كاملًا بصوت هذا القارئ؟ الحجم كبير ويستغرق وقتًا.', 'ابدأ التنزيل', go); else go();
   };
   Act.dlAudioDel = () => UI.confirm('حذف كل التلاوات المنزَّلة لهذا القارئ من التطبيق؟', 'حذف', () => { Native.deleteDir('audio/' + Reciters.folder(S().cfg.reciter)); redraw(); }, true);
@@ -546,6 +319,7 @@ const Downloads = (() => {
   };
   document.addEventListener('dlchange', e => {
     const id = e.detail, j = DL.get(id), kind = id.slice(0, 2), rest = id.slice(3);
+    if (id.startsWith('tf:tr:')) { if (!j.on && UI.depth) UI.refresh(); else if (j.on) { const x = $('#dl-main .dlp'); } return; }
     if (kind === 'au') { const el = $('#dl-au'); if (el) { if (j.on) el.innerHTML = DL.bar(id); else redraw(); } return; }
     const el = $(`#dl-${kind}-${rest.replace(/\W/g, '_')}`);
     if (el) { if (j.on) el.innerHTML = DL.bar(id); else if (UI.depth) UI.refresh(); }

@@ -18,5 +18,6 @@ rows.forEach(([id, page, px, py], i) => {
 // older Madinah layout used for the app's text pages, so the image's own page of every ayah is stored too.
 for (let i = 1; i < pg.length; i++) if (pg[i] < pg[i - 1] || pg[i] > pg[i - 1] + 1) throw new Error('page sequence broken at ayah ' + i);
 if (pg[0] !== 1 || pg[pg.length - 1] !== 604) throw new Error('page range');
-fs.writeFileSync(path.join(here, '../app/src/main/assets/www/data/pos-kfgqpc.js'), 'window.QPOS=' + JSON.stringify({ w: 807, h: 1205, pg, x, y }) + ';\n');
+// the page of every ayah now comes from data/lines.js (checked identical, ayah by ayah), so only x and y are stored
+fs.writeFileSync(path.join(here, '../app/src/main/assets/www/data/pos-kfgqpc.js'), 'window.QPOS=' + JSON.stringify({ w: 807, h: 1205, x, y }) + ';\n');
 console.log('ok', rows.length);

@@ -45,9 +45,50 @@ const Q = (() => {
   return { D, N, NP, A, SU, surahOf, pageOf, juzOf, cum, W, weight, pageRange, juzRange, surahRange, ref, gid, toRanges, expand, linearEnd };
 })();
 
+/* ===== The Madinah mushaf layout (King Fahd Complex printing): 604 pages of 15 lines =====
+ * data/lines.js holds, per page and per line, the number of the first word (see tools/build-lines.mjs).
+ * Words are numbered 0.. over the whole text of the app, ayah after ayah. */
+const Lines = (() => {
+  let up = false, ws, ls, aw, wg, wi, pgA, first, last, line0;
+  const init = () => {
+    if (up) return true;
+    const L = window.QLINES; if (!L) return false;
+    const N = Q.N, n = L.n;
+    aw = new Uint32Array(N + 1); wg = new Uint16Array(n); wi = new Uint8Array(n);
+    let w = 0;
+    for (let g = 0; g < N; g++) { aw[g] = w; const c = Q.A[g].split(' ').filter(Boolean).length; for (let k = 0; k < c; k++) { wg[w] = g; wi[w] = k; w++; } }
+    aw[N] = w;
+    if (w !== n) return false; // the layout does not belong to this text
+    const acc = d => { let s = 0; return d.map(x => (s += x)); };
+    ws = acc(L.ws); ls = acc(L.ls);
+    pgA = new Uint16Array(N); first = new Int16Array(606).fill(-1); last = new Int16Array(606).fill(-1); line0 = new Uint16Array(606);
+    let p = 0;
+    for (let g = 0; g < N; g++) { while (p + 1 < ws.length && ws[p + 1] <= aw[g]) p++; pgA[g] = p + 1; if (first[p + 1] < 0) first[p + 1] = g; last[p + 1] = g; }
+    let l = 0; for (let q = 0; q < ws.length; q++) { while (ls[l] < ws[q]) l++; line0[q + 1] = l; } line0[605] = ls.length;
+    return (up = true);
+  };
+  const ok = () => init();
+  // page that holds the start of ayah g
+  const pageOf = g => (init() ? pgA[g] : Q.pageOf[g]);
+  // ayahs that start on page p (a long ayah that only continues on p is given alone)
+  const range = p => {
+    if (!init()) return Q.pageRange(p);
+    if (first[p] >= 0) return [first[p], last[p]];
+    const g = wg[ws[p - 1]]; return [g, g];
+  };
+  // the lines of page p: [{a: first word, b: end word (exclusive)}]
+  const lines = p => {
+    init(); const out = [], end = p < 604 ? ws[p] : wg.length;
+    for (let l = line0[p]; l < ls.length && ls[l] < end; l++) out.push({ a: ls[l], b: Math.min(l + 1 < ls.length ? ls[l + 1] : wg.length, end) });
+    return out;
+  };
+  return { ok, pageOf, range, lines, g: w => wg[w], i: w => wi[w], ayahStart: g => aw[g], count: g => aw[g + 1] - aw[g] };
+})();
+
 /* ===== formatting ===== */
 const LOC = () => (typeof I18N !== 'undefined' ? I18N.loc : 'ar-EG');
 const num = x => Number(x).toLocaleString(LOC(), { maximumFractionDigits: 1, useGrouping: false });
+const num2 = x => Number(x).toLocaleString(LOC(), { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false }); // 10.33
 const bare = s => String(s).replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim();
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const F = {

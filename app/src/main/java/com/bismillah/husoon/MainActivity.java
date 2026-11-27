@@ -13,6 +13,9 @@ import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.net.ConnectivityManager;
+import android.net.Network;
+import android.net.NetworkCapabilities;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
@@ -80,6 +83,8 @@ public class MainActivity extends Activity {
     private ComponentName srPinned; // engine chosen by the user, if any
     private boolean srOnDevice;     // the current attempt is the on-device recognizer
     private boolean srHeard;        // this engine produced text at least once
+    private int srLangIdx;          // which spelling of the language is being tried (ar-SA, then ar)
+    private int srClientRetry;      // times this engine was rebuilt after ERROR_CLIENT
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     /** Hosts the page may read text from through the bridge (they do not all allow cross-origin reads). */
@@ -154,9 +159,11 @@ public class MainActivity extends Activity {
     private void srBuildEngines() {
         srEngines = new ArrayList<>();
         if (srPinned != null) srEngines.add(srPinned);
+        // the system's own choice (what the phone's voice typing uses) is the most likely to work: ask for it without naming a service
+        else if (SpeechRecognizer.isRecognitionAvailable(this)) srEngines.add(null);
         String def = Settings.Secure.getString(getContentResolver(), "voice_recognition_service");
         ComponentName defc = def == null ? null : ComponentName.unflattenFromString(def);
-        if (defc != null && !defc.equals(srPinned)) srEngines.add(defc);
+        if (defc != null && !defc.equals(srPinned) && !srEngines.contains(null)) srEngines.add(defc);
         for (ResolveInfo r : srServices()) {
             ComponentName c = new ComponentName(r.serviceInfo.packageName, r.serviceInfo.name);
             if (!srEngines.contains(c) && r.serviceInfo.packageName.contains("google")) srEngines.add(c);
@@ -181,6 +188,8 @@ public class MainActivity extends Activity {
         srActive = true;
         srNetErrors = 0;
         srTry = 0;
+        srLangIdx = 0;
+        srClientRetry = 0;
         srCreate();
         srListen();
     }
@@ -195,8 +204,10 @@ public class MainActivity extends Activity {
             recognizer = null;
         }
         srHeard = false;
+        srClientRetry = 0;
         srOnDevice = srTry >= srEngines.size();
         if (srOnDevice) recognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(this);
+        else if (srEngines.get(srTry) == null) recognizer = SpeechRecognizer.createSpeechRecognizer(this);
         else recognizer = SpeechRecognizer.createSpeechRecognizer(this, srEngines.get(srTry));
         recognizer.setRecognitionListener(new SrListener());
         js("window.onSr&&window.onSr('engine'," + org.json.JSONObject.quote(srEngineName()) + ")");
@@ -206,6 +217,11 @@ public class MainActivity extends Activity {
         if (srOnDevice) return "on-device";
         if (srTry >= srEngines.size()) return "";
         ComponentName c = srEngines.get(srTry);
+        if (c == null) {
+            String def = Settings.Secure.getString(getContentResolver(), "voice_recognition_service");
+            c = def == null ? null : ComponentName.unflattenFromString(def);
+            if (c == null) return "default";
+        }
         for (ResolveInfo r : srServices()) {
             if (r.serviceInfo.packageName.equals(c.getPackageName())) return String.valueOf(srLabel(r));
         }
@@ -217,9 +233,19 @@ public class MainActivity extends Activity {
         int last = srEngines.size() + (Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(this) ? 1 : 0);
         if (srTry + 1 >= last) return false;
         srTry++;
+        srLangIdx = 0;
         srCreate();
         main.postDelayed(this::srListen, 150);
         return true;
+    }
+
+    /** The spellings of the language to try: "ar-SA", then plain "ar". */
+    private List<String> srLangs() {
+        List<String> l = new ArrayList<>();
+        l.add(srLang);
+        int d = srLang.indexOf('-');
+        if (d > 0) l.add(srLang.substring(0, d));
+        return l;
     }
 
     private void srListen() {
@@ -227,15 +253,13 @@ public class MainActivity extends Activity {
         Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
         // many OEM recognizers (Samsung among them) refuse a request without the calling package
         i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
-        i.putExtra("android.speech.extra.EXTRA_ADDITIONAL_LANGUAGES", new String[0]);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
-        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, srLang);
-        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, srLang);
+        String lang = srLangs().get(Math.min(srLangIdx, srLangs().size() - 1));
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, lang);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, lang);
         i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
         i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2500);
-        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2500);
-        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 15000);
         try {
             recognizer.startListening(i);
         } catch (Exception e) {
@@ -288,6 +312,8 @@ public class MainActivity extends Activity {
         @Override
         public void onError(int code) {
             if (!srActive) return;
+            // let the page show what happened (helps to find out why an engine does not work on a phone)
+            js("window.onSr&&window.onSr('diag'," + org.json.JSONObject.quote(code + "|" + srEngineName() + "|" + srLangs().get(Math.min(srLangIdx, srLangs().size() - 1))) + ")");
             switch (code) {
                 case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS:
                     srStopNow();
@@ -305,6 +331,17 @@ public class MainActivity extends Activity {
                 case SpeechRecognizer.ERROR_CLIENT:
                 case 12: // ERROR_LANGUAGE_NOT_SUPPORTED (Android 12)
                 case 13: // ERROR_LANGUAGE_UNAVAILABLE
+                    if (!srHeard && code != SpeechRecognizer.ERROR_CLIENT && srLangIdx + 1 < srLangs().size()) { // another spelling of the language first
+                        srLangIdx++;
+                        main.postDelayed(MainActivity.this::srListen, 150);
+                        return;
+                    }
+                    if (!srHeard && code == SpeechRecognizer.ERROR_CLIENT && srClientRetry++ < 1) { // a busy or stale recogniser: rebuild the same engine once
+                        srCreate();
+                        srClientRetry = 1;
+                        main.postDelayed(MainActivity.this::srListen, 350);
+                        return;
+                    }
                     // this engine cannot do the job: try the next one before giving up
                     if (!srHeard && srNextEngine()) return;
                     srStopNow();
@@ -370,6 +407,7 @@ public class MainActivity extends Activity {
             case "svg": return "image/svg+xml";
             case "png": return "image/png";
             case "jpg": return "image/jpeg";
+            case "webp": return "image/webp";
             case "mp3": return "audio/mpeg";
             case "txt": return "text/plain";
             default: return "application/octet-stream";
@@ -694,6 +732,21 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void dlCancel(String jobId) {
             downloader.cancel(jobId);
+        }
+
+        /** "wifi" (an unmetered connection), "cell" (mobile data or any metered network) or "none". */
+        @JavascriptInterface
+        public String netType() {
+            try {
+                ConnectivityManager cm = (ConnectivityManager) getSystemService(CONNECTIVITY_SERVICE);
+                Network n = cm == null ? null : cm.getActiveNetwork();
+                NetworkCapabilities c = n == null ? null : cm.getNetworkCapabilities(n);
+                if (c == null || !c.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET)) return "none";
+                boolean fast = c.hasTransport(NetworkCapabilities.TRANSPORT_WIFI) || c.hasTransport(NetworkCapabilities.TRANSPORT_ETHERNET);
+                return fast && c.hasCapability(NetworkCapabilities.NET_CAPABILITY_NOT_METERED) ? "wifi" : "cell";
+            } catch (Throwable e) {
+                return "wifi";
+            }
         }
 
         @JavascriptInterface
