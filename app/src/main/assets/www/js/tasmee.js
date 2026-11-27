@@ -24,9 +24,9 @@ const Tasmee = (() => {
     return n <= 3 ? d === 0 || (n === 3 && d === 1 && h[0] === e[0]) : d / n <= 0.34;
   };
 
-  /* build the word lists for the ranges */
-  const build = ranges => {
-    const plain = window.QSEARCH_ARR, words = [], exp = [];
+  /* build the word lists for the ranges (appended, so the span can grow page by page) */
+  const build = (ranges, words, exp) => {
+    const plain = window.QSEARCH_ARR;
     for (const g of Q.expand(ranges)) {
       const U = Q.A[g].split(' ').filter(Boolean), P = plain[g].split(' '), k = (window.QSPLIT || {})[g];
       let j = 0;
@@ -37,8 +37,16 @@ const Tasmee = (() => {
         for (let c = 0; c < n; c++) { exp.push({ w: wi, t: norm(P[j + c]) }); words[wi].n++; }
         j += n;
       });
+      T.lastG = g;
     }
-    return { words, exp };
+    T.index = new Map(words.map((w, k) => [w.g * 1000 + w.i, k]));
+  };
+  // keep a page of words ahead hidden, so that finishing a surah goes on into the next one by itself
+  const extend = () => {
+    if (!T.cont || T.lastG >= Q.N - 1) return false;
+    const g = T.lastG + 1;
+    build([[g, Mushaf.pageEnd(g)]], T.words, T.exp);
+    return true;
   };
   // states: 0 hidden, 1 recited, 2 skipped (shown as a mistake), 3 revealed by a hint
   const wordState = (wi, marks) => {
@@ -60,7 +68,7 @@ const Tasmee = (() => {
       const w = heard[h]; let hit = -1, span = 1, score = -1;
       // a word can occur several times close together (لم … ولم … ولم): of the candidates,
       // prefer the one the following heard words agree with, then the nearest
-      for (let j = 0; j <= 4 && cur + j < T.exp.length; j++) {
+      for (let j = 0; j <= 0 && cur + j < T.exp.length; j++) { // no skipping: a wrong or repeated word waits until the right one comes (or a hint is taken)
         let sp = 0;
         if (close(w, T.exp[cur + j].t)) sp = 1;
         // the recogniser may join two expected words (يا ايها → ياايها)
@@ -77,14 +85,60 @@ const Tasmee = (() => {
     return { marks, cur, wrong };
   };
   const words = text => norm(text).split(' ').filter(Boolean);
+  /* the user starts somewhere else (or goes back): find where the heard words are in the Quran, nearest to the current place */
+  let NP = null;
+  const locate = heard => {
+    if (heard.length < 4) return null;
+    NP = NP || window.QSEARCH_ARR.map(x => x.split(' ').map(norm));
+    const cur = T.exp.length ? T.words[T.exp[Math.min(T.base, T.exp.length - 1)].w].g : 0;
+    for (const start of [heard.length - 4, 0]) {
+      if (start < 0) continue;
+      const seq = heard.slice(start, start + 4); if (seq.join(' ') === words(Q.A[0]).join(' ')) return null; // the basmala is not a place
+      let best = null, bd = 1e9;
+      for (let g = 0; g < NP.length; g++) {
+        const w = NP[g];
+        for (let k = 0; k + 4 <= w.length; k++) {
+          if (w[k] === seq[0] && w[k + 1] === seq[1] && w[k + 2] === seq[2] && w[k + 3] === seq[3]) { const d = Math.abs(g - cur); if (d < bd) { bd = d; best = { g, k: k + 4 }; } break; }
+        }
+      }
+      if (best) return best; // continue after the matched words
+    }
+    return null;
+  };
+  // move the position to plain word k of ayah g
+  const relocate = (g, k) => {
+    let at = T.exp.findIndex(x => T.words[x.w].g === g);
+    if (at < 0) { // outside the words built so far: start a new span from there
+      T.words = []; T.exp = []; build([[g, Mushaf.pageEnd(g)]], T.words, T.exp); at = 0;
+      T.rebuilt = true;
+    }
+    const idx = Math.min(at + k, T.exp.length);
+    T.exp.forEach((x, i) => { if (i >= idx) x.st = 0; });
+    for (let i = at; i < idx; i++) { T.exp[i].st = 1; T.exp[i].pre = true; } // words before the place reached are not counted
+    T.base = T.cur = idx; T.tmp = null; T.heard = '';
+    while (T.base >= T.exp.length - 20 && extend());
+    if (T.rebuilt) { T.rebuilt = false; Mushaf.refresh(); } // the page was drawn with the old word numbers
+  };
 
   /* recogniser events */
-  const onPartial = text => { if (!T.on) return; T.heard = text; T.tmp = align(words(text)); paint(); };
+  const lost = heard => { // nothing matches here: maybe the user began another place
+    if (heard.length < 5) return false;
+    const at = locate(heard); if (!at) return false;
+    relocate(at.g, at.k); paint(); return true;
+  };
+  const onPartial = text => {
+    if (!T.on) return;
+    const hw = words(text), r = align(hw);
+    if (!r.marks.size && lost(hw)) return;
+    T.heard = text; T.tmp = r; paint();
+  };
   const onFinal = text => {
     if (!T.on) return;
-    const r = align(words(text));
+    const hw = words(text), r = align(hw);
+    if (!r.marks.size && lost(hw)) return;
     r.marks.forEach((st, k) => { if (!T.exp[k].st) T.exp[k].st = st; });
     T.base = T.cur = r.cur; T.wrong += r.wrong; T.tmp = null; T.heard = '';
+    while (T.base >= T.exp.length - 20 && extend());
     paint();
     if (T.base >= T.exp.length) finish();
   };
@@ -94,7 +148,9 @@ const Tasmee = (() => {
     else if (type === 'ready') { T.listening = true; bar(); }
     else if (type === 'engine') { T.engine = text; bar(); }
     else if (type === 'error') {
-      T.listening = false; bar();
+      T.listening = false;
+      if (text === 'paused') { if (T.on) { T.paused = true; T.auto = true; } bar(); return; } // the user left the app: keep the place
+      bar();
       const msg = {
         perm: 'لم يُسمح باستخدام الميكروفون',
         unavailable: 'لا توجد خدمة تعرّف على الكلام على هذا الهاتف — ثبّت تطبيق Google أو فعّل الإدخال الصوتي من إعدادات الهاتف',
@@ -118,8 +174,9 @@ const Tasmee = (() => {
   Chg.tsmDictIn = el => {
     if (!T.on) return;
     const n = words(el.value).length;
-    if (n > 30) { onFinal(el.value); el.value = ''; } else onPartial(el.value);
+    if (n > 8) { onFinal(el.value); el.value = ''; } else onPartial(el.value); // the finished words leave the field, so the newest are always visible
   };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && T.on && T.auto) { T.auto = false; T.paused = false; if (T.dict) { T.listening = true; bar(); } else listen(); bar(); } });
   // browser fallback (desktop Chrome) — Android uses the native recogniser
   let web = null;
   const startWeb = () => {
@@ -159,14 +216,14 @@ const Tasmee = (() => {
   };
   const stats = () => {
     let ok = 0, sk = 0, hint = 0;
-    T.exp.forEach(x => { if (x.st === 1) ok++; else if (x.st === 2) sk++; else if (x.st === 3) hint++; });
-    return { ok, sk, hint, total: T.exp.length };
+    T.exp.forEach(x => { if (x.pre) return; if (x.st === 1) ok++; else if (x.st === 2) sk++; else if (x.st === 3) hint++; });
+    return { ok, sk, hint, total: T.exp.filter(x => !x.pre).length };
   };
   const bar = () => {
     const el = $('#tsm-bar'); if (!el || !T.on) return;
     const s = stats(), keep = $('#tsm-dict'), val = keep ? keep.value : '', focus = keep && document.activeElement === keep;
     el.innerHTML = `<span class="${T.listening && !T.paused ? 'pulse' : 'pulse off'}"></span><div class="grow"><b>${T.paused ? 'التسميع متوقف مؤقتًا' : T.listening ? 'أسمعك… اقرأ من حفظك' : 'جارٍ تشغيل الميكروفون…'}</b>
-      <small>${num(s.ok)} صحيحة · ${num(s.sk)} فائتة · ${num(s.hint)} بالتلميح · ${num(s.total - s.ok - s.sk - s.hint)} باقية${T.engine ? ' · ' + esc(T.engine) : ''}</small>${T.heard ? `<small class="heard" translate="no">«${esc(T.heard)}»</small>` : ''}</div>
+      <small>${num(s.ok)} صحيحة · ${num(s.sk)} فائتة · ${num(s.hint)} بالتلميح · ${num(s.total - s.ok - s.sk - s.hint)} باقية${T.engine ? ' · ' + esc(T.engine) : ''}</small>${T.heard ? `<small class="heard" translate="no">«${esc(T.heard.split(' ').filter(Boolean).slice(-5).join(' '))}»</small>` : ''}</div>
       <button class="ib sm ${T.dict ? 'on' : ''}" data-a="tsmDict" aria-label="الإملاء بلوحة المفاتيح">${ic('edit')}</button><button class="btn sm" data-a="tsmHint">تلميح</button><button class="ib sm" data-a="tsmPause">${ic(T.paused ? 'play' : 'pause')}</button><button class="ib sm" data-a="tsmStop">${ic('x')}</button>${T.dict ? `<input id="tsm-dict" class="dict" type="text" dir="rtl" lang="ar" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="اضغط هنا ثم زر الميكروفون في لوحة المفاتيح واقرأ…" data-i="tsmDictIn">` : ''}`;
     const nd = $('#tsm-dict'); if (nd) { nd.value = val; if (focus) nd.focus(); }
   };
@@ -178,17 +235,16 @@ const Tasmee = (() => {
 
   /* start / stop */
   const ready = () => (window.QSEARCH_ARR ? Promise.resolve() : Search.load());
-  const start = async (ranges, title) => {
+  const start = async (ranges, title, cont) => {
     const can = (Native && Native.srStart) || window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!can) { UI.toast('التسميع الآلي يعمل داخل تطبيق أندرويد'); return false; }
     if (Native && Native.srAvailable && !Native.srAvailable()) { window.onSr('error', 'unavailable'); return false; }
     if (Rec.active()) Rec.stop();
     Player.stop();
     await ready();
-    const b = build(ranges);
-    Object.assign(T, { dict: false, diag: [], on: true, paused: false, listening: false, words: b.words, exp: b.exp, base: 0, cur: 0, tmp: null, wrong: 0, hints: 0, ranges, title: title || 'التسميع', heard: '' });
+    Object.assign(T, { dict: false, diag: [], on: true, paused: false, auto: false, listening: false, words: [], exp: [], base: 0, cur: 0, tmp: null, wrong: 0, hints: 0, ranges, title: title || 'التسميع', heard: '', cont: !!cont });
+    build(ranges, T.words, T.exp);
     T.exp.forEach(x => { x.st = 0; });
-    T.index = new Map(T.words.map((w, k) => [w.g * 1000 + w.i, k]));
     Mushaf.open({ ranges, title: T.title, tasmee: true });
     listen();
     if (Native && Native.keepScreenOn) Native.keepScreenOn(true);
@@ -201,7 +257,7 @@ const Tasmee = (() => {
     Mushaf.refresh();
   };
   const finish = () => {
-    const s = stats(), r = T.ranges, title = T.title;
+    const s = stats(), r = T.ranges, title = T.title, cont = T.cont;
     const missed = [...new Set(T.exp.filter(x => x.st === 2 || x.st === 3).map(x => T.words[x.w].g))];
     stop();
     const pct = s.total ? Math.round(s.ok / s.total * 100) : 0;
@@ -210,7 +266,7 @@ const Tasmee = (() => {
       ${missed.length ? `<p class="lbl">آيات فيها مواضع فائتة</p><p>${missed.slice(0, 12).map(g => F.ayahRef(g)).join('، ')}</p><button class="btn grow" data-a="tsmMark">${ic('bookmark')} أضفها إلى «${esc(Store.S.cats.marks[0] || 'مواضع الخطأ')}»</button>` : ''}
       <div class="row gap"><button class="btn pri grow" data-a="tsmAgain">${ic('refresh')} أعد التسميع</button><button class="btn grow" data-a="sheetClose">تم</button></div>`);
     Act.tsmMark = () => { const c = Store.S.cats.marks[0] || 'مواضع الخطأ'; missed.forEach(g => { Store.S.marks[g] = c; }); Store.save(); UI.closeSheet(); UI.toast('أُضيفت إلى العلامات'); };
-    Act.tsmAgain = () => { UI.closeSheet(); start(r, title); };
+    Act.tsmAgain = () => { UI.closeSheet(); start(r, title, cont); };
     UI.vibrate([60, 60, 160]);
   };
   Act.tsmHint = () => { // reveal the next word as a hint
@@ -228,5 +284,5 @@ const Tasmee = (() => {
       <button class="btn sm grow" data-a="srSetup">${ic('gear')} محرك التسميع وتجربته</button>`);
   };
   Act.tsmGo = () => { const r = Tools.readRange('tsm'); UI.closeSheet(); start(r, 'تسميع — ' + F.ranges(r)); };
-  return { start, stop, html, bar, get diag() { return T.diag; }, dict: () => startDict(false), get on() { return T.on; }, _T: T, _align: align, _norm: norm };
+  return { start, stop, html, relocate, bar, get diag() { return T.diag; }, dict: () => startDict(false), get on() { return T.on; }, _T: T, _align: align, _norm: norm };
 })();

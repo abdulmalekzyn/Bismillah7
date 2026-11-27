@@ -214,7 +214,7 @@ const Mushaf = (() => {
   };
   const open = o => {
     o = o || {};
-    R.ctx = o.ranges ? { ranges: o.ranges, title: o.title || 'مقطع', ti: o.ti } : null;
+    R.ctx = o.ranges && !o.tasmee ? { ranges: o.ranges, title: o.title || 'مقطع', ti: o.ti } : null; // tasmee' must not leave its range behind as the "current wird"
     R.kh = !!o.khatma; R.fallback = false; R.sel = null;
     R.hide = o.hide ? 1 : 0; R.rv = new Set();
     if (o.ranges) R.page = pageOfAyah(o.ranges[0][0]);
@@ -228,7 +228,13 @@ const Mushaf = (() => {
   Act.mNext = () => goPage(R.page + 1);
   Act.mRetry = () => { R.fallback = false; update(); };
   Act.mHide = () => { R.hide = (R.hide + 1) % 3; R.rv = new Set(); update(); };
-  Act.mTasmee = () => { if (Tasmee.on) Act.tsmStop(); else Tasmee.start(scope(), R.ctx ? R.ctx.title : 'تسميع — ' + F.ranges(scope())); };
+  Act.mTasmee = () => {
+    if (Tasmee.on) { Act.tsmStop(); return; }
+    if (R.ctx) { const c = R.ctx; Tasmee.start(c.ranges, c.title).then(() => { R.ctx = c; update(); }); return; } // a wird: just its range
+    tasmeeFrom(R.sel != null ? R.sel : rangeOf(R.page)[0]); // otherwise from this page (or the selected ayah), and on into the following pages and surahs
+  };
+  const tasmeeFrom = g => Tasmee.start([[g, rangeOf(pageOfAyah(g))[1]]], 'تسميع من ' + F.ayahRef(g), true);
+  Act.ayTasmee = el => { UI.closeSheet(); tasmeeFrom(+el.dataset.g); };
   Act.mRec = () => Rec.toggle({ label: R.ctx ? `${R.ctx.title} — ${F.ranges(R.ctx.ranges)}` : `صفحة ${num(R.page)} — ${F.range(rangeOf(R.page))}`, g: scope()[0][0] });
   Act.mPlay = () => { if (Player.on) Player.stop(); else Downloads.reciterSheet(scope()); };
   Act.mCount = () => Tools.counter({ ranges: scope() });
@@ -276,6 +282,7 @@ const Mushaf = (() => {
         <button data-a="ayTafsir" data-g="${g}">${ic('text')}<span>التفسير</span></button>
         <button data-a="ayPlay" data-g="${g}">${ic('headphones')}<span>استمع</span></button>
         <button data-a="ayCount" data-g="${g}">${ic('repeat')}<span>كرّرها</span></button>
+        <button data-a="ayTasmee" data-g="${g}">${ic('target')}<span>سمّع من هنا</span></button>
         <button data-a="ayCopy" data-g="${g}">${ic('copy')}<span>نسخ</span></button>
         ${sim ? `<button data-a="aySim" data-g="${g}" class="on">${ic('link')}<span>متشابهاتها (${num(sim)})</span></button>` : ''}
         <button data-a="ayNote" data-g="${g}" class="${notes.length ? 'on' : ''}">${ic('edit')}<span>${notes.length ? (notes.length > 1 ? `ملاحظاتك (${num(notes.length)})` : 'ملاحظتك — تعديل') : 'ملاحظة'}</span></button>
@@ -335,5 +342,5 @@ const Mushaf = (() => {
   });
   document.addEventListener('tabchange', () => { if (R.full && UI.tab !== 'mushaf') setFull(false); });
   UI.screens.mushaf = root => { if (!R.inited) { R.inited = true; if (!R.ctx) R.page = Store.S.ui.page || 1; } render(root); };
-  return { open, goPage, R, refresh: update, exitFull: () => setFull(false), select, reveal, pageOfAyah, current: () => (R.sel != null ? R.sel : rangeOf(R.page)[0]) };
+  return { open, goPage, R, refresh: update, exitFull: () => setFull(false), select, reveal, pageOfAyah, pageEnd: g => rangeOf(pageOfAyah(g))[1], current: () => (R.sel != null ? R.sel : rangeOf(R.page)[0]) };
 })();

@@ -140,8 +140,8 @@
   "at": "editions.js:9"
  },
  {
-  "id": "1h7fu23",
-  "k": "صور الطبعة بزخارفها. تُضغط بعد التنزيل إلى نحو ٤٠٪ من حجمها.",
+  "id": "0dvvb1e",
+  "k": "صور الطبعة بزخارفها كما صدرت.",
   "at": "editions.js:9"
  },
  {
@@ -172,12 +172,12 @@
  {
   "id": "12h39v2",
   "k": "حُذفت الطبعة السابقة لتوفير المساحة",
-  "at": "editions.js:76"
+  "at": "editions.js:75"
  },
  {
   "id": "0i1imne",
   "k": "حُرّرت مساحة {}: صار المصحف الافتراضي نصيًّا خفيفًا",
-  "at": "editions.js:88"
+  "at": "editions.js:87"
  },
  {
   "id": "162s81h",
@@ -725,159 +725,164 @@
   "at": "extras.js:259"
  },
  {
+  "id": "0dlgh3w",
+  "k": "السور",
+  "at": "extras.js:260"
+ },
+ {
   "id": "0r9gm26",
   "k": "التلاوات",
-  "at": "extras.js:263"
+  "at": "extras.js:264"
  },
  {
   "id": "01qoatc",
   "k": "التفاسير",
-  "at": "extras.js:263"
+  "at": "extras.js:264"
  },
  {
   "id": "0iq085h",
   "k": "الطبعات",
-  "at": "extras.js:263"
+  "at": "extras.js:264"
  },
  {
   "id": "00hk3qk",
   "k": "ترجمة المعاني",
-  "at": "extras.js:263"
+  "at": "extras.js:264"
  },
  {
   "id": "1mdtxwz",
   "k": "المصادر: التلاوات من EveryAyah.com وMP3Quran.net، والتفاسير من مستودع tafsir_api (بيانات quran.com وQUL)، وصور الصفحات من QuranHub.",
-  "at": "extras.js:263"
+  "at": "extras.js:264"
  },
  {
   "id": "0lrpyty",
   "k": "تنزيل التلاوات على الهاتف",
-  "at": "extras.js:267"
+  "at": "extras.js:268"
  },
  {
   "id": "14rt3n8",
   "k": "الكتب المطوّلة كالطبري والقرطبي ونظم الدرر كبيرة الحجم.",
-  "at": "extras.js:271"
+  "at": "extras.js:272"
  },
  {
   "id": "0rysxz6",
   "k": "منزَّلة",
-  "at": "extras.js:281"
+  "at": "extras.js:282"
  },
  {
   "id": "15qtjup",
   "k": "ترجمة معاني الآيات",
-  "at": "extras.js:278"
+  "at": "extras.js:279"
  },
  {
   "id": "12s3f7f",
   "k": "اختر لغتك: تُنزَّل مرة واحدة (نحو ١–٣ م.ب) وتبقى على الجهاز، وتظهر مع التفسير في المصحف. كل ما في القائمة متاح أيضًا من «كل التفاسير» داخل المصحف.",
-  "at": "extras.js:278"
+  "at": "extras.js:279"
  },
  {
   "id": "0u2zauy",
   "k": "ترقيم الصفحات قد يخالف خطة الحفظ",
-  "at": "extras.js:285"
+  "at": "extras.js:286"
  },
  {
   "id": "04y7ka0",
   "k": "≈ {} م.ب",
-  "at": "extras.js:285"
+  "at": "extras.js:286"
  },
  {
   "id": "1ft6l7z",
   "k": "٦٠٤ صفحات مصوّرة لكل طبعة. اختر طبعة العرض من زر «العرض» في المصحف.",
-  "at": "extras.js:286"
+  "at": "extras.js:287"
  },
  {
   "id": "02esk9r",
   "k": "التنزيلات",
-  "at": "extras.js:288"
+  "at": "extras.js:289"
  },
  {
   "id": "1d06w03",
   "k": "حذف ترجمة المعاني لهذه اللغة من الجهاز؟",
-  "at": "extras.js:294"
+  "at": "extras.js:295"
  },
  {
   "id": "11yfko9",
   "k": "حذف هذا المحتوى المنزَّل من الجهاز؟",
-  "at": "extras.js:296"
+  "at": "extras.js:297"
  },
  {
   "id": "0filjuk",
   "k": "لا توجد ملفات مسجّلة لهذا الاختيار",
-  "at": "extras.js:302"
+  "at": "extras.js:303"
  },
  {
   "id": "1gl814i",
   "k": "تنزيل القرآن كاملًا بصوت هذا القارئ؟ الحجم كبير ويستغرق وقتًا.",
-  "at": "extras.js:306"
+  "at": "extras.js:307"
  },
  {
   "id": "04zj5b9",
   "k": "ابدأ التنزيل",
-  "at": "extras.js:306"
+  "at": "extras.js:307"
  },
  {
   "id": "14voqaq",
   "k": "حذف كل التلاوات المنزَّلة لهذا القارئ من التطبيق؟",
-  "at": "extras.js:308"
+  "at": "extras.js:309"
  },
  {
   "id": "0nmq5a5",
   "k": "نسخ تلاوات «{}» المنزَّلة إلى مجلد الموسيقى في الهاتف (Music/حصون الحفظ) لتستمع إليها بأي مشغّل؟",
-  "at": "extras.js:312"
+  "at": "extras.js:313"
  },
  {
   "id": "1ayg3vp",
   "k": "انسخ",
-  "at": "extras.js:312"
+  "at": "extras.js:313"
  },
  {
   "id": "0as03h2",
   "k": "النسخ إلى ذاكرة الهاتف يتطلب أندرويد ١٠ فأحدث",
-  "at": "extras.js:313"
+  "at": "extras.js:314"
  },
  {
   "id": "15qizhj",
   "k": "نسخ {} / {}",
-  "at": "extras.js:317"
+  "at": "extras.js:318"
  },
  {
   "id": "0jmbbmo",
   "k": "نُسخ {} ملف إلى Music/حصون الحفظ",
-  "at": "extras.js:318"
+  "at": "extras.js:319"
  },
  {
   "id": "0fnr18w",
   "k": "هذا القارئ يُشغَّل سورةً كاملة.",
-  "at": "extras.js:333"
+  "at": "extras.js:334"
  },
  {
   "id": "1g1ejwe",
   "k": "مرة",
-  "at": "extras.js:333"
+  "at": "extras.js:334"
  },
  {
   "id": "1umurp7",
   "k": "تكرار كل آية",
-  "at": "extras.js:333"
+  "at": "extras.js:334"
  },
  {
   "id": "0a7kkpi",
   "k": "شغّل — {}",
-  "at": "extras.js:334"
+  "at": "extras.js:335"
  },
  {
   "id": "03a7zdd",
   "k": "الاستماع",
-  "at": "extras.js:330"
+  "at": "extras.js:331"
  },
  {
   "id": "096jcpf",
   "k": "{} — اضغط لاختيار قارئ آخر",
-  "at": "extras.js:330"
+  "at": "extras.js:331"
  },
  {
   "id": "1agd4ix",
@@ -1730,189 +1735,194 @@
   "at": "mushaf.js:217"
  },
  {
+  "id": "18w6ac7",
+  "k": "تسميع من",
+  "at": "mushaf.js:236"
+ },
+ {
   "id": "031i9sx",
   "k": "صفحة {} — {}",
-  "at": "mushaf.js:232"
+  "at": "mushaf.js:238"
  },
  {
   "id": "08ewhwd",
   "k": "هذا الورد مسجَّل منجزًا ✓",
-  "at": "mushaf.js:239"
+  "at": "mushaf.js:245"
  },
  {
   "id": "06ag1iv",
   "k": "تم تسجيل الورد ✓",
-  "at": "mushaf.js:241"
+  "at": "mushaf.js:247"
  },
  {
   "id": "04zi4y5",
   "k": "سُجّلت الختمة عند صفحة",
-  "at": "mushaf.js:245"
+  "at": "mushaf.js:251"
  },
  {
   "id": "0j3da6b",
   "k": "موضع ختمتك صفحة",
-  "at": "mushaf.js:246"
+  "at": "mushaf.js:252"
  },
  {
   "id": "0on5oqx",
   "k": "جارٍ التنزيل {}٪",
-  "at": "mushaf.js:254"
+  "at": "mushaf.js:260"
  },
  {
   "id": "06ngnv3",
   "k": "منزَّلة على جهازك",
-  "at": "mushaf.js:254"
+  "at": "mushaf.js:260"
  },
  {
   "id": "1xvhqfn",
   "k": "ترقيم صفحاتها قد يخالف خطة الحفظ",
-  "at": "mushaf.js:255"
+  "at": "mushaf.js:261"
  },
  {
   "id": "0tlhyk7",
   "k": "صغير",
-  "at": "mushaf.js:256"
+  "at": "mushaf.js:262"
  },
  {
   "id": "0idvrvg",
   "k": "متوسط",
-  "at": "mushaf.js:256"
+  "at": "mushaf.js:262"
  },
  {
   "id": "01u3s6f",
   "k": "كبير",
-  "at": "mushaf.js:256"
+  "at": "mushaf.js:262"
  },
  {
   "id": "0i60t1c",
   "k": "أكبر",
-  "at": "mushaf.js:256"
+  "at": "mushaf.js:262"
  },
  {
   "id": "1m6ed27",
   "k": "الأكبر",
-  "at": "mushaf.js:256"
+  "at": "mushaf.js:262"
  },
  {
   "id": "06qme5l",
   "k": "حجم الخط",
-  "at": "mushaf.js:256"
+  "at": "mushaf.js:262"
  },
  {
   "id": "1yni6dx",
   "k": "في الطبعات المصوّرة: كبّر بإصبعين أو بالضغط مرتين. اضغط مطوّلًا على الآية لخياراتها.",
-  "at": "mushaf.js:256"
+  "at": "mushaf.js:262"
  },
  {
   "id": "158zo0r",
   "k": "طبعة المصحف",
-  "at": "mushaf.js:255"
+  "at": "mushaf.js:261"
  },
  {
   "id": "18xl91n",
   "k": "الطبعة النصية خفيفة ولا تحتاج تنزيلًا. اختيار طبعة مصوّرة ينزّلها كاملة على جهازك ويحذف الطبعة المصوّرة السابقة لتوفير المساحة.",
-  "at": "mushaf.js:255"
+  "at": "mushaf.js:261"
  },
  {
   "id": "0v1blh0",
   "k": "متشابهاتها ({})",
-  "at": "mushaf.js:280"
+  "at": "mushaf.js:287"
  },
  {
   "id": "1tdf68l",
   "k": "ملاحظاتك ({})",
-  "at": "mushaf.js:281"
+  "at": "mushaf.js:288"
  },
  {
   "id": "1gyrmgf",
   "k": "ملاحظتك — تعديل",
-  "at": "mushaf.js:281"
+  "at": "mushaf.js:288"
  },
  {
   "id": "1g0iopj",
   "k": "ملاحظة",
-  "at": "mushaf.js:281"
+  "at": "mushaf.js:288"
  },
  {
   "id": "0lk6iqp",
   "k": "محفوظة",
-  "at": "mushaf.js:283"
+  "at": "mushaf.js:290"
  },
  {
   "id": "0a4vsh0",
   "k": "علّمها محفوظة",
-  "at": "mushaf.js:283"
+  "at": "mushaf.js:290"
  },
  {
   "id": "0z3eqz4",
   "k": "{} · صفحة {}",
-  "at": "mushaf.js:274"
+  "at": "mushaf.js:280"
  },
  {
   "id": "0c0b3h5",
   "k": "كرّرها",
-  "at": "mushaf.js:274"
+  "at": "mushaf.js:280"
+ },
+ {
+  "id": "0ctsefk",
+  "k": "سمّع من هنا",
+  "at": "mushaf.js:280"
  },
  {
   "id": "040u8j4",
   "k": "نسخ",
-  "at": "mushaf.js:274"
+  "at": "mushaf.js:280"
  },
  {
   "id": "1gmxub9",
   "k": "رقم الصفحة (١–٦٠٤)",
-  "at": "mushaf.js:304"
+  "at": "mushaf.js:311"
  },
  {
   "id": "08dxp79",
   "k": "اذهب",
-  "at": "mushaf.js:304"
+  "at": "mushaf.js:311"
  },
  {
   "id": "0g4527i",
   "k": "ابحث عن سورة",
-  "at": "mushaf.js:305"
+  "at": "mushaf.js:312"
  },
  {
   "id": "0hbo4v4",
   "k": "مكية",
-  "at": "mushaf.js:307"
+  "at": "mushaf.js:314"
  },
  {
   "id": "1y74tzc",
   "k": "مدنية",
-  "at": "mushaf.js:307"
+  "at": "mushaf.js:314"
  },
  {
   "id": "1o7yark",
   "k": "{} آية · ص {}",
-  "at": "mushaf.js:307"
+  "at": "mushaf.js:314"
  },
  {
   "id": "1xqujsa",
   "k": "آخر المواضع",
-  "at": "mushaf.js:311"
- },
- {
-  "id": "0dlgh3w",
-  "k": "السور",
-  "at": "mushaf.js:313"
+  "at": "mushaf.js:318"
  },
  {
   "id": "1cj9jzd",
   "k": "الأجزاء",
-  "at": "mushaf.js:313"
+  "at": "mushaf.js:320"
  },
  {
   "id": "0v389si",
   "k": "الصفحة",
-  "at": "mushaf.js:313"
+  "at": "mushaf.js:320"
  },
  {
   "id": "1vcvy0g",
   "k": "البحث عن كلمة في المصحف",
-  "at": "mushaf.js:313"
+  "at": "mushaf.js:320"
  },
  {
   "id": "0nc5j55",
@@ -3577,282 +3587,357 @@
  {
   "id": "1vjz244",
   "k": "نظم الدرر",
-  "at": "tafsir.js:44"
+  "at": "tafsir.js:45"
  },
  {
   "id": "13mya9b",
   "k": "ابن عاشور",
-  "at": "tafsir.js:44"
+  "at": "tafsir.js:45"
  },
  {
   "id": "1vjiizv",
   "k": "ابن كثير",
-  "at": "tafsir.js:44"
+  "at": "tafsir.js:45"
  },
  {
   "id": "16wgwgs",
   "k": "أضواء البيان",
-  "at": "tafsir.js:44"
+  "at": "tafsir.js:45"
  },
  {
   "id": "1rntnkm",
   "k": "الميسَّر",
-  "at": "tafsir.js:44"
+  "at": "tafsir.js:45"
  },
  {
   "id": "191pqjr",
   "k": "السعدي",
-  "at": "tafsir.js:44"
+  "at": "tafsir.js:45"
  },
  {
   "id": "0qh21zd",
   "k": "الجلالين",
-  "at": "tafsir.js:44"
+  "at": "tafsir.js:45"
  },
  {
   "id": "1badfi0",
   "k": "غريب القرآن",
-  "at": "tafsir.js:44"
+  "at": "tafsir.js:45"
  },
  {
   "id": "1otxi29",
   "k": "السراج",
-  "at": "tafsir.js:44"
+  "at": "tafsir.js:45"
  },
  {
   "id": "1fmlg18",
   "k": "الإعراب",
-  "at": "tafsir.js:44"
+  "at": "tafsir.js:45"
  },
  {
   "id": "092wdyc",
   "k": "محمّل من قبل",
-  "at": "tafsir.js:74"
+  "at": "tafsir.js:75"
+ },
+ {
+  "id": "0gaxq3x",
+  "k": "لهذه السورة",
+  "at": "tafsir.js:86"
+ },
+ {
+  "id": "02kz0fg",
+  "k": "فقط (حجم صغير)",
+  "at": "tafsir.js:87"
+ },
+ {
+  "id": "0tkbx1j",
+  "k": "تنزيل الترجمة",
+  "at": "tafsir.js:87"
+ },
+ {
+  "id": "0ptvhkx",
+  "k": "تنزيل التفسير",
+  "at": "tafsir.js:86"
+ },
+ {
+  "id": "0qpuioe",
+  "k": "غير منزَّل",
+  "at": "tafsir.js:86"
+ },
+ {
+  "id": "14dt6gp",
+  "k": ". ماذا تريد؟",
+  "at": "tafsir.js:86"
+ },
+ {
+  "id": "05p44vb",
+  "k": "ليس الآن",
+  "at": "tafsir.js:86"
  },
  {
   "id": "1dxg4tz",
   "k": "كل التفاسير",
-  "at": "tafsir.js:110"
+  "at": "tafsir.js:120"
  },
  {
   "id": "1pib7cs",
   "k": "الملاحظة",
-  "at": "tafsir.js:110"
+  "at": "tafsir.js:120"
+ },
+ {
+  "id": "0tsh1d1",
+  "k": "تصغير الخط",
+  "at": "tafsir.js:136"
+ },
+ {
+  "id": "044plo5",
+  "k": "تكبير الخط",
+  "at": "tafsir.js:136"
  },
  {
   "id": "0ysudiz",
   "k": "إغلاق",
-  "at": "tafsir.js:126"
+  "at": "tafsir.js:136"
  },
  {
   "id": "12sbhpd",
   "k": "تفسير هذه الآية مذكور مع الآية",
-  "at": "tafsir.js:133"
+  "at": "tafsir.js:143"
  },
  {
   "id": "0jt6jok",
   "k": "لا يوجد تفسير لهذه الآية في هذا الكتاب.",
-  "at": "tafsir.js:133"
+  "at": "tafsir.js:143"
+ },
+ {
+  "id": "007xlax",
+  "k": "هذه الترجمة غير منزَّلة.",
+  "at": "tafsir.js:146"
+ },
+ {
+  "id": "1ka0plw",
+  "k": "هذا التفسير غير منزَّل لهذه السورة.",
+  "at": "tafsir.js:146"
  },
  {
   "id": "06nsz6h",
   "k": "تعذّر جلب التفسير الآن — جرّب لاحقًا.",
-  "at": "tafsir.js:136"
+  "at": "tafsir.js:146"
  },
  {
-  "id": "1a7bras",
-  "k": "هذا التفسير غير منزَّل، وأنت لست على الواي فاي. اضغط زر التنزيل بجانب اسم التفسير.",
-  "at": "tafsir.js:136"
+  "id": "0e004sz",
+  "k": "تنزيل…",
+  "at": "tafsir.js:146"
  },
  {
-  "id": "1asaw9e",
-  "k": "لا يوجد اتصال، وهذا التفسير غير منزَّل بعد — نزّله حين تتصل ليعمل دون إنترنت.",
-  "at": "tafsir.js:136"
+  "id": "1ty9ezj",
+  "k": "منزَّل",
+  "at": "tafsir.js:181"
+ },
+ {
+  "id": "0db3h21",
+  "k": "{} / {} سورة",
+  "at": "tafsir.js:181"
  },
  {
   "id": "1h2cbnz",
   "k": "ترجمة معاني القرآن بلغتك: تُنزَّل مرة واحدة (نحو ١–٣ م.ب) وتبقى على الجهاز.",
-  "at": "tafsir.js:172"
+  "at": "tafsir.js:184"
  },
  {
   "id": "12a7kcd",
   "k": "تفاسير مترجمة أو مكتوبة بلغات أخرى.",
-  "at": "tafsir.js:175"
+  "at": "tafsir.js:187"
  },
  {
   "id": "1vqmoo5",
   "k": "لغات أخرى",
-  "at": "tafsir.js:179"
+  "at": "tafsir.js:195"
  },
  {
   "id": "1gnpd0o",
   "k": "التفاسير والترجمات",
-  "at": "tafsir.js:179"
+  "at": "tafsir.js:195"
  },
  {
   "id": "07uj45d",
   "k": "الآية",
-  "at": "tafsir.js:199"
+  "at": "tafsir.js:218"
  },
  {
   "id": "1nxmv53",
   "k": "التفسير المعروض",
-  "at": "tafsir.js:199"
+  "at": "tafsir.js:218"
  },
  {
   "id": "106whas",
   "k": "ترجمة المعاني (لغة التطبيق)",
-  "at": "tafsir.js:199"
+  "at": "tafsir.js:218"
  },
  {
   "id": "0d4nm4r",
   "k": "الآية مع التفسير",
-  "at": "tafsir.js:199"
+  "at": "tafsir.js:218"
+ },
+ {
+  "id": "1rrp0e8",
+  "k": "{} / {} سورة على جهازك. اضغط سورة لتنزيلها أو حذفها.",
+  "at": "tafsir.js:228"
+ },
+ {
+  "id": "11kn1cv",
+  "k": "تنزيل الباقي",
+  "at": "tafsir.js:228"
+ },
+ {
+  "id": "0xckvof",
+  "k": "تعذّر التنزيل",
+  "at": "tafsir.js:235"
  },
  {
   "id": "10p0fxj",
   "k": "لا توجد خدمة تعرّف على الكلام على هذا الهاتف — ثبّت تطبيق Google أو فعّل الإدخال الصوتي من إعدادات الهاتف",
-  "at": "tasmee.js:100"
+  "at": "tasmee.js:156"
  },
  {
   "id": "08eh7yq",
   "k": "تعذّر على محرك التعرّف على الكلام العمل — جرّب محركًا آخر من «محرك التسميع» في الإعدادات",
-  "at": "tasmee.js:101"
+  "at": "tasmee.js:157"
  },
  {
   "id": "0y96mdt",
   "k": "التعرّف على الكلام يحتاج اتصالًا بالإنترنت على بعض الهواتف",
-  "at": "tasmee.js:102"
+  "at": "tasmee.js:158"
  },
  {
   "id": "0ih3mt4",
   "k": "تعذّر محرك التعرّف المباشر — استعملنا الإملاء بلوحة المفاتيح: اضغط الحقل ثم زر الميكروفون في لوحة مفاتيحك",
-  "at": "tasmee.js:114"
+  "at": "tasmee.js:170"
  },
  {
   "id": "0fo1gtk",
   "k": "التسميع متوقف مؤقتًا",
-  "at": "tasmee.js:168"
+  "at": "tasmee.js:225"
  },
  {
   "id": "15wmg6f",
   "k": "أسمعك… اقرأ من حفظك",
-  "at": "tasmee.js:168"
+  "at": "tasmee.js:225"
  },
  {
   "id": "1t46n8l",
   "k": "جارٍ تشغيل الميكروفون…",
-  "at": "tasmee.js:168"
+  "at": "tasmee.js:225"
  },
  {
   "id": "125mq8c",
   "k": "اضغط هنا ثم زر الميكروفون في لوحة المفاتيح واقرأ…",
-  "at": "tasmee.js:170"
+  "at": "tasmee.js:227"
  },
  {
   "id": "1rxm0xr",
   "k": "الإملاء بلوحة المفاتيح",
-  "at": "tasmee.js:168"
+  "at": "tasmee.js:225"
  },
  {
   "id": "1t7hfr4",
   "k": "{} صحيحة · {} فائتة · {} بالتلميح · {} باقية",
-  "at": "tasmee.js:168"
+  "at": "tasmee.js:225"
  },
  {
   "id": "1yxo1nr",
   "k": "تلميح",
-  "at": "tasmee.js:168"
+  "at": "tasmee.js:225"
  },
  {
   "id": "1gffid1",
   "k": "التسميع",
-  "at": "tasmee.js:189"
+  "at": "tasmee.js:245"
  },
  {
   "id": "0loz967",
   "k": "ما شاء الله، تسميع متقن",
-  "at": "tasmee.js:208"
+  "at": "tasmee.js:264"
  },
  {
   "id": "0t1ep4d",
   "k": "أحسنت، راجع المواضع الفائتة",
-  "at": "tasmee.js:208"
+  "at": "tasmee.js:264"
  },
  {
   "id": "12ayoco",
   "k": "يحتاج المقطع مراجعة أكثر",
-  "at": "tasmee.js:208"
+  "at": "tasmee.js:264"
  },
  {
   "id": "1wuuv41",
   "k": "آيات فيها مواضع فائتة",
-  "at": "tasmee.js:210"
+  "at": "tasmee.js:266"
  },
  {
   "id": "0vzjhu1",
   "k": "أضفها إلى «{}»",
-  "at": "tasmee.js:210"
+  "at": "tasmee.js:266"
  },
  {
   "id": "0z0skvn",
   "k": "نسبة الصحيح",
-  "at": "tasmee.js:208"
+  "at": "tasmee.js:264"
  },
  {
   "id": "0kvw7g2",
   "k": "كلمة صحيحة",
-  "at": "tasmee.js:208"
+  "at": "tasmee.js:264"
  },
  {
   "id": "0br5oqr",
   "k": "كلمة فائتة",
-  "at": "tasmee.js:208"
+  "at": "tasmee.js:264"
  },
  {
   "id": "07u651c",
   "k": "بالتلميح",
-  "at": "tasmee.js:208"
+  "at": "tasmee.js:264"
  },
  {
   "id": "1x6n63g",
   "k": "أعد التسميع",
-  "at": "tasmee.js:208"
+  "at": "tasmee.js:264"
  },
  {
   "id": "0g44lxf",
   "k": "أُضيفت إلى العلامات",
-  "at": "tasmee.js:212"
+  "at": "tasmee.js:268"
  },
  {
   "id": "1aau1qg",
   "k": "التسميع الآلي",
-  "at": "tasmee.js:225"
+  "at": "tasmee.js:281"
  },
  {
   "id": "0btv78a",
   "k": "اقرأ من حفظك، والتطبيق يستمع: تظهر كل كلمة تقرؤها بعد أن كانت مخفية، وتظهر الكلمات التي تتجاوزها باللون الأحمر.",
-  "at": "tasmee.js:225"
+  "at": "tasmee.js:281"
  },
  {
   "id": "09i0155",
   "k": "ماذا تسمّع؟",
-  "at": "tasmee.js:225"
+  "at": "tasmee.js:281"
  },
  {
   "id": "0d77p92",
   "k": "ابدأ التسميع",
-  "at": "tasmee.js:225"
+  "at": "tasmee.js:281"
  },
  {
   "id": "0iuvces",
   "k": "يستعمل خدمة التعرّف على الكلام في هاتفك، وقد تحتاج اتصالًا بالإنترنت. اقرأ بوضوح وبسرعة معتدلة.",
-  "at": "tasmee.js:225"
+  "at": "tasmee.js:281"
  },
  {
   "id": "0njg021",
   "k": "محرك التسميع وتجربته",
-  "at": "tasmee.js:225"
+  "at": "tasmee.js:281"
  },
  {
   "id": "1x1n2kg",

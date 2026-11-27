@@ -318,3 +318,11 @@ textarea { resize: vertical; line-height: 1.8; }
 .ib.on { color: var(--pri); }
 .savebar { position: sticky; bottom: 0; display: flex; padding: 10px 14px; background: linear-gradient(to top, var(--bg) 70%, transparent); z-index: 5; }
 .card.late { display: flex; gap: 10px; align-items: flex-start; background: var(--gold-s); border-color: transparent; margin: 12px 16px 0; } .card.late > .ic { color: var(--gold); margin-top: 3px; }
+
+/* v1.5.1: bigger panel, tafsir marks */
+.tfp { height: 50vh; min-height: 260px; max-height: 62vh; }
+.tfpad { padding-bottom: calc(50vh + 12px); }
+.tfp-ask { text-align: center; padding: 14px 6px; } .tfp-ask .btn { margin-top: 8px; }
+.tfl-t { text-align: start; }
+.tag.ok { color: var(--pri); } .tag.off { color: var(--mut); background: transparent; border: 1px solid var(--line); }
+.mcard .row { align-items: center; }

@@ -6,19 +6,19 @@ const Editions = (() => {
   const LIST = [
     { id: 'text', layout: 'madinah', name: 'المصحف النصي — على طبعة مجمع الملك فهد', note: 'خفيف جدًّا: النص بخط الطبعة نفسها وفي أسطرها وصفحاتها، دون صور ولا زخارف. لا يحتاج تنزيلًا، ويدعم الإخفاء والتسميع وتحديد الآية.' },
     { id: 'flow', layout: 'classic', name: 'نص متدفّق قابل للتكبير', note: 'نص يملأ الشاشة وتكبّر خطه كما تشاء — مناسب لضعف النظر. ترقيم صفحاته للمصحف القديم.' },
-    { id: 'kfgqpc/hafs-wasat', layout: 'madinah', ext: 'jpg', name: 'صور مصحف المدينة — مجمع الملك فهد (حفص)', mb: 75, dlmb: 180, pos: true, note: 'صور الطبعة بزخارفها. تُضغط بعد التنزيل إلى نحو ٤٠٪ من حجمها.' },
-    { id: 'ayat/hafs', layout: 'classic', ext: 'png', name: 'صور مصحف المدينة — نسخة «آيات» (حفص)', mb: 45, dlmb: 60 },
-    { id: 'ayat/tajweed', layout: 'classic', ext: 'png', name: 'صور مصحف التجويد الملوَّن (حفص)', mb: 50, dlmb: 75 },
-    { id: 'kfgqpc/warsh', layout: 'classic', ext: 'jpg', name: 'صور مصحف المدينة برواية ورش — مجمع الملك فهد', mb: 90, dlmb: 220, other: true },
-    { id: 'ayat/warsh', layout: 'classic', ext: 'png', name: 'صور مصحف ورش — نسخة «آيات»', mb: 45, dlmb: 70, other: true },
+    { id: 'kfgqpc/hafs-wasat', layout: 'madinah', ext: 'jpg', name: 'صور مصحف المدينة — مجمع الملك فهد (حفص)', mb: 180, dlmb: 180, pos: true, note: 'صور الطبعة بزخارفها كما صدرت.' },
+    { id: 'ayat/hafs', layout: 'classic', ext: 'png', name: 'صور مصحف المدينة — نسخة «آيات» (حفص)', mb: 60, dlmb: 60 },
+    { id: 'ayat/tajweed', layout: 'classic', ext: 'png', name: 'صور مصحف التجويد الملوَّن (حفص)', mb: 75, dlmb: 75 },
+    { id: 'kfgqpc/warsh', layout: 'classic', ext: 'jpg', name: 'صور مصحف المدينة برواية ورش — مجمع الملك فهد', mb: 220, dlmb: 220, other: true },
+    { id: 'ayat/warsh', layout: 'classic', ext: 'png', name: 'صور مصحف ورش — نسخة «آيات»', mb: 70, dlmb: 70, other: true },
   ];
   const get = id => LIST.find(e => e.id === id) || LIST[0];
   const isText = id => id === 'text' || id === 'flow';
   const p3 = p => String(p).padStart(3, '0');
   const dir = id => 'pages/' + id.replace(/\//g, '-');
-  // on the phone the pages are stored as WebP (smaller); in a browser the original files are kept
+  // the pages are kept exactly as published (size can be dealt with once development is done)
   const native = () => !!(Native && Native.dlStart);
-  const file = (e, p) => `${dir(e.id)}/${p3(p)}.webp`;
+  const file = (e, p) => `${dir(e.id)}/${p3(p)}.${e.ext}`;
   const key = (id, p) => `pg/${id}/${p3(p)}`;
   const remote = (e, p) => `${BASE}${e.id}/${p}.${e.ext}`;
   const fetchPage = async (e, p) => { // browser fallback: keep pages in IndexedDB
@@ -46,8 +46,7 @@ const Editions = (() => {
     const jid = 'pg:' + e.id; if ((DL.get(jid) || {}).on) return;
     if ((await count(e.id)) >= 604) { if (!quiet) UI.toast('هذه الطبعة منزَّلة كاملة'); return; }
     if (native()) {
-      // existing files are skipped; each page is re-encoded as a smaller WebP after it arrives
-      const items = []; for (let p = 1; p <= 604; p++) items.push({ u: remote(e, p), p: file(e, p), x: 'webp' });
+      const items = []; for (let p = 1; p <= 604; p++) items.push({ u: remote(e, p), p: file(e, p) }); // files already there are skipped
       DL.jobs[jid] = { label: e.name, total: 604, done: 0, fail: 0, on: true, quiet: !!quiet };
       Native.dlStart(jid, JSON.stringify(items));
     } else {

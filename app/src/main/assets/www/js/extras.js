@@ -257,6 +257,7 @@ const Downloads = (() => {
   };
   const row = (kind, id, title, sub, n, total) => `<div class="trow"><div class="row"><div class="grow"><b>${title}</b><small class="mut" style="display:block">${sub}${n ? ` · المنزَّل ${num(n)}/${num(total)}` : ''}</small></div>
     ${n >= total ? `<span class="tag">${ic('check')} كامل</span>` : `<button class="btn sm" data-a="dlGet" data-k="${kind}" data-id="${id}">${ic('download')}</button>`}
+    ${kind === 'tf' && !id.startsWith('tr:') ? `<button class="ib sm" data-a="tfManage" data-id="${id}" aria-label="السور">${ic('list')}</button>` : ''}
     ${n ? `<button class="ib sm" data-a="dlDel" data-k="${kind}" data-id="${id}">${ic('trash')}</button>` : ''}</div><div id="dl-${kind}-${id.replace(/\W/g, '_')}">${DL.bar(kind + ':' + id)}</div></div>`;
   let tab = 'audio';
   const screen = async root => {

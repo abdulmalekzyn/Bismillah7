@@ -36,6 +36,7 @@ const Tafsir = (() => {
     ['khmer-mokhtasar', 'អាល់-មុគតាសារ', 'lang', 'ខ្មែរ', 'km'], ['vietnamese-mokhtasar', 'Al-Mukhtasar', 'lang', 'Tiếng Việt', 'vi'], ['sinhalese-mokhtasar', 'අල්-මුක්තසර්', 'lang', 'සිංහල', 'si'], ['assamese-mokhtasar', 'আল-মুখতাছাৰ', 'lang', 'অসমীয়া', 'as'], ['sq-saadi', 'Tefsiri es-Sadi', 'lang', 'Shqip', 'sq'],
   ];
   const GROUPS = [['hifz', 'تعين على الحفظ', 'قصيرة وسهلة، اقرأها قبل حفظ المقطع ليثبت بفهم'], ['lugha', 'المفردات والإعراب', 'لضبط معاني الكلمات وحركاتها'], ['rabt', 'مراجع تعين على الربط والفهم', 'لربط الآية بما قبلها وبنظائرها، وفهم مقاصد السورة'], ['lang', 'تفاسير بلغات أخرى', '']];
+  const RTL = ['ar', 'ur', 'fa', 'ps', 'ku', 'he', 'sd']; // right-to-left languages
   const TR = 'tr:'; // a translation of the meanings is chosen like a tafsir: "tr:<language code>"
   const isTr = id => String(id).startsWith(TR);
   const trInfo = id => I18N.TRANS.find(t => t[0] === String(id).slice(3)) || I18N.TRANS[0];
@@ -51,23 +52,23 @@ const Tafsir = (() => {
     for (const x of arr) if (x && x.ayah >= 1 && x.ayah <= out.length) out[x.ayah - 1] = clean(x.text);
     await Blobs.put(key(slug, s), out); return out;
   };
-  // a surah of a tafsir from the device; from the network only when the data policy allows
+  // a surah of a tafsir from the device; nothing is fetched without the user asking (see ask)
   const surah = async (slug, s) => {
     const a = await Blobs.get(key(slug, s)).catch(() => null); if (a) return a;
-    if (!Net.auto()) throw new Error('offline');
-    return fetchSurah(slug, s);
+    throw new Error('missing');
   };
   // text for one ayah; grouped ayahs are explained with an earlier one
   const ayah = async (slug, g) => {
     if (isTr(slug)) {
       const c = slug.slice(3); let a = await Blobs.get('mean/' + c).catch(() => null);
-      if (!a) { if (!Net.auto()) throw new Error('offline'); a = await I18N.fetchMeaning(c); }
-      return { txt: a[g] || '', from: Q.ref(g).a, same: true, rtl: ['ar', 'ur', 'fa', 'ps', 'ku', 'he'].includes(c) };
+      if (!a) throw new Error('missing');
+      return { txt: a[g] || '', from: Q.ref(g).a, same: true, rtl: RTL.includes(c) };
     }
     const r = Q.ref(g), arr = await surah(slug, r.s);
     let a = r.a - 1; while (a > 0 && !arr[a]) a--;
-    return { txt: arr[a] || '', from: a + 1, same: a === r.a - 1, rtl: !/^[A-Za-z]/.test(info(slug)[4] || 'ar') && !['ru', 'zh', 'ja', 'km', 'si', 'ml', 'bn', 'as', 'fil', 'it', 'bs', 'vi', 'sq', 'fr', 'id', 'tr', 'en'].includes(info(slug)[4] || 'ar') };
+    return { txt: arr[a] || '', from: a + 1, same: a === r.a - 1, rtl: RTL.includes(info(slug)[4] || 'ar') };
   };
+  const hasSurah = (slug, s) => (isTr(slug) ? count(slug).then(n => n > 0) : Blobs.get(key(slug, s)).then(x => !!x).catch(() => false));
   const count = slug => (isTr(slug) ? Blobs.get('mean/' + slug.slice(3)).then(a => (a ? 114 : 0)).catch(() => 0) : Blobs.keys(`tf/${slug}/`).then(k => k.length).catch(() => 0));
   const run = async (slug, only, quiet) => {
     if (isTr(slug)) { // one file for the whole Quran
@@ -79,8 +80,17 @@ const Tafsir = (() => {
     if (!items.length) { if (!quiet) UI.toast('محمّل من قبل'); return; }
     DL.run('tf:' + slug, name(slug), items, s => fetchSurah(slug, s), quiet);
   };
+  // one surah only (a small download), or the whole book; the user decides
+  const ask = (slug, s) => {
+    const nm = esc(name(slug));
+    UI.sheet(`<h3>${ic('download')} تنزيل التفسير</h3><p><span translate="no">${nm}</span> غير منزَّل${isTr(slug) ? '' : ' لهذه السورة'}. ماذا تريد؟</p>
+      <div class="col gap">${isTr(slug) ? '' : `<button class="btn pri" data-a="tfDlSurah" data-s="${s}">سورة <span translate="no">${esc(F.surah(s))}</span> فقط (حجم صغير)</button>`}<button class="btn ${isTr(slug) ? 'pri' : ''}" data-a="tfDlAll">${isTr(slug) ? 'تنزيل الترجمة' : 'القرآن كاملًا'}</button><button class="btn" data-a="sheetClose">ليس الآن</button></div>`);
+  };
+  Act.tfDlSurah = el => { UI.closeSheet(); Net.ask(name(cur()), 0, () => { run(cur(), +el.dataset.s, false); setTimeout(() => V.on && fill(), 1500); }); };
+  Act.tfDlAll = () => { UI.closeSheet(); download(cur(), null, false); };
   // quiet: started by the app (Wi-Fi only unless the user allowed mobile data); otherwise the user asked, so ask about mobile data
-  const download = (slug, only, quiet) => { if (quiet) { if (Net.auto()) run(slug, only, true); } else Net.ask(name(slug), isTr(slug) ? 1 : 0, () => run(slug, only, false)); };
+  const download = (slug, only, quiet) => { // only: one surah (index) or null for all
+     if (quiet) { if (Net.auto()) run(slug, only, true); } else Net.ask(name(slug), isTr(slug) ? 1 : 0, () => run(slug, only, false)); };
   const remove = async slug => { if (isTr(slug)) { await I18N.removeMeaning(slug.slice(3)); } else await Blobs.delPrefix(`tf/${slug}/`); };
   // every tafsir the user picks is kept complete on the device (deleted only by the user)
   const tried = new Set();
@@ -91,7 +101,7 @@ const Tafsir = (() => {
   };
   const choose = slug => {
     const u = Store.S.ui; u.tafsir = slug;
-    u.tfRecent = [slug, ...(u.tfRecent || []).filter(x => x !== slug)].slice(0, 6); Store.save(); ensure(slug);
+    u.tfRecent = [slug, ...(u.tfRecent || []).filter(x => x !== slug)].slice(0, 6); Store.save();
   };
   const paras = t => t.split(/\n+/).map(p => `<p>${esc(p)}</p>`).join('');
 
@@ -108,7 +118,7 @@ const Tafsir = (() => {
     return l.map(x => `<button class="chip ${x === c ? 'on' : ''}" data-a="tfQuick" data-v="${x}" translate="no">${esc(short(x))}</button>`).join('');
   };
   const panelHtml = () => `<div class="tfp-in">
-    <div class="tfp-body tfbody" id="tfp-body" translate="no"></div>
+    <div class="tfp-body tfbody" id="tfp-body" translate="no" style="font-size:${FS()}px"></div>
     <div class="tfp-rec" id="tfp-rec">${recHtml()}</div>
     <div class="tfp-sel"><select data-c="tfSel" aria-label="التفسير">${selectHtml()}</select><span id="tfp-dl"></span></div>
     <nav class="tfp-bar">
@@ -123,7 +133,7 @@ const Tafsir = (() => {
   const fill = async () => {
     const box = $('#tfp-body'); if (!box) return;
     const slug = cur(), g = V.g, my = ++seq;
-    const top = `<div class="tfp-top"><small class="mut grow">${F.ayahRef(g)}</small><button class="btn sm" data-a="tfCopy">${ic('copy')} نسخ</button><button class="ib sm" data-a="tfClose" aria-label="إغلاق">${ic('x')}</button></div>`;
+    const top = `<div class="tfp-top"><small class="mut grow">${F.ayahRef(g)}</small><button class="ib sm" data-a="tfFont" data-v="-1" aria-label="تصغير الخط">${ic('minus')}</button><button class="ib sm" data-a="tfFont" data-v="1" aria-label="تكبير الخط">${ic('plus')}</button><button class="btn sm" data-a="tfCopy">${ic('copy')} نسخ</button><button class="ib sm" data-a="tfClose" aria-label="إغلاق">${ic('x')}</button></div>`;
     box.innerHTML = top + '<p class="mut c">…</p>';
     dlBox();
     let html;
@@ -133,7 +143,7 @@ const Tafsir = (() => {
       html = x.txt ? `${x.same ? '' : `<p class="tag">${isTr(slug) ? '' : 'تفسير هذه الآية مذكور مع الآية ' + num(x.from)}</p>`}<div class="tfl-t" dir="${x.rtl ? 'rtl' : 'ltr'}">${paras(x.txt)}</div>` : '<p class="mut c">لا يوجد تفسير لهذه الآية في هذا الكتاب.</p>';
     } catch (e) {
       if (my !== seq) return; cacheTxt.x = null;
-      html = Net.online() ? `<p class="mut c">${Net.auto() ? 'تعذّر جلب التفسير الآن — جرّب لاحقًا.' : 'هذا التفسير غير منزَّل، وأنت لست على الواي فاي. اضغط زر التنزيل بجانب اسم التفسير.'}</p>` : '<p class="mut c">لا يوجد اتصال، وهذا التفسير غير منزَّل بعد — نزّله حين تتصل ليعمل دون إنترنت.</p>';
+      html = `<div class="tfp-ask"><p class="mut">${e.message === 'missing' ? (isTr(slug) ? 'هذه الترجمة غير منزَّلة.' : 'هذا التفسير غير منزَّل لهذه السورة.') : 'تعذّر جلب التفسير الآن — جرّب لاحقًا.'}</p><button class="btn pri" data-a="tfAsk">${ic('download')} تنزيل…</button></div>`;
     }
     box.innerHTML = top + html; box.scrollTop = 0;
   };
@@ -152,7 +162,7 @@ const Tafsir = (() => {
   };
   // open the panel on ayah g (on the mushaf screen)
   const open = g => {
-    V.g = g == null ? (window.Mushaf ? Mushaf.current() : 0) : g; V.on = true; ensure(cur());
+    V.g = g == null ? (window.Mushaf ? Mushaf.current() : 0) : g; V.on = true;
     if (UI.tab !== 'mushaf' || UI.depth) { Mushaf.open({ page: Editions.pageOf(Store.S.ui.edition, V.g) }); }
     else if (Mushaf.pageOfAyah(V.g) !== Mushaf.R.page) Mushaf.goPage(Mushaf.pageOfAyah(V.g));
     else UI.render();
@@ -167,8 +177,10 @@ const Tafsir = (() => {
 
   /* the full list: tafsirs by group, other languages, and translations of the meanings */
   let ptab = 'mine';
+  const have = {}; // tafsir/translation id -> surahs on the device (114 = complete)
+  const mark = id => (have[id] >= (isTr(id) ? 1 : 114) ? `<span class="tag ok">${ic('check')} منزَّل</span>` : have[id] > 0 ? `<span class="tag">${num(have[id])} / ${num(114)} سورة</span>` : `<span class="tag off">غير منزَّل</span>`);
   const pickBody = () => {
-    const c = cur(), btn = (slug, n, h, extra) => `<button class="mcard ${slug === c ? 'on' : ''}" data-a="tfPickGo" data-v="${slug}"><b translate="no">${esc(n)}</b>${h ? `<p>${esc(h)}</p>` : ''}${extra || ''}</button>`;
+    const c = cur(), btn = (slug, n, h) => `<button class="mcard ${slug === c ? 'on' : ''}" data-a="tfPickGo" data-v="${slug}"><div class="row"><b class="grow" translate="no">${esc(n)}</b>${mark(slug)}</div>${h ? `<p>${esc(h)}</p>` : ''}</button>`;
     if (ptab === 'tr') return `<p class="mut sm">ترجمة معاني القرآن بلغتك: تُنزَّل مرة واحدة (نحو ١–٣ م.ب) وتبقى على الجهاز.</p><div class="col gap">${I18N.TRANS.map(t => btn(TR + t[0], t[1], '')).join('')}</div>`;
     if (ptab === 'lang') {
       const langs = [...new Set(LIST.filter(x => x[2] === 'lang').map(x => x[4]))];
@@ -176,15 +188,22 @@ const Tafsir = (() => {
     }
     return GROUPS.filter(x => x[0] !== 'lang').map(([k, t, d]) => `<p class="lbl">${t}</p><p class="mut sm" style="margin-top:-4px">${d}</p><div class="col gap">${LIST.filter(x => x[2] === k).map(x => btn(x[0], x[1], x[3])).join('')}</div>`).join('');
   };
-  const picker = () => UI.sheet(`<h3>${ic('text')} التفاسير والترجمات</h3><div class="seg">${[['mine', 'العربية'], ['lang', 'لغات أخرى'], ['tr', 'ترجمة المعاني']].map(([k, l]) => `<button class="${ptab === k ? 'on' : ''}" data-a="tfPickTab" data-v="${k}">${l}</button>`).join('')}</div><div class="tfpick">${pickBody()}</div>`);
-  Act.tfPickTab = el => { ptab = el.dataset.v; picker(); };
+  const picker = async () => {
+    if (!Object.keys(have).length || Date.now() - (have._t || 0) > 4000) { const ids = LIST.map(x => x[0]).concat(I18N.TRANS.map(t => TR + t[0])); const ns = await Promise.all(ids.map(count)); ids.forEach((id, i) => { have[id] = ns[i]; }); have._t = Date.now(); }
+    sheetPick();
+  };
+  const sheetPick = () => UI.sheet(`<h3>${ic('text')} التفاسير والترجمات</h3><div class="seg">${[['mine', 'العربية'], ['lang', 'لغات أخرى'], ['tr', 'ترجمة المعاني']].map(([k, l]) => `<button class="${ptab === k ? 'on' : ''}" data-a="tfPickTab" data-v="${k}">${l}</button>`).join('')}</div><div class="tfpick">${pickBody()}</div>`);
+  Act.tfPickTab = el => { ptab = el.dataset.v; sheetPick(); };
   Act.tfPicker = () => picker();
   Act.tfPickGo = el => { choose(el.dataset.v); UI.closeSheet(); if (V.on) sync(); };
   Act.tfQuick = el => { choose(el.dataset.v); sync(); };
   Chg.tfSel = el => { choose(el.value); sync(); };
   Act.tfStep = el => step(+el.dataset.v);
   Act.tfClose = () => close();
-  Act.tfDl = () => download(cur(), null, false);
+  const FS = () => Store.S.ui.tfFont || 17;
+  Act.tfFont = el => { Store.S.ui.tfFont = Math.max(12, Math.min(34, FS() + 2 * +el.dataset.v)); Store.save(); const b = $('#tfp-body'); if (b) b.style.fontSize = FS() + 'px'; };
+  Act.tfAsk = () => ask(cur(), Q.ref(V.g).s);
+  Act.tfDl = () => ask(cur(), Q.ref(V.g).s);
   Act.tfMark = () => Cats.pickMark(V.g);
   // a note from here is bound to the ayah and to the tafsir being read
   Act.tfNote = () => {
@@ -202,8 +221,21 @@ const Tafsir = (() => {
       UI.closeSheet(); UI.copy(t);
     };
   };
+  /* precise management: which surahs of a tafsir are on the device; tap one to download or delete it */
+  const manage = async slug => {
+    const keys = new Set(await Blobs.keys(`tf/${slug}/`).catch(() => []));
+    const items = Q.SU.map((x, i) => { const on = keys.has(key(slug, i)); return `<button class="mcard ${on ? 'on' : ''}" data-a="tfSurah" data-id="${esc(slug)}" data-s="${i}"><div class="row"><span class="sn">${num(i + 1)}</span><b class="grow" translate="no">${esc(F.surah(i))}</b>${on ? `<span class="tag ok">${ic('check')}</span>` : `<span class="tag off">${ic('download')}</span>`}</div></button>`; }).join('');
+    UI.sheet(`<h3>${ic('text')} <span translate="no">${esc(name(slug))}</span></h3><p class="mut sm">${num(keys.size)} / ${num(114)} سورة على جهازك. اضغط سورة لتنزيلها أو حذفها.</p><div class="row gap"><button class="btn sm grow" data-a="tfAllOf" data-id="${esc(slug)}">${ic('download')} تنزيل الباقي</button></div><div class="tfpick col gap mt8">${items}</div>`);
+  };
+  Act.tfManage = el => manage(el.dataset.id);
+  Act.tfAllOf = el => { UI.closeSheet(); Net.ask(name(el.dataset.id), 0, () => run(el.dataset.id, null, false)); };
+  Act.tfSurah = async el => {
+    const slug = el.dataset.id, s = +el.dataset.s;
+    if (await Blobs.get(key(slug, s)).catch(() => null)) { await Blobs.del(key(slug, s)); manage(slug); }
+    else Net.ask(name(slug), 0, async () => { try { await fetchSurah(slug, s); } catch (e) { UI.toast('تعذّر التنزيل'); } manage(slug); if (V.on) fill(); });
+  };
   const adig = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
   Act.toolTafsir = () => open(null);
   document.addEventListener('dlchange', e => { if (V.on && e.detail === 'tf:' + cur()) dlBox(); });
-  return { LIST, GROUPS, TR, isTr, name, short, info, open, close, picker, ayah, count, download, remove, ensure, choose, panelHtml, fill, sync, V, get on() { return V.on; } };
+  return { manage, LIST, GROUPS, TR, isTr, name, short, info, open, close, picker, ayah, count, download, remove, ensure, choose, panelHtml, fill, sync, V, get on() { return V.on; } };
 })();

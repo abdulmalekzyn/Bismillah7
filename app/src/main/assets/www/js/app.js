@@ -9,7 +9,7 @@ const Startup = {
     Editions.migrate(); // frees the page images the first versions downloaded by themselves
     setTimeout(() => {
       const e = Editions.get(ui.edition); if (e.ext) Editions.download(e.id, true); // completes (or resumes) a chosen printed edition (Wi-Fi only unless allowed)
-      Tafsir.ensure('ar-tafsir-muyassar'); Tafsir.ensure(ui.tafsir); // the default tafsir and the chosen one stay on the device
+      Tafsir.ensure('ar-tafsir-muyassar'); // the default tafsir stays on the device (Wi-Fi only); any other one is downloaded when the user asks
       I18N.ensureMeaning(); // the meanings of the ayahs in the interface language
     }, 2500);
   },
