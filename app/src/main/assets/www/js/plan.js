@@ -283,6 +283,19 @@ const Plan = (() => {
   };
   const rangeMemFrac = ([a, b]) => { let c = 0; const m = S().mem; for (let g = a; g <= b; g++) if (m[g]) c++; return c / (b - a + 1); };
 
+  // after a tasmee': weak ayahs come back tomorrow (stage 0); passages recited cleanly move on to a later review
+  const tasmeeReview = (weak, clean) => {
+    const st = S(), dn = DT.num(DT.today()); let added = 0, advanced = 0;
+    if (!st.cfg.tracks.srs) return { added, advanced };
+    for (const r of Q.toRanges(weak.filter(g => st.mem[g]))) {
+      const g0 = r[0], g1 = r[1], hit = st.srs.find(x => x.rs.some(([a, b]) => a <= g1 && b >= g0));
+      if (hit) { hit.stage = 0; hit.due = dn + 1; } else st.srs.push({ rs: [r], stage: 0, due: dn + 1 });
+      added++;
+    }
+    for (const x of st.srs) if (x.due <= dn && Q.expand(x.rs).every(g => clean.has(g))) { x.stage = Math.min(x.stage + 1, SRS_STEPS.length - 1); x.due = dn + SRS_STEPS[x.stage]; advanced++; }
+    if (added || advanced) { st.week = null; Store.save(); }
+    return { added, advanced };
+  };
   // overdue spaced reviews: how many, and how many days late the oldest is
   const srsLate = () => { const dn = DT.num(DT.today()), l = S().srs.filter(x => x.due < dn); return { n: l.length, max: l.reduce((m, x) => Math.max(m, dn - x.due), 0) }; };
   // clear the delay: 'now' makes every late review due today; 'spread' puts them on the coming days (about `per` a day); the stage reached is kept either way
@@ -291,5 +304,5 @@ const Plan = (() => {
     l.forEach((x, i) => { x.due = mode === 'spread' ? dn + Math.floor(i / per) : dn; });
     S().week = null; Store.save(); rebuild(); return l.length;
   };
-  return { srsLate, srsClear, TRACKS, FORTS, METHODS, SRS_STEPS, MANZIL_NAMES, order, queue, applyMethod, trackTitle, memCount, memPages, nearSet, build, day, rebuild, daySum, counted, addExtra, removeExtra, complete, undo, streak, activeDays, finishDate, setMem, rangeMemFrac, seedSrs };
+  return { tasmeeReview, srsLate, srsClear, TRACKS, FORTS, METHODS, SRS_STEPS, MANZIL_NAMES, order, queue, applyMethod, trackTitle, memCount, memPages, nearSet, build, day, rebuild, daySum, counted, addExtra, removeExtra, complete, undo, streak, activeDays, finishDate, setMem, rangeMemFrac, seedSrs };
 })();

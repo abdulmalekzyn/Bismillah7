@@ -107,7 +107,7 @@ const I18N = (() => {
   // every translation that can be downloaded (code, name in its own language, edition of fawazahmed0/quran-api);
   // the first five are also the interface languages
   const TRANS = [
-    ['en', 'English', 'eng-ummmuhammad'], ['tr', 'Türkçe', 'tur-diyanetisleri'], ['id', 'Bahasa Indonesia', 'ind-indonesianislam'], ['ur', 'اردو', 'urd-abulaalamaududi'], ['fr', 'Français', 'fra-muhammadhamidul'],
+    ['en', 'English', 'eng-ummmuhammad'], ['tr', 'Türkçe', 'tur-diyanetisleri'], ['id', 'Bahasa Indonesia', 'ind-indonesianislam'], ['ur', 'اردو', 'urd-abulaalamaududi'], ['fr', 'Français', 'fra-muhammadhamidul'], ['tl', 'Transliteration (Latin letters)', 'ara-quran-la'],
     ['es', 'Español', 'spa-juliocortes'], ['ru', 'Русский', 'rus-elmirkuliev'], ['zh', '中文', 'zho-majian'], ['fa', 'فارسی', 'fas-abdolmohammaday'], ['ms', 'Bahasa Melayu', 'msa-abdullahmuhamma'],
     ['hi', 'हिन्दी', 'hin-suhelfarooqkhan'], ['bn', 'বাংলা', 'ben-muhiuddinkhan'], ['de', 'Deutsch', 'deu-asfbubenheimand'], ['ps', 'پښتو', 'pus-abdulwalikhan'], ['so', 'Soomaali', 'som-mahmudmuhammada'],
     ['sw', 'Kiswahili', 'swa-alimuhsinalbarw'], ['ha', 'Hausa', 'hau-abubakarmahmoud'], ['ko', '한국어', 'kor-hamidchoi'], ['ja', '日本語', 'jpn-ryoichimita'], ['th', 'ไทย', 'tha-kingfahadquranc'],

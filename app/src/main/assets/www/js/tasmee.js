@@ -4,7 +4,7 @@
  * plain-spelling words are matched against the plain spelling of the ayahs (data/search.js), and every
  * plain word is tied to the Uthmani word it belongs to (QSPLIT), so the displayed word is revealed. */
 const Tasmee = (() => {
-  const T = { engine: '', diag: [], dict: false, on: false, listening: false, paused: false, words: [], exp: [], base: 0, cur: 0, tmp: null, wrong: 0, hints: 0, ranges: null, title: '', heard: '' };
+  const T = { engine: '', diag: [], dict: false, lh: -1, lhg: new Set(), slow: new Set(), err: {}, lastTs: 0, simG: -1, conf: '', on: false, listening: false, paused: false, words: [], exp: [], base: 0, cur: 0, tmp: null, wrong: 0, hints: 0, ranges: null, title: '', heard: '' };
   const norm = s => bare(s).replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/ء/g, '').replace(/[^ء-ي ]/g, '');
   const lev = (a, b) => {
     if (a === b) return 0;
@@ -121,9 +121,13 @@ const Tasmee = (() => {
   };
 
   /* recogniser events */
+  // a word-by-word check of the heard words against the look-alikes of the ayah being recited
+  const confusion = (hw, cg) => { const t = Similar.of(cg).find(o => (window.QSEARCH_ARR[o] || '').includes(hw.slice(0, 3).join(' '))); if (t != null) { T.conf = F.ayahRef(t); bar(); } };
   const lost = heard => { // nothing matches here: maybe the user began another place
     if (heard.length < 5) return false;
     const at = locate(heard); if (!at) return false;
+    const cg = T.exp.length && T.base < T.exp.length ? T.words[T.exp[Math.min(T.base, T.exp.length - 1)].w].g : -1;
+    if (cg >= 0 && Similar.of(cg).includes(at.g)) { T.err[cg] = (T.err[cg] || 0) + 1; T.conf = F.ayahRef(at.g); bar(); return true; } // read the look-alike ayah instead of this one
     relocate(at.g, at.k); paint(); return true;
   };
   const onPartial = text => {
@@ -136,6 +140,10 @@ const Tasmee = (() => {
     if (!T.on) return;
     const hw = words(text), r = align(hw);
     if (!r.marks.size && lost(hw)) return;
+    const now = Date.now(), cg = T.exp.length && T.base < T.exp.length ? T.words[T.exp[T.base].w].g : -1;
+    if (!r.marks.size) { if (hw.length >= 2 && cg >= 0) { T.err[cg] = (T.err[cg] || 0) + 1; confusion(hw, cg); } } // said something, but not the expected words
+    else if (T.lastTs && now - T.lastTs > 8000 && cg >= 0) T.slow.add(cg); // a long pause before the words came
+    if (r.marks.size) T.lastTs = now;
     r.marks.forEach((st, k) => { if (!T.exp[k].st) T.exp[k].st = st; });
     T.base = T.cur = r.cur; T.wrong += r.wrong; T.tmp = null; T.heard = '';
     while (T.base >= T.exp.length - 20 && extend());
@@ -176,7 +184,7 @@ const Tasmee = (() => {
     const n = words(el.value).length;
     if (n > 8) { onFinal(el.value); el.value = ''; } else onPartial(el.value); // the finished words leave the field, so the newest are always visible
   };
-  document.addEventListener('visibilitychange', () => { if (!document.hidden && T.on && T.auto) { T.auto = false; T.paused = false; if (T.dict) { T.listening = true; bar(); } else listen(); bar(); } });
+  document.addEventListener('visibilitychange', () => { if (!document.hidden && T.on && T.auto) { T.auto = false; T.paused = false; T.lastTs = Date.now(); if (T.dict) { T.listening = true; bar(); } else listen(); bar(); } });
   // browser fallback (desktop Chrome) — Android uses the native recogniser
   let web = null;
   const startWeb = () => {
@@ -203,7 +211,7 @@ const Tasmee = (() => {
     const marks = T.tmp ? T.tmp.marks : null, cw = cursorWord();
     for (let wi = 0; wi < T.words.length; wi++) {
       const el = document.getElementById('tw-' + wi); if (!el) continue;
-      const st = wordState(wi, marks), want = 'tw ' + CLS[st] + (wi === cw ? ' cur' : '');
+      const st = wordState(wi, marks), want = 'tw ' + CLS[st] + (wi === cw ? ' cur' : '') + (wi === T.lh && !st ? ' lh' : '');
       if (el.className !== want) el.className = want;
     }
     // follow to the page of the next word
@@ -221,16 +229,19 @@ const Tasmee = (() => {
   };
   const bar = () => {
     const el = $('#tsm-bar'); if (!el || !T.on) return;
+    const cgi = T.base < T.exp.length ? T.words[T.exp[T.base].w].g : -1;
+    if (cgi !== T.simG) { T.simG = cgi; T.conf = ''; }
+    const nsim = cgi >= 0 ? Similar.count(cgi) : 0;
     const s = stats(), keep = $('#tsm-dict'), val = keep ? keep.value : '', focus = keep && document.activeElement === keep;
     el.innerHTML = `<span class="${T.listening && !T.paused ? 'pulse' : 'pulse off'}"></span><div class="grow"><b>${T.paused ? 'التسميع متوقف مؤقتًا' : T.listening ? 'أسمعك… اقرأ من حفظك' : 'جارٍ تشغيل الميكروفون…'}</b>
-      <small>${num(s.ok)} صحيحة · ${num(s.sk)} فائتة · ${num(s.hint)} بالتلميح · ${num(s.total - s.ok - s.sk - s.hint)} باقية${T.engine ? ' · ' + esc(T.engine) : ''}</small>${T.heard ? `<small class="heard" translate="no">«${esc(T.heard.split(' ').filter(Boolean).slice(-5).join(' '))}»</small>` : ''}</div>
+      <small>${num(s.ok)} صحيحة · ${num(s.sk)} فائتة · ${num(s.hint)} بالتلميح · ${num(s.total - s.ok - s.sk - s.hint)} باقية${T.engine ? ' · ' + esc(T.engine) : ''}</small>${T.conf ? `<small class="conf">⚠ هذه الآية تتشابه مع {} — انتبه</small>`.replace('{}', esc(T.conf)) : nsim ? `<small class="sim">⚠ لها ${num(nsim)} متشابه — انتبه للفرق</small>` : ''}${T.heard ? `<small class="heard" translate="no">«${esc(T.heard.split(' ').filter(Boolean).slice(-5).join(' '))}»</small>` : ''}</div>
       <button class="ib sm ${T.dict ? 'on' : ''}" data-a="tsmDict" aria-label="الإملاء بلوحة المفاتيح">${ic('edit')}</button><button class="btn sm" data-a="tsmHint">تلميح</button><button class="ib sm" data-a="tsmPause">${ic(T.paused ? 'play' : 'pause')}</button><button class="ib sm" data-a="tsmStop">${ic('x')}</button>${T.dict ? `<input id="tsm-dict" class="dict" type="text" dir="rtl" lang="ar" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="اضغط هنا ثم زر الميكروفون في لوحة المفاتيح واقرأ…" data-i="tsmDictIn">` : ''}`;
     const nd = $('#tsm-dict'); if (nd) { nd.value = val; if (focus) nd.focus(); }
   };
   const html = (g, i, uth) => { // one Uthmani word, called by Mushaf while rendering a page
     if (!T.on) return null;
     const wi = T.index.get(g * 1000 + i); if (wi == null) return null;
-    return `<span id="tw-${wi}" class="tw ${CLS[wordState(wi, T.tmp && T.tmp.marks)]}${wi === cursorWord() ? ' cur' : ''}">${esc(uth)}</span>`;
+    return `<span id="tw-${wi}" class="tw ${CLS[wordState(wi, T.tmp && T.tmp.marks)]}${wi === cursorWord() ? ' cur' : ''}${wi === T.lh ? ' lh' : ''}">${esc(uth)}</span>`;
   };
 
   /* start / stop */
@@ -241,8 +252,8 @@ const Tasmee = (() => {
     if (Native && Native.srAvailable && !Native.srAvailable()) { window.onSr('error', 'unavailable'); return false; }
     if (Rec.active()) Rec.stop();
     Player.stop();
-    await ready();
-    Object.assign(T, { dict: false, diag: [], on: true, paused: false, auto: false, listening: false, words: [], exp: [], base: 0, cur: 0, tmp: null, wrong: 0, hints: 0, ranges, title: title || 'التسميع', heard: '', cont: !!cont });
+    await ready(); await Similar.load();
+    Object.assign(T, { lh: -1, lhg: new Set(), slow: new Set(), err: {}, lastTs: Date.now(), simG: -1, conf: '', dict: false, diag: [], on: true, paused: false, auto: false, listening: false, words: [], exp: [], base: 0, cur: 0, tmp: null, wrong: 0, hints: 0, ranges, title: title || 'التسميع', heard: '', cont: !!cont });
     build(ranges, T.words, T.exp);
     T.exp.forEach(x => { x.st = 0; });
     Mushaf.open({ ranges, title: T.title, tasmee: true });
@@ -258,22 +269,31 @@ const Tasmee = (() => {
   };
   const finish = () => {
     const s = stats(), r = T.ranges, title = T.title, cont = T.cont;
-    const missed = [...new Set(T.exp.filter(x => x.st === 2 || x.st === 3).map(x => T.words[x.w].g))];
+    // weak places: a hint was needed, a pause was long, or the ayah was missed twice or more
+    const why = {}, add = (g, k) => { (why[g] = why[g] || new Set()).add(k); };
+    T.exp.forEach(x => { if (x.st === 3) add(T.words[x.w].g, 'hint'); });
+    T.lhg.forEach(g => add(g, 'letter')); T.slow.forEach(g => add(g, 'slow'));
+    Object.keys(T.err).forEach(g => { if (T.err[g] >= 2) add(+g, 'err'); });
+    // ayahs recited from start to end with no weakness count as solid
+    const seen = new Set(T.exp.filter(x => !x.pre).map(x => T.words[x.w].g)), clean = new Set([...seen].filter(g => !why[g] && T.exp.filter(x => T.words[x.w].g === g).every(x => x.st === 1)));
+    const weak = Object.keys(why).map(Number).sort((a, b) => a - b), rev = weak.length || clean.size ? Plan.tasmeeReview(weak, clean) : { added: 0, advanced: 0 };
     stop();
     const pct = s.total ? Math.round(s.ok / s.total * 100) : 0;
     UI.sheet(`<div class="cele" style="margin:0">${ic('award')}<b>${pct >= 95 ? 'ما شاء الله، تسميع متقن' : pct >= 80 ? 'أحسنت، راجع المواضع الفائتة' : 'يحتاج المقطع مراجعة أكثر'}</b><p>${esc(title)}</p></div>
       <div class="stat4 mt8"><div class="card"><b>${num(pct)}٪</b><small>نسبة الصحيح</small></div><div class="card"><b>${num(s.ok)}</b><small>كلمة صحيحة</small></div><div class="card"><b>${num(s.sk)}</b><small>كلمة فائتة</small></div><div class="card"><b>${num(s.hint)}</b><small>بالتلميح</small></div></div>
-      ${missed.length ? `<p class="lbl">آيات فيها مواضع فائتة</p><p>${missed.slice(0, 12).map(g => F.ayahRef(g)).join('، ')}</p><button class="btn grow" data-a="tsmMark">${ic('bookmark')} أضفها إلى «${esc(Store.S.cats.marks[0] || 'مواضع الخطأ')}»</button>` : ''}
+      ${weak.length ? `<p class="lbl">مواضع تحتاج مراجعة</p><div class="weak">${weak.slice(0, 12).map(g => `<div><b>${F.ayahRef(g)}</b><small class="mut">${[...why[g]].map(k => ({ hint: 'احتجتَ تلميحًا', letter: 'تلميح الحرف الأول', slow: 'توقفتَ طويلًا', err: 'أخطأتَ فيها' }[k])).join(' · ')}</small></div>`).join('')}</div>${rev.added ? `<p class="card soft">${ic('clock')} أُضيف ${num(rev.added)} موضعًا إلى مراجعة الغد.</p>` : ''}<button class="btn grow" data-a="tsmMark">${ic('bookmark')} علّمها في «${esc(Store.S.cats.marks[0] || 'مواضع الخطأ')}»</button>` : ''}${rev.advanced ? `<p class="card soft">${ic('check')} تباعد موعد مراجعة ${num(rev.advanced)} مقطعًا أتقنتَه.</p>` : ''}
       <div class="row gap"><button class="btn pri grow" data-a="tsmAgain">${ic('refresh')} أعد التسميع</button><button class="btn grow" data-a="sheetClose">تم</button></div>`);
-    Act.tsmMark = () => { const c = Store.S.cats.marks[0] || 'مواضع الخطأ'; missed.forEach(g => { Store.S.marks[g] = c; }); Store.save(); UI.closeSheet(); UI.toast('أُضيفت إلى العلامات'); };
+    Act.tsmMark = () => { const c = Store.S.cats.marks[0] || 'مواضع الخطأ'; weak.forEach(g => { Store.S.marks[g] = c; }); Store.save(); UI.closeSheet(); UI.toast('أُضيفت إلى العلامات'); };
     Act.tsmAgain = () => { UI.closeSheet(); start(r, title, cont); };
     UI.vibrate([60, 60, 160]);
   };
-  Act.tsmHint = () => { // reveal the next word as a hint
+  Act.tsmHint = () => { // first the first letter, then the whole word
     if (T.base >= T.exp.length) return;
-    const w = T.exp[T.base].w;
+    const w = T.exp[T.base].w, g = T.words[w].g;
+    if (T.lh !== w) { T.lh = w; T.lhg.add(g); T.tmp = null; paint(); return; }
+    T.lh = -1;
     while (T.base < T.exp.length && T.exp[T.base].w === w) T.exp[T.base++].st = 3;
-    T.tmp = null; paint(); if (T.base >= T.exp.length) finish();
+    T.tmp = null; while (T.base >= T.exp.length - 20 && extend()); paint(); if (T.base >= T.exp.length) finish();
   };
   Act.tsmPause = () => { if (T.paused) { if (T.dict) T.paused = false; else listen(); } else { mute(); T.paused = true; } bar(); };
   Act.tsmStop = () => { if (stats().ok + stats().sk + stats().hint) finish(); else stop(); };
