@@ -3,8 +3,8 @@ const { open } = require('./lib');
 module.exports = async () => {
   const t = await open({ state: S => { S.cfg.tracks.new = 1; } }), { p, ok, say } = t;
   await p.evaluate(() => { Store.S.ui.tsmIntro = 1; Mushaf.open({ page: 1 }); Act.mTasmee(); }); await p.waitForTimeout(800);
-  await say('بسم الله الرحمن الرحيم الحمد لله رب'); await say('المسلمين جميعا');
-  ok(await p.evaluate(() => Store.S.mist[1] && Store.S.mist[1].h.includes('المسلمين')), 'a mistake is logged with what was heard');
+  await say('بسم الله الرحمن الرحيم الحمد لله رب'); await say('سيارة سريعة');
+  ok(await p.evaluate(() => Store.S.mist[1] && Store.S.mist[1].h.includes('سيارة')), 'a mistake is logged with what was heard');
   await p.evaluate(() => { Act.tsmStop(); UI.closeSheet(); Mist.open(); }); await p.waitForTimeout(300);
   ok(await p.locator('.mist .mw').count() >= 1, 'the mistakes screen marks the word');
   await p.evaluate(() => { UI.go('tools'); Tools.test(null); }); await p.waitForTimeout(500);

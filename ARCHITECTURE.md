@@ -97,7 +97,7 @@ STRICT=1 node i18n-build.mjs             # writes www/i18n/<lang>.js, fails if a
 - Browser tests (Playwright, not in CI): `NODE_PATH=$(npm root -g) node tools/e2e/run.js [name]`
   - `t-screens` every screen and tool on four screen sizes (no errors, nothing wider than the screen)
   - `t-mushaf` line layout, fixed page on tap, tafsir panel, data policy
-  - `t-tasmee` following, letter names, madd, best guess, no going back, hints, peeking, dictation fallback
+  - `t-tasmee` following, rough hearing, letter names, best guess, never going back, crossing surahs, hints, peeking, dictation fallback
   - `t-tools` mistakes log, tests, guided session, late reviews, plan editing
   `tools/e2e/lib.js` fakes the Android bridge and the network (tafsirs and translations are made-up files).
 - Java: build with Gradle (`./gradlew assembleRelease`), or type-check against an `android.jar`.
@@ -114,3 +114,14 @@ STRICT=1 node i18n-build.mjs             # writes www/i18n/<lang>.js, fails if a
 1. Write it in its own file (or in tools.js if small): `Act.toolX = () => UI.push('…', root => { … })`.
 2. Add it to `GROUPS` in tools.js with an icon and a one-line explanation, and a line in `HELP` if it needs one.
 3. Add its `<script>` to index.html, its texts to a tsv file, and a check to `tools/e2e`.
+
+## 8. How tasmee' follows the voice (tasmee.js) — rules that must not be broken
+1. **One direction.** `T.base` (the position) only ever grows. Nothing takes it back — not an error, a pause, a repeated
+   ayah, nor a partial result that the recogniser later revises. Partial results are committed as they come (`take`),
+   and `T.ub` (the position at the start of the current utterance) is what each utterance is aligned from.
+2. **Only the next word is compared.** A heard word is accepted if it is *roughly* the expected one (`close`: letters
+   missing or changed anywhere, start or end cut, weak letters dropped, madd). The matching is deliberately generous.
+   If the user says a wrong word, the position waits; it moves when the right word (or a hint) comes.
+3. **No jumping.** There is no "find where the user is" logic: to start elsewhere the user starts a new tasmee' there.
+4. **It goes on by itself** into the following pages and surahs (`extend`/`ahead` keep the next words built) until the
+   user stops it, 30 seconds pass without speech, or the Quran ends. The isti'adha and the basmala before a surah are ignored.

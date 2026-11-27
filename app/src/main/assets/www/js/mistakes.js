@@ -39,8 +39,8 @@ const Mist = (() => {
   Act.toolMist = open;
   Act.mistSort = el => { sort = el.dataset.v; UI.refresh(); };
   Act.mistGo = el => Mushaf.open({ ranges: [[+el.dataset.g, +el.dataset.g]], title: 'من سجلّ الأخطاء' });
-  Act.mistOne = el => { const g = +el.dataset.g; Tasmee.start([[g, g]], 'تسميع — ' + F.ayahRef(g)); };
-  Act.mistTasmee = () => { const gs = sorted().slice(0, 40).map(m => m.g).sort((a, b) => a - b); Tasmee.start(Q.toRanges(gs), 'تسميع مواضع أخطائي'); };
+  Act.mistOne = el => { const g = +el.dataset.g; Tasmee.start([[g, g]], 'تسميع — ' + F.ayahRef(g), false); };
+  Act.mistTasmee = () => { const gs = sorted().slice(0, 40).map(m => m.g).sort((a, b) => a - b); Tasmee.start(Q.toRanges(gs), 'تسميع مواضع أخطائي', false); };
   Act.mistDel = el => { delete db()[+el.dataset.g]; Store.save(); UI.refresh(); };
   Act.mistClear = () => UI.confirm('مسح سجلّ الأخطاء كله؟', 'مسح', () => { Store.S.mist = {}; Store.save(); UI.refresh(); }, true);
   return { add, clean, count, list, open };

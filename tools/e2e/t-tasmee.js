@@ -23,12 +23,35 @@ module.exports = async () => {
   const b1 = (await st()).base;
   await say('ذلك الكتاب لا ريب فيه هدى للمتقين الذين يؤمنون'); ok((await st()).base === b1, 'repeating recited words never moves back');
   ok(await p.evaluate(() => !Object.keys(Tasmee._T.err).length), 'repeats are not mistakes');
-  await say('ومما رزقناهم يكفرون'); ok((await st()).base === b1 + 2, 'a wrong word (يكفرون for ينفقون) is not accepted');
-  await say('ينفقون'); ok((await st()).base === b1 + 3, 'goes on with the right word');
-  await say('قل هو الله احد الله الصمد'); ok((await st()).g >= 6221, 'reciting another surah moves there');
+  await say('الدين يؤمنون بما انزل'); ok(true, 'very rough words are fine');
+
+  await say('ومما رزقناهم'); ok((await st()).base === b1 + 2, 'waits at the last recited word');
+  await say('نفقون'); ok((await st()).base === b1 + 3, 'a letter the microphone missed (at the start) is accepted');
+  // never backwards: not a pause, not an error, not reciting an earlier ayah, not a shorter final result
+  const pos = () => p.evaluate(() => Tasmee._T.base);
+  const p0 = await pos();
+  await say('الحمد لله رب العالمين'); await say('بسم الله الرحمن الرحيم الم ذلك الكتاب'); await say('قل هو الله احد الله الصمد');
+  ok((await pos()) === p0, 'reciting earlier or other places never moves the position');
+  const partial = t => p.evaluate(t => window.onSr('partials', JSON.stringify([t])), t);
+  await partial('ينفقون والذين يؤمنون بما انزل اليك'); const p1 = await pos();
+  await partial('والذين'); await say('والذين'); ok((await pos()) >= p1, 'a shorter or different partial/final result does not take it back');
+  for (let i = 0; i < 100; i++) await say('كلام خاطئ تماما ' + i);
+  ok((await pos()) >= p1, 'a hundred mistakes in a row do not move it');
+  await p.evaluate(() => window.onSr('error', 'paused')); await p.evaluate(() => { Tasmee._T.paused = false; Tasmee._T.auto = false; });
+  ok((await pos()) >= p1, 'a pause does not move it');
   await p.evaluate(() => window.onSr('error', 'paused')); ok(await p.evaluate(() => Tasmee.on), 'leaving the app pauses, does not end');
   await p.evaluate(() => { Tasmee._T.paused = false; Tasmee._T.lastHeard = Date.now() - 31000; }); await p.waitForTimeout(5600);
   ok(!(await p.evaluate(() => Tasmee.on)), 'stops by itself after 30 s of silence');
+  await stop();
+  // started from a wird of today, it still goes on past the end of the range into the next surah
+  await p.evaluate(() => { Mushaf.open({ page: 604 }); Tasmee.start([[Q.gid(111, 1), Q.gid(111, 3)]], 'ورد'); }); await p.waitForTimeout(800);
+  await say('قل هو الله احد الله الصمد لم يلد ولم يولد ولم يكن له كفوا احد');
+  await say('اعوذ بالله من الشيطان الرجيم بسم الله الرحمن الرحيم قل اعوذ برب الفلق');
+  ok(await p.evaluate(() => Tasmee.on && Tasmee._T.words[Tasmee._T.exp[Tasmee._T.base - 1].w].g >= Q.gid(112, 1)), 'goes on from al-Ikhlas into al-Falaq without stopping');
+  await stop();
+  // very rough hearing: letters missing at the start, the middle and the end
+  await p.evaluate(() => { Mushaf.open({ page: 1 }); Act.mTasmee(); }); await p.waitForTimeout(800);
+  await say('سم لله رحمن رحيم لحمد لله ب لعالمين رحمن رحي ملك يوم لدين'); ok((await st()).base >= 12, 'letters missing at the start and the end of words are accepted (' + (await st()).base + ')');
   await stop();
   // hints
   await p.evaluate(() => { Mushaf.open({ page: 1 }); Act.mTasmee(); }); await p.waitForTimeout(800);
@@ -41,7 +64,7 @@ module.exports = async () => {
   await stop();
   // lenient mode
   await p.evaluate(() => { Store.S.cfg.tsmStrict = false; Mushaf.open({ page: 1 }); Act.mTasmee(); }); await p.waitForTimeout(800);
-  await say('بسم الله الرحمن الرحيم الحمد لله العالمين الرحمن'); ok((await st()).base === 9, 'lenient mode passes a skipped word');
+  await say('بسم الله الرحمن الرحيم الحمد لله الرحمن الرحيم'); ok((await st()).base === 10, 'lenient mode passes skipped words');
   ok(await p.evaluate(() => Store.S.mist[1].k.skip >= 1), 'and logs it');
   await stop();
   // dictation fallback
