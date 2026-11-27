@@ -99,14 +99,9 @@ ayahs.forEach((u, g) => {
 if (Object.keys(split).length !== 371) throw new Error('unexpected alignment count ' + Object.keys(split).length);
 fs.writeFileSync(path.join(www, 'data/search.js'), 'window.QSEARCH=' + JSON.stringify(idx.join('\n')) + ';\nwindow.QSPLIT=' + JSON.stringify(split) + ';\n');
 
-// Translations of the meanings (quran-json; sources listed in the README): shown under the ayahs when
-// the interface is not Arabic. en: Saheeh International, tr: Diyanet, id: Kemenag, ur: Maududi, fr: Hamidullah.
-for (const l of ['en', 'tr', 'id', 'ur', 'fr']) {
-  const t = require(`quran-json/dist/quran_${l}.json`), a = [];
-  t.forEach((s, i) => { if (s.verses.length !== surahs[i].count) throw new Error(`translation ${l}: surah ${i + 1}`); s.verses.forEach(v => a.push(v.translation)); });
-  if (a.length !== 6236 || a.some(x => !x)) throw new Error('translation ' + l);
-  fs.writeFileSync(path.join(www, `data/tr-${l}.js`), `(window.QTR=window.QTR||{}).${l}=` + JSON.stringify({ s: t.map(x => x.translation), a }) + ';\n');
-}
+// The translations of the meanings are NOT bundled: they are downloaded on demand from
+// fawazahmed0/quran-api (same editions and text as quran-json, checked ayah by ayah), which keeps
+// about 1.4 MB out of the APK for readers who never leave Arabic. See Meaning in js/i18n.js.
 
 const nm = p => path.join(here, 'node_modules', p);
 const cp = (from, to) => { fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(from, to); };
@@ -115,5 +110,6 @@ for (const w of [400, 500, 700]) cp(nm(`@fontsource/tajawal/files/tajawal-arabic
 cp(nm('pdfjs-dist/legacy/build/pdf.min.mjs'), path.join(www, 'pdfjs/pdf.min.mjs'));
 cp(nm('pdfjs-dist/legacy/build/pdf.worker.min.mjs'), path.join(www, 'pdfjs/pdf.worker.min.mjs'));
 cp(nm('pdfjs-dist/LICENSE'), path.join(www, 'pdfjs/LICENSE'));
-fs.cpSync(nm('pdfjs-dist/standard_fonts'), path.join(www, 'pdfjs/standard_fonts'), { recursive: true });
+// PDF.js's standard_fonts (about 0.5 MB in the APK) are left out: they only matter for PDFs that do
+// not embed their fonts, and the system substitutes a font for those. Arabic books always embed theirs.
 console.log('ok', ayahs.length, 'ayahs');

@@ -402,10 +402,57 @@ const Khatma = (() => {
   return { card, info, advance };
 })();
 
+/* ---------- speech engine: pick one and test it ---------- */
+const SrSetup = (() => {
+  const S = () => Store.S;
+  let heard = '', state = '', engine = '';
+  const list = () => { try { return JSON.parse(Native.srEngineList()); } catch (e) { return []; } };
+  const screen = root => {
+    if (!(Native && Native.srEngineList)) { root.innerHTML = W.empty('mic', 'التسميع الآلي يعمل داخل تطبيق أندرويد', 'جرّبه بعد تثبيت التطبيق على الهاتف.'); return; }
+    const es = list(), cur = S().cfg.srEngine || '';
+    root.innerHTML = `<div class="pad col gap">
+      <section class="card"><h3>${ic('mic')} محرك التعرّف على الكلام</h3>
+        <p class="mut sm">يستعمل التسميع محرك التعرّف على الكلام في هاتفك. إن لم يعمل محرك فاختر غيره — في هواتف سامسونج قد يعمل «الإدخال الصوتي من سامسونج» حين لا يعمل محرك جوجل، والعكس.</p>
+        ${es.length ? `<div class="col gap">${[{ id: '', name: 'تلقائي — جرّب المتاح حتى يعمل', def: false }].concat(es).map(e => `<button class="mcard ${e.id === cur ? 'on' : ''}" data-a="srPick" data-v="${esc(e.id)}"><b>${esc(e.name)}</b>${e.def ? '<p>محرك الهاتف الافتراضي</p>' : ''}</button>`).join('')}</div>`
+          : `<div class="empty">${ic('mic')}<b>لا توجد خدمة تعرّف على الكلام على هذا الهاتف</b><p>ثبّت تطبيق Google من المتجر، أو فعّل الإدخال الصوتي من إعدادات الهاتف ← الإدارة العامة ← لوحة المفاتيح. ويبقى بوسعك «سمِّع وسجّل» دون محرك.</p></div>`}
+      </section>
+      ${es.length ? `<section class="card"><h3>${ic('target')} جرّب المحرك</h3>
+        <p class="mut sm">اضغط «ابدأ» ثم اقرأ: <b translate="no">${esc(Q.A[0])}</b></p>
+        <div class="srtest ${state}"><b id="sr-heard" translate="no">${heard ? esc(heard) : '—'}</b><small id="sr-state">${state === 'ok' ? 'يعمل المحرك' : state === 'run' ? 'أسمعك…' : state === 'err' ? 'لم يعمل هذا المحرك' : 'لم تبدأ التجربة بعد'}${engine ? ' · ' + esc(engine) : ''}</small></div>
+        <div class="row gap"><button class="btn pri grow" data-a="srTest">${ic('mic')} ابدأ التجربة</button><button class="btn" data-a="srTestStop">${ic('stop')}</button></div></section>` : ''}
+      <section class="card"><h3>إن لم يعمل أي محرك</h3><p class="mut sm">استعمل «سمِّع وسجّل»: يُخفى النص وتسجَّل تلاوتك، ثم تستمع إليها والنص أمامك فتكتشف أخطاءك بنفسك. وهو يعمل دون إنترنت ودون أي محرك.</p>
+        <button class="btn grow" data-a="toolRecite">${ic('mic')} سمِّع وسجّل</button></section>
+    </div><div class="sp"></div>`;
+  };
+  const open = () => { UI.closeSheet(); heard = ''; state = ''; engine = ''; UI.push('محرك التسميع', screen, () => stop()); };
+  const upd = () => { const h = $('#sr-heard'), t = $('#sr-state'); if (!h) return; h.textContent = heard || '—'; t.textContent = (state === 'ok' ? 'يعمل المحرك' : state === 'run' ? 'أسمعك…' : state === 'err' ? 'لم يعمل هذا المحرك' : '') + (engine ? ' · ' + engine : ''); const b = $('.srtest'); if (b) b.className = 'srtest ' + state; };
+  let on = false;
+  window.onSrTest = (type, text) => {
+    if (!on) return;
+    if (type === 'engine') { engine = text; upd(); return; }
+    if (type === 'partial' || type === 'final') { if (text) { heard = text; state = 'ok'; upd(); } return; }
+    if (type === 'error') { state = text === 'perm' ? 'err' : 'err'; heard = { perm: 'لم يُسمح باستخدام الميكروفون', unavailable: 'لا توجد خدمة تعرّف على الكلام', engine: 'المحرك لا يستجيب', network: 'يحتاج اتصالًا بالإنترنت' }[text] || heard; on = false; upd(); }
+  };
+  const stop = () => { if (Native && Native.srStop && on) Native.srStop(); on = false; if (window.__srReal) { window.onSr = window.__srReal; window.__srReal = null; } state = state === 'run' ? '' : state; upd(); };
+  Act.srSetup = open;
+  Act.srPick = el => { S().cfg.srEngine = el.dataset.v; Store.save(); heard = ''; state = ''; engine = ''; UI.refresh(); };
+  Act.srTest = () => {
+    if (!(Native && Native.srStart)) return;
+    if (Tasmee.on) Tasmee.stop();
+    if (window.onSr !== window.onSrTest) window.__srReal = window.onSr;
+    window.onSr = window.onSrTest;
+    on = true; heard = ''; state = 'run'; engine = ''; upd();
+    Native.srStart('ar-SA', S().cfg.srEngine || '');
+  };
+  Act.srTestStop = () => stop();
+  return { open };
+})();
+
 /* ---------- downloads screen ---------- */
 const Downloads = (() => {
   const A = { kind: 'surah', n: 0 };
   const S = () => Store.S;
+  const MEANING_BY = { en: 'Saheeh International (Umm Muhammad)', tr: 'Diyanet İşleri', id: 'Kemenag — وزارة الشؤون الدينية', ur: 'أبو الأعلى المودودي', fr: 'Muhammad Hamidullah' };
   const audioInfo = rec => { try { return Native && Native.dirInfo ? JSON.parse(Native.dirInfo('audio/' + Reciters.folder(rec))) : null; } catch (e) { return null; } };
   const units = rec => { // what the chosen scope means for this reciter
     if (Reciters.isSurah(rec)) {
@@ -422,7 +469,7 @@ const Downloads = (() => {
     const rec = S().cfg.reciter;
     if (!(Native && Native.dlStart)) return '<p class="mut">تنزيل التلاوات يعمل داخل تطبيق أندرويد.</p>';
     const inf = audioInfo(rec) || { n: 0, bytes: 0 }, surahType = Reciters.isSurah(rec);
-    const opts = A.kind === 'surah' ? Q.SU.map((s, i) => `<option value="${i}" ${i === A.n ? 'selected' : ''} ${Reciters.avail(rec, i) ? '' : 'disabled'}>${num(i + 1)}. ${s.name}${Reciters.avail(rec, i) ? '' : ' (غير مسجّلة)'}</option>`).join('')
+    const opts = A.kind === 'surah' ? Q.SU.map((s, i) => `<option value="${i}" ${i === A.n ? 'selected' : ''} ${Reciters.avail(rec, i) ? '' : 'disabled'}>${num(i + 1)}. ${esc(F.surah(i))}${Reciters.avail(rec, i) ? '' : ' (غير مسجّلة)'}</option>`).join('')
       : A.kind === 'juz' ? Array.from({ length: 30 }, (_, i) => `<option value="${i}" ${i === A.n ? 'selected' : ''}>الجزء ${num(i + 1)}</option>`).join('') : '';
     return `<button class="tfsel" data-a="reciterPick"><span class="tic">${ic('headphones')}</span><span class="grow"><b style="display:block">${esc(Reciters.name(rec))}</b><small class="mut">${esc(Reciters.sub(rec))} — اضغط لتغيير القارئ</small></span>${ic('list')}</button>
       <p class="lbl">ماذا تنزّل؟</p>${W.chips('dlKind', [['surah', 'سورة'], ['juz', 'جزء'], ['all', 'القرآن كاملًا']], A.kind)}
@@ -437,7 +484,7 @@ const Downloads = (() => {
     ${n ? `<button class="ib sm" data-a="dlDel" data-k="${kind}" data-id="${id}">${ic('trash')}</button>` : ''}</div><div id="dl-${kind}-${id.replace(/\W/g, '_')}">${DL.bar(kind + ':' + id)}</div></div>`;
   let tab = 'audio';
   const screen = async root => {
-    root.innerHTML = `<div class="pad"><div class="seg">${[['audio', 'التلاوات'], ['tf', 'التفاسير'], ['pg', 'طبعات المصحف']].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-a="dlTab" data-v="${k}">${l}</button>`).join('')}</div>
+    root.innerHTML = `<div class="pad"><div class="seg">${[['audio', 'التلاوات'], ['tf', 'التفاسير'], ['pg', 'الطبعات'], ['mean', 'ترجمة المعاني']].map(([k, l]) => `<button class="${tab === k ? 'on' : ''}" data-a="dlTab" data-v="${k}">${l}</button>`).join('')}</div>
       <div class="col gap mt8" id="dl-main"></div>
       <p class="mut sm c mt8">المصادر: التلاوات من EveryAyah.com وMP3Quran.net، والتفاسير من مستودع tafsir_api (بيانات quran.com وQUL)، وصور الصفحات من QuranHub.</p></div><div class="sp"></div>`;
     const m = $('#dl-main', root);
@@ -448,6 +495,16 @@ const Downloads = (() => {
       if ($('#dl-main')) $('#dl-main').innerHTML = Tafsir.GROUPS.map(([k, t]) => `<section class="card"><h3>${t}</h3>${rows.filter(r => r[0] === k).map(r => r[1]).join('')}</section>`).join('') + '<p class="mut sm">الكتب المطوّلة كالطبري والقرطبي ونظم الدرر كبيرة الحجم.</p>';
       return;
     }
+    if (tab === 'mean') {
+      m.innerHTML = '<p class="mut">…</p>';
+      const has = {}; for (const [c] of I18N.LANGS) if (I18N.EDITION[c]) has[c] = await I18N.hasMeaning(c);
+      if (!$('#dl-main')) return;
+      $('#dl-main').innerHTML = `<section class="card"><h3>${ic('text')} ترجمة معاني الآيات</h3>
+        <p class="mut sm">تظهر تحت الآية حين تكون لغة التطبيق غير العربية. تُنزَّل مرة واحدة وتبقى على الجهاز (نحو ١ م.ب للغة).</p>
+        ${I18N.LANGS.filter(([c]) => I18N.EDITION[c]).map(([c, n]) => `<div class="trow"><div class="row"><div class="grow"><b translate="no">${n}</b><small class="mut" style="display:block">${esc(MEANING_BY[c] || '')}</small></div>
+          ${has[c] ? `<span class="tag">${ic('check')} منزَّلة</span><button class="ib sm" data-a="dlMeanDel" data-v="${c}">${ic('trash')}</button>` : `<button class="btn sm" data-a="dlMeanGet" data-v="${c}">${ic('download')}</button>`}</div></div>`).join('')}</section>`;
+      return;
+    }
     m.innerHTML = '<p class="mut">…</p>';
     const pg = await Promise.all(Editions.LIST.filter(e => e.ext).map(async e => row('pg', e.id, e.name, `≈ ${num(e.mb)} م.ب${e.other ? ' · ترقيم الصفحات قد يخالف خطة الحفظ' : ''}`, await Editions.count(e.id), 604)));
     if ($('#dl-main')) $('#dl-main').innerHTML = `<section class="card"><p class="mut sm">٦٠٤ صفحات مصوّرة لكل طبعة. اختر طبعة العرض من زر «العرض» في المصحف.</p>${pg.join('')}</section>`;
@@ -455,7 +512,15 @@ const Downloads = (() => {
   const open = () => { UI.closeSheet(); tab = 'audio'; UI.push('التنزيلات', screen); };
   Act.toolDownloads = open;
   Act.dlTab = el => { tab = el.dataset.v; UI.refresh(); };
-  Act.dlGet = el => { if (el.dataset.k === 'tf') Tafsir.download(el.dataset.id); else Editions.download(el.dataset.id); };
+  Act.dlMeanGet = async el => {
+    const c = el.dataset.v, was = I18N.lang;
+    UI.toast('جارٍ تنزيل ترجمة المعاني…');
+    I18N.set(c); const m = await I18N.loadMeaning(); I18N.set(was);
+    UI.toast(m ? 'نُزّلت ترجمة المعاني' : 'تعذّر التنزيل — تحقّق من الإنترنت');
+    if (UI.depth) UI.refresh();
+  };
+  Act.dlMeanDel = el => UI.confirm('حذف ترجمة المعاني لهذه اللغة من الجهاز؟', 'حذف', async () => { await I18N.removeMeaning(el.dataset.v); UI.refresh(); }, true);
+    Act.dlGet = el => { if (el.dataset.k === 'tf') Tafsir.download(el.dataset.id); else Editions.download(el.dataset.id); };
   Act.dlDel = el => UI.confirm('حذف هذا المحتوى المنزَّل من الجهاز؟', 'حذف', async () => { DL.stop(el.dataset.k + ':' + el.dataset.id); await (el.dataset.k === 'tf' ? Tafsir.remove(el.dataset.id) : Editions.remove(el.dataset.id)); UI.refresh(); }, true);
   const redraw = () => { const el = $('#dl-audio'); if (el) el.innerHTML = audioHtml(); };
   Act.dlKind = el => { A.kind = el.dataset.v; A.n = 0; if (A.kind === 'surah') { const rec = S().cfg.reciter; while (A.n < 113 && !Reciters.avail(rec, A.n)) A.n++; } redraw(); };

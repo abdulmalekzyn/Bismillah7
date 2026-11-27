@@ -160,7 +160,7 @@ const Journal = (() => {
         (async () => {
           try {
             if (!pdfLib) { pdfLib = await import('../pdfjs/pdf.min.mjs'); pdfLib.GlobalWorkerOptions.workerSrc = 'pdfjs/pdf.worker.min.mjs'; }
-            doc = await pdfLib.getDocument({ data: await blob.arrayBuffer(), standardFontDataUrl: 'pdfjs/standard_fonts/' }).promise;
+            doc = await pdfLib.getDocument({ data: await blob.arrayBuffer() }).promise;
             const host = $('#pdf', root); if (!host) return;
             $('#pdf-msg', root).hidden = true;
             const first = await doc.getPage(1), vp0 = first.getViewport({ scale: 1 });

@@ -256,3 +256,17 @@ body.immersive #tabs, body.immersive .mbar, body.immersive .mtools, body.immersi
 .quote .mean { text-align: center; }
 .langs { justify-content: center; margin-bottom: 4px; }
 [dir="ltr"] body { font-family: Tajawal, system-ui, sans-serif; }
+
+/* v1.4: speech engine test */
+.srtest { margin: 10px 0; padding: 14px; border-radius: 14px; background: var(--bg); border: 1.5px dashed var(--line); text-align: center; min-height: 72px; }
+.srtest b { display: block; font-family: Hafs, serif; font-size: 20px; line-height: 1.9; }
+.srtest small { color: var(--mut); }
+.srtest.ok { border-color: var(--pri); border-style: solid; background: var(--soft); }
+.srtest.err { border-color: var(--red); border-style: solid; background: var(--red-s); }
+.srtest.run { border-color: var(--gold); }
+
+/* v1.4: mutashabihat */
+.dif { background: var(--gold-s); color: var(--gold); border-radius: 5px; box-shadow: 0 2px 0 var(--gold); }
+:root[data-theme="dark"] .dif { color: #ffd77a; }
+.simcard { margin-bottom: 10px; } .simcard .qline { margin: 6px 0 10px; }
+.simgrp { display: block; width: 100%; text-align: start; margin-bottom: 8px; } .simgrp b { color: var(--pri); font-size: 13.5px; } .simgrp .qline { margin-top: 4px; }

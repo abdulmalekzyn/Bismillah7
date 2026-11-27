@@ -145,7 +145,7 @@ const W = {
     return `<div class="chips">${opts.map(([v, l]) => `<button class="chip ${String(v) === String(cur) ? 'on' : ''}" data-a="${name}" data-v="${esc(v)}">${esc(l)}</button>`).join('')}</div>`;
   },
   surahSelect(id, cur, attrs) {
-    return `<select id="${id}" ${attrs || ''}>${Q.SU.map((s, i) => `<option value="${i}" ${i === cur ? 'selected' : ''}>${num(i + 1)}. ${s.name}</option>`).join('')}</select>`;
+    return `<select id="${id}" ${attrs || ''} translate="no">${Q.SU.map((s, i) => `<option value="${i}" ${i === cur ? 'selected' : ''}>${num(i + 1)}. ${esc(F.surah(i))}</option>`).join('')}</select>`;
   },
   empty(icon, title, text) { return `<div class="empty">${ic(icon)}<b>${title}</b><p>${text}</p></div>`; },
   // verbatim ayah text for display, optionally with the ayah-number marker

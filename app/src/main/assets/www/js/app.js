@@ -9,6 +9,7 @@ const Startup = {
     setTimeout(() => {
       const e = Editions.get(ui.edition); if (e.ext) Editions.download(e.id, true); // completes (or resumes) the chosen printed edition
       Tafsir.ensure('ar-tafsir-muyassar'); Tafsir.ensure(ui.tafsir); // the default tafsir and the chosen one stay on the device
+      I18N.ensureMeaning(); // the meanings of the ayahs in the interface language
     }, 2500);
   },
 };

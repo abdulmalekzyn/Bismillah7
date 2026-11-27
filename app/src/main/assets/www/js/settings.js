@@ -43,6 +43,7 @@ const Settings = (() => {
     const c = S().cfg, u = S().ui;
     root.innerHTML = `<div class="pad col gap">
       <section class="card"><h3>طريقة الحفظ</h3><button class="card quizcta" data-a="toolQuiz">${ic('target')}<span class="grow"><b>أيّ طريقة تناسبني؟</b><small>اختبار قصير يرتّب الطرق بحسب حالك</small></span>${ic('next')}</button><div class="col gap mt8">${methodCards('setMethod')}</div></section>
+      <section class="card"><h3>${ic('mic')} محرك التسميع</h3><p class="mut sm">يُستعمل في التسميع الآلي. إن لم يعمل على هاتفك فاختر محركًا آخر أو جرّبه هنا.</p><button class="btn grow" data-a="srSetup">${ic('mic')} اختر المحرك وجرّبه</button></section>
       <section class="card"><h3>${ic('headphones')} القرّاء والتنزيلات</h3><p class="mut sm">القارئ الحالي: ${esc(Reciters.name(S().cfg.reciter))}</p><div class="row gap"><button class="btn grow" data-a="reciterPick">${ic('headphones')} القرّاء</button><button class="btn grow" data-a="toolDownloads">${ic('download')} التنزيلات</button></div></section>
       <section class="card"><h3>الحفظ الجديد</h3>${planFields()}</section>
       <section class="card"><h3>الأوراد ومقاديرها</h3>
@@ -88,7 +89,7 @@ const Settings = (() => {
   let memTab = 'j';
   const memBody = () => memTab === 'j'
     ? `<div class="jmap pick">${Array.from({ length: 30 }, (_, i) => { const f = Plan.rangeMemFrac(Q.juzRange(i + 1)); return `<button data-a="memJuz" data-v="${i + 1}" class="${f >= 0.999 ? 'full' : ''}" style="--f:${Math.round(f * 100)}%"><b>${num(i + 1)}</b></button>`; }).join('')}</div>`
-    : `<div class="slist pick">${Q.SU.map((s, i) => { const f = Plan.rangeMemFrac(Q.surahRange(i)); return `<button data-a="memSurah" data-v="${i}" class="${f >= 0.999 ? 'on' : f > 0 ? 'part' : ''}"><span class="sn">${num(i + 1)}</span><b>${s.name}</b><small>${f >= 0.999 ? 'محفوظة' : f > 0 ? 'محفوظ ' + num(Math.round(f * 100)) + '٪' : num(s.count) + ' آية'}</small></button>`; }).join('')}</div>`;
+    : `<div class="slist pick">${Q.SU.map((s, i) => { const f = Plan.rangeMemFrac(Q.surahRange(i)); return `<button data-a="memSurah" data-v="${i}" class="${f >= 0.999 ? 'on' : f > 0 ? 'part' : ''}"><span class="sn">${num(i + 1)}</span><b translate="no">${esc(F.surah(i))}</b><small>${f >= 0.999 ? 'محفوظة' : f > 0 ? 'محفوظ ' + num(Math.round(f * 100)) + '٪' : num(s.count) + ' آية'}</small></button>`; }).join('')}</div>`;
   const memHtml = () => `<p class="mut">حدّد كل ما تحفظه الآن من الأجزاء أو السور؛ فلن يُعاد حفظه، ويدخل في المراجعة. مثلًا: إن كنت تحفظ الأجزاء ١–٦ فاضغطها، ويبدأ حفظك الجديد من الجزء السابع. اضغط ثانيةً للإلغاء، ولتعليم آيات بعينها اضغط مطوّلًا على الآية في المصحف.</p>
     <div class="seg">${[['j', 'بالأجزاء'], ['s', 'بالسور']].map(([k, l]) => `<button class="${memTab === k ? 'on' : ''}" data-a="memTab" data-v="${k}">${l}</button>`).join('')}</div>
     <p class="c"><b>${num(Math.round(Plan.memPages() * 10) / 10)}</b> صفحة محفوظة (≈ ${num(Math.round(Plan.memPages() / 2) / 10)} جزء)</p><div id="membody">${memBody()}</div>`;

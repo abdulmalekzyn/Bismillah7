@@ -76,6 +76,8 @@ const F = {
     return `≈ ${num(Math.round(w * 2) / 2)} صفحة`;
   },
   surahLatin(i) { return (Q.D.tr && Q.D.tr[i]) || ''; },
+  // the surah's name as this interface language writes it (Arabic names stay in Arabic for ar/ur)
+  surah(i) { const l = typeof I18N !== 'undefined' ? I18N.lang : 'ar'; return l === 'ar' || l === 'ur' ? Q.SU[i].name : (F.surahLatin(i) || Q.SU[i].name); },
   ayahRef(g) { const r = Q.ref(g); return `${Q.SU[r.s].name} ${num(r.a)}`; },
   dur(sec) { sec = Math.round(sec); return `${num(Math.floor(sec / 60))}:${num(Math.floor(sec % 60 / 10))}${num(sec % 10)}`; },
   size(b) { return b > 1048576 ? num(Math.round(b / 104857.6) / 10) + ' م.ب' : num(Math.max(1, Math.round(b / 1024))) + ' ك.ب'; },
@@ -106,7 +108,7 @@ const Store = (() => {
       newAmt: 1, dir: 'fwd', memDays: [1, 1, 1, 1, 0, 0, 1], // Sun..Sat
       nearPages: 20, farAmt: 20, tilawaAmt: 40, listenAmt: 10, repeat: 20, linkRepeat: 20,
       tracks: { tilawa: 1, listen: 1, weekly: 1, nightly: 1, pre: 1, new: 1, near: 1, far: 1, srs: 0, manzil: 0 },
-      reciter: 'Husary_64kbps', playRepeat: 1, playGap: 0, favRec: [], mq: {},
+      reciter: 'Husary_64kbps', playRepeat: 1, playGap: 0, favRec: [], mq: {}, srEngine: '',
     },
     mem: new Array(Q.N).fill(0),
     ptr: { far: 0, tilawa: 0, listen: 0, manzil: 0 },

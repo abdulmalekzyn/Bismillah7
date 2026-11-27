@@ -4,7 +4,7 @@
  * plain-spelling words are matched against the plain spelling of the ayahs (data/search.js), and every
  * plain word is tied to the Uthmani word it belongs to (QSPLIT), so the displayed word is revealed. */
 const Tasmee = (() => {
-  const T = { on: false, listening: false, paused: false, words: [], exp: [], base: 0, cur: 0, tmp: null, wrong: 0, hints: 0, ranges: null, title: '', heard: '' };
+  const T = { engine: '', on: false, listening: false, paused: false, words: [], exp: [], base: 0, cur: 0, tmp: null, wrong: 0, hints: 0, ranges: null, title: '', heard: '' };
   const norm = s => bare(s).replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/ء/g, '').replace(/[^ء-ي ]/g, '');
   const lev = (a, b) => {
     if (a === b) return 0;
@@ -92,9 +92,15 @@ const Tasmee = (() => {
     if (type === 'partial') onPartial(text);
     else if (type === 'final') onFinal(text);
     else if (type === 'ready') { T.listening = true; bar(); }
+    else if (type === 'engine') { T.engine = text; bar(); }
     else if (type === 'error') {
       T.listening = false; bar();
-      const msg = { perm: 'لم يُسمح باستخدام الميكروفون', unavailable: 'خدمة التعرّف على الكلام غير متوفرة على هذا الهاتف — ثبّت تطبيق Google أو فعّل «الإدخال الصوتي من Google»', network: 'التعرّف على الكلام يحتاج اتصالًا بالإنترنت على بعض الهواتف' }[text];
+      const msg = {
+        perm: 'لم يُسمح باستخدام الميكروفون',
+        unavailable: 'لا توجد خدمة تعرّف على الكلام على هذا الهاتف — ثبّت تطبيق Google أو فعّل الإدخال الصوتي من إعدادات الهاتف',
+        engine: 'تعذّر على محرك التعرّف على الكلام العمل — جرّب محركًا آخر من «محرك التسميع» في الإعدادات',
+        network: 'التعرّف على الكلام يحتاج اتصالًا بالإنترنت على بعض الهواتف',
+      }[text];
       if (msg) { UI.toast(msg); stop(); }
     }
   };
@@ -111,7 +117,7 @@ const Tasmee = (() => {
   };
   const listen = () => {
     T.paused = false;
-    if (Native && Native.srStart) { Native.srStart('ar-SA'); return true; }
+    if (Native && Native.srStart) { Native.srStart('ar-SA', Store.S.cfg.srEngine || ''); return true; }
     return startWeb();
   };
   const mute = () => { T.listening = false; if (Native && Native.srStop) Native.srStop(); if (web) { try { web.stop(); } catch (e) {} } };
@@ -144,7 +150,7 @@ const Tasmee = (() => {
     const el = $('#tsm-bar'); if (!el || !T.on) return;
     const s = stats();
     el.innerHTML = `<span class="${T.listening && !T.paused ? 'pulse' : 'pulse off'}"></span><div class="grow"><b>${T.paused ? 'التسميع متوقف مؤقتًا' : T.listening ? 'أسمعك… اقرأ من حفظك' : 'جارٍ تشغيل الميكروفون…'}</b>
-      <small>${num(s.ok)} صحيحة · ${num(s.sk)} فائتة · ${num(s.hint)} بالتلميح · ${num(s.total - s.ok - s.sk - s.hint)} باقية</small>${T.heard ? `<small class="heard" translate="no">«${esc(T.heard)}»</small>` : ''}</div>
+      <small>${num(s.ok)} صحيحة · ${num(s.sk)} فائتة · ${num(s.hint)} بالتلميح · ${num(s.total - s.ok - s.sk - s.hint)} باقية${T.engine ? ' · ' + esc(T.engine) : ''}</small>${T.heard ? `<small class="heard" translate="no">«${esc(T.heard)}»</small>` : ''}</div>
       <button class="btn sm" data-a="tsmHint">تلميح</button><button class="ib sm" data-a="tsmPause">${ic(T.paused ? 'play' : 'pause')}</button><button class="ib sm" data-a="tsmStop">${ic('x')}</button>`;
   };
   const html = (g, i, uth) => { // one Uthmani word, called by Mushaf while rendering a page
@@ -201,7 +207,8 @@ const Tasmee = (() => {
   Act.toolTasmee = () => {
     UI.sheet(`<h3>${ic('mic')} التسميع الآلي</h3><p class="mut">اقرأ من حفظك، والتطبيق يستمع: تظهر كل كلمة تقرؤها بعد أن كانت مخفية، وتظهر الكلمات التي تتجاوزها باللون الأحمر.</p>
       <p class="lbl">ماذا تسمّع؟</p>${Tools.rangePick('tsm')}<button class="btn pri grow" data-a="tsmGo">${ic('mic')} ابدأ التسميع</button>
-      <p class="mut sm">يستعمل خدمة التعرّف على الكلام في هاتفك (Google)، وقد تحتاج اتصالًا بالإنترنت. اقرأ بوضوح وبسرعة معتدلة.</p>`);
+      <p class="mut sm">يستعمل خدمة التعرّف على الكلام في هاتفك، وقد تحتاج اتصالًا بالإنترنت. اقرأ بوضوح وبسرعة معتدلة.</p>
+      <button class="btn sm grow" data-a="srSetup">${ic('gear')} محرك التسميع وتجربته</button>`);
   };
   Act.tsmGo = () => { const r = Tools.readRange('tsm'); UI.closeSheet(); start(r, 'تسميع — ' + F.ranges(r)); };
   return { start, stop, html, bar, get on() { return T.on; }, _T: T, _align: align, _norm: norm };

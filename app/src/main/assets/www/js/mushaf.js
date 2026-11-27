@@ -6,6 +6,9 @@ const Mushaf = (() => {
   const adig = n => String(n).replace(/\d/g, d => AD[d]);
   const inCtx = g => !!R.ctx && R.ctx.ranges.some(([a, b]) => g >= a && g <= b);
   const ed = () => Editions.get(Store.S.ui.edition);
+  // the ayah positions of the printed edition are loaded with it, not at start-up
+  let posLoading = null;
+  const loadPos = () => posLoading || (posLoading = new Promise(res => { const s = document.createElement('script'); s.src = 'data/pos-kfgqpc.js'; s.onload = s.onerror = () => res(); document.head.appendChild(s); }));
   // the interactive text is used for hiding, tasmee', tafsir lines, and while a page image is unavailable
   const isText = () => ed().id === 'text' || !!R.hide || Tasmee.on || R.fallback;
   const tfOn = () => !!Store.S.ui.tfView && !R.hide && !Tasmee.on;
@@ -110,7 +113,7 @@ const Mushaf = (() => {
       <div class="mtools" id="mtools">${tools()}</div>`;
     Store.S.ui.page = R.page; remember(); Store.save();
     gestures($('#mwrap'));
-    if (!isText()) { zoomer = Zoom.attach($('#mwrap'), $('#pbox')); loadImage(); } else { zoomer = null; fillTafsir(); }
+    if (!isText()) { if (ed().pos && !window.QPOS) loadPos(); zoomer = Zoom.attach($('#mwrap'), $('#pbox')); loadImage(); } else { zoomer = null; fillTafsir(); }
     if (Tasmee.on) Tasmee.bar();
   };
   const update = () => { if (UI.tab === 'mushaf' && !UI.depth) { const y = $('#mwrap') ? $('#mwrap').scrollTop : 0; UI.render(); if ($('#mwrap')) $('#mwrap').scrollTop = y; } };
@@ -231,13 +234,16 @@ const Mushaf = (() => {
   };
   Act.mFontSet = el => { Store.S.ui.font = +el.dataset.v; Store.save(); UI.theme(); Act.mView(); };
 
-  const aySheet = g => {
+  const aySheet = async g => {
     const S = Store.S, notes = S.notes.filter(n => n.g === g), mk = S.marks[g];
+    await Similar.load();
+    const sim = Similar.count(g);
     UI.sheet(`<small class="mut">${F.ayahRef(g)} · صفحة ${num(Q.pageOf[g])}</small><p class="qprev" translate="no">${W.ayah(g)}</p>${I18N.meaningHtml(g)}
       <div class="agrid">
         <button data-a="ayTafsir" data-g="${g}">${ic('text')}<span>التفسير</span></button>
         <button data-a="ayPlay" data-g="${g}">${ic('headphones')}<span>استمع</span></button>
         <button data-a="ayCount" data-g="${g}">${ic('repeat')}<span>كرّرها</span></button>
+        ${sim ? `<button data-a="aySim" data-g="${g}" class="on">${ic('link')}<span>متشابهاتها (${num(sim)})</span></button>` : ''}
         <button data-a="ayNote" data-g="${g}" class="${notes.length ? 'on' : ''}">${ic('edit')}<span>${notes.length ? (notes.length > 1 ? `ملاحظاتك (${num(notes.length)})` : 'ملاحظتك — تعديل') : 'ملاحظة'}</span></button>
         <button data-a="ayMark" data-g="${g}" class="${mk ? 'on' : ''}">${ic('bookmark')}${mk ? `<span translate="no">${esc(mk)}</span>` : '<span>علامة مرجعية</span>'}</button>
         <button data-a="ayMem" data-g="${g}" class="${S.mem[g] ? 'on' : ''}">${ic('check')}<span>${S.mem[g] ? 'محفوظة' : 'علّمها محفوظة'}</span></button>
@@ -245,6 +251,7 @@ const Mushaf = (() => {
       ${notes.map(n => `<div class="mini-note" data-a="noteEdit" data-id="${n.id}" translate="no"><b>${esc(n.title || 'ملاحظة')}</b><p>${esc(n.text)}</p></div>`).join('')}`);
   };
   Act.ayOpen = el => aySheet(+el.dataset.g);
+  Act.aySim = el => { UI.closeSheet(); Similar.open(+el.dataset.g); };
   Act.ayTafsir = el => { UI.closeSheet(); Tafsir.open(+el.dataset.g); };
   Act.ayPlay = el => { UI.closeSheet(); Player.play([[+el.dataset.g, +el.dataset.g]], { each: 3 }); };
   Act.ayCount = el => { UI.closeSheet(); Tools.counter({ ranges: [[+el.dataset.g, +el.dataset.g]] }); };
@@ -259,11 +266,11 @@ const Mushaf = (() => {
     if (jtab === 'p') return `<div class="row gap"><input type="number" id="jp" min="1" max="604" placeholder="رقم الصفحة (١–٦٠٤)" inputmode="numeric"><button class="btn pri" data-a="mGoPage">اذهب</button></div>`;
     return `<input type="search" placeholder="ابحث عن سورة" data-i="mJumpFlt" value="${esc(flt || '')}"><div class="slist" id="jlist">${surahList(flt)}</div>`;
   };
-  const surahList = flt => Q.SU.map((s, i) => (!flt || bare(s.name).includes(bare(flt)) || F.surahLatin(i).toLowerCase().includes(String(flt).toLowerCase())) ? `<button data-a="mGoSurah" data-v="${i}"><span class="sn">${num(i + 1)}</span><b>${s.name}</b><small>${s.makki ? 'مكية' : 'مدنية'} · ${num(s.count)} آية · ص ${num(Q.pageOf[s.start])}</small></button>` : '').join('');
+  const surahList = flt => Q.SU.map((s, i) => (!flt || bare(s.name).includes(bare(flt)) || F.surahLatin(i).toLowerCase().includes(String(flt).toLowerCase())) ? `<button data-a="mGoSurah" data-v="${i}"><span class="sn">${num(i + 1)}</span><b translate="no">${esc(F.surah(i))}</b><small>${s.makki ? 'مكية' : 'مدنية'} · ${num(s.count)} آية · ص ${num(Q.pageOf[s.start])}</small></button>` : '').join('');
   const recentHtml = () => {
     const cs = Q.surahOf[Q.pageRange(R.page)[0]], list = (Store.S.ui.recent || []).filter(x => x.s !== cs).slice(0, 3);
     if (!list.length) return '';
-    return `<p class="lbl" style="margin-top:4px">آخر المواضع</p><div class="recent">${list.map(x => `<button data-a="mGoRecent" data-v="${x.p}"><b>سورة ${Q.SU[x.s].name}</b><small>صفحة ${num(x.p)}</small></button>`).join('')}</div>`;
+    return `<p class="lbl" style="margin-top:4px">آخر المواضع</p><div class="recent">${list.map(x => `<button data-a="mGoRecent" data-v="${x.p}"><b>سورة <span translate="no">${esc(F.surah(x.s))}</span></b><small>صفحة ${num(x.p)}</small></button>`).join('')}</div>`;
   };
   Act.mJump = () => UI.sheet(`${recentHtml()}<div class="seg">${[['s', 'السور'], ['j', 'الأجزاء'], ['p', 'الصفحة']].map(([k, l]) => `<button class="${jtab === k ? 'on' : ''}" data-a="mJumpTab" data-v="${k}">${l}</button>`).join('')}</div><div class="jump">${jumpBody()}</div>
     <button class="btn grow" data-a="toolSearch">${ic('search')} البحث عن كلمة في المصحف</button>`);

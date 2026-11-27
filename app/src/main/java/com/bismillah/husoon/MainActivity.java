@@ -8,14 +8,18 @@ import android.content.ContentValues;
 import android.database.Cursor;
 import android.os.Environment;
 import android.provider.MediaStore;
+import android.provider.Settings;
+import android.content.ComponentName;
 import android.content.Intent;
 import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.speech.RecognitionListener;
+import android.speech.RecognitionService;
 import android.speech.RecognizerIntent;
 import android.speech.SpeechRecognizer;
 import android.view.View;
@@ -44,6 +48,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
+import java.util.List;
 import java.util.Arrays;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -69,6 +74,12 @@ public class MainActivity extends Activity {
     private boolean srActive;
     private String srLang = "ar-SA";
     private int srNetErrors;
+    /** Recognition engines to try, best first; srTry is the one in use. */
+    private List<ComponentName> srEngines = new ArrayList<>();
+    private int srTry;
+    private ComponentName srPinned; // engine chosen by the user, if any
+    private boolean srOnDevice;     // the current attempt is the on-device recognizer
+    private boolean srHeard;        // this engine produced text at least once
     private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     /** Hosts the page may read text from through the bridge (they do not all allow cross-origin reads). */
@@ -123,27 +134,100 @@ public class MainActivity extends Activity {
     }
 
     /* ---------- speech recognition ---------- */
-    private void srStartNow() {
-        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
-            js("window.onSr&&window.onSr('error','unavailable')");
-            return;
+
+    /** Every installed speech-recognition service (Google, Samsung, ...), the system default first. */
+    private List<ResolveInfo> srServices() {
+        List<ResolveInfo> all = getPackageManager().queryIntentServices(new Intent(RecognitionService.SERVICE_INTERFACE), 0);
+        return all == null ? new ArrayList<>() : all;
+    }
+
+    private CharSequence srLabel(ResolveInfo r) {
+        try {
+            CharSequence l = r.serviceInfo.applicationInfo.loadLabel(getPackageManager());
+            if (l != null && l.length() > 0) return l;
+        } catch (Exception ignored) {
         }
+        return r.serviceInfo.packageName;
+    }
+
+    /** The order to try: the user's choice, then the default service, then Google, then the rest. */
+    private void srBuildEngines() {
+        srEngines = new ArrayList<>();
+        if (srPinned != null) srEngines.add(srPinned);
+        String def = Settings.Secure.getString(getContentResolver(), "voice_recognition_service");
+        ComponentName defc = def == null ? null : ComponentName.unflattenFromString(def);
+        if (defc != null && !defc.equals(srPinned)) srEngines.add(defc);
+        for (ResolveInfo r : srServices()) {
+            ComponentName c = new ComponentName(r.serviceInfo.packageName, r.serviceInfo.name);
+            if (!srEngines.contains(c) && r.serviceInfo.packageName.contains("google")) srEngines.add(c);
+        }
+        for (ResolveInfo r : srServices()) {
+            ComponentName c = new ComponentName(r.serviceInfo.packageName, r.serviceInfo.name);
+            if (!srEngines.contains(c)) srEngines.add(c);
+        }
+    }
+
+    private void srStartNow() {
         if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
             requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_SR);
             return;
         }
+        srBuildEngines();
+        boolean onDevice = Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(this);
+        if (srEngines.isEmpty() && !onDevice) {
+            js("window.onSr&&window.onSr('error','unavailable')");
+            return;
+        }
         srActive = true;
         srNetErrors = 0;
-        if (recognizer == null) {
-            recognizer = SpeechRecognizer.createSpeechRecognizer(this);
-            recognizer.setRecognitionListener(new SrListener());
-        }
+        srTry = 0;
+        srCreate();
         srListen();
+    }
+
+    /** Builds the recognizer for attempt srTry; falls back to the on-device one after the services. */
+    private void srCreate() {
+        if (recognizer != null) {
+            try {
+                recognizer.destroy();
+            } catch (Exception ignored) {
+            }
+            recognizer = null;
+        }
+        srHeard = false;
+        srOnDevice = srTry >= srEngines.size();
+        if (srOnDevice) recognizer = SpeechRecognizer.createOnDeviceSpeechRecognizer(this);
+        else recognizer = SpeechRecognizer.createSpeechRecognizer(this, srEngines.get(srTry));
+        recognizer.setRecognitionListener(new SrListener());
+        js("window.onSr&&window.onSr('engine'," + org.json.JSONObject.quote(srEngineName()) + ")");
+    }
+
+    private String srEngineName() {
+        if (srOnDevice) return "on-device";
+        if (srTry >= srEngines.size()) return "";
+        ComponentName c = srEngines.get(srTry);
+        for (ResolveInfo r : srServices()) {
+            if (r.serviceInfo.packageName.equals(c.getPackageName())) return String.valueOf(srLabel(r));
+        }
+        return c.getPackageName();
+    }
+
+    /** Moves to the next engine; returns false when none is left. */
+    private boolean srNextEngine() {
+        int last = srEngines.size() + (Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(this) ? 1 : 0);
+        if (srTry + 1 >= last) return false;
+        srTry++;
+        srCreate();
+        main.postDelayed(this::srListen, 150);
+        return true;
     }
 
     private void srListen() {
         if (!srActive || recognizer == null) return;
         Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        // many OEM recognizers (Samsung among them) refuse a request without the calling package
+        i.putExtra(RecognizerIntent.EXTRA_CALLING_PACKAGE, getPackageName());
+        i.putExtra("android.speech.extra.EXTRA_ADDITIONAL_LANGUAGES", new String[0]);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, srLang);
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, srLang);
@@ -186,13 +270,18 @@ public class MainActivity extends Activity {
         @Override
         public void onPartialResults(Bundle b) {
             String t = first(b);
-            if (!t.isEmpty()) js("window.onSr&&window.onSr('partial'," + org.json.JSONObject.quote(t) + ")");
+            if (!t.isEmpty()) {
+                srHeard = true;
+                js("window.onSr&&window.onSr('partial'," + org.json.JSONObject.quote(t) + ")");
+            }
         }
 
         @Override
         public void onResults(Bundle b) {
             srNetErrors = 0;
-            js("window.onSr&&window.onSr('final'," + org.json.JSONObject.quote(first(b)) + ")");
+            String t = first(b);
+            if (!t.isEmpty()) srHeard = true;
+            js("window.onSr&&window.onSr('final'," + org.json.JSONObject.quote(t) + ")");
             if (srActive) main.postDelayed(MainActivity.this::srListen, 120);
         }
 
@@ -213,10 +302,13 @@ public class MainActivity extends Activity {
                         return;
                     }
                     break;
+                case SpeechRecognizer.ERROR_CLIENT:
                 case 12: // ERROR_LANGUAGE_NOT_SUPPORTED (Android 12)
                 case 13: // ERROR_LANGUAGE_UNAVAILABLE
+                    // this engine cannot do the job: try the next one before giving up
+                    if (!srHeard && srNextEngine()) return;
                     srStopNow();
-                    js("window.onSr&&window.onSr('error','unavailable')");
+                    js("window.onSr&&window.onSr('error'," + (code == SpeechRecognizer.ERROR_CLIENT ? "'engine'" : "'unavailable'") + ")");
                     return;
                 default:
                     break; // no match / silence / busy: keep listening
@@ -518,12 +610,42 @@ public class MainActivity extends Activity {
 
         @JavascriptInterface
         public boolean srAvailable() {
-            return SpeechRecognizer.isRecognitionAvailable(MainActivity.this);
+            if (SpeechRecognizer.isRecognitionAvailable(MainActivity.this)) return true;
+            if (Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(MainActivity.this)) return true;
+            return !srServices().isEmpty();
+        }
+
+        /** [{id, name, def}] — every installed engine, for the picker in the settings. */
+        @JavascriptInterface
+        public String srEngineList() {
+            org.json.JSONArray out = new org.json.JSONArray();
+            String def = Settings.Secure.getString(getContentResolver(), "voice_recognition_service");
+            ComponentName defc = def == null ? null : ComponentName.unflattenFromString(def);
+            try {
+                for (ResolveInfo r : srServices()) {
+                    ComponentName c = new ComponentName(r.serviceInfo.packageName, r.serviceInfo.name);
+                    org.json.JSONObject o = new org.json.JSONObject();
+                    o.put("id", c.flattenToString());
+                    o.put("name", String.valueOf(srLabel(r)));
+                    o.put("def", c.equals(defc));
+                    out.put(o);
+                }
+                if (Build.VERSION.SDK_INT >= 31 && SpeechRecognizer.isOnDeviceRecognitionAvailable(MainActivity.this)) {
+                    org.json.JSONObject o = new org.json.JSONObject();
+                    o.put("id", "on-device");
+                    o.put("name", "on-device");
+                    o.put("def", false);
+                    out.put(o);
+                }
+            } catch (org.json.JSONException ignored) {
+            }
+            return out.toString();
         }
 
         @JavascriptInterface
-        public void srStart(String lang) {
+        public void srStart(String lang, String engineId) {
             if (lang != null && lang.matches("[a-zA-Z-]{2,12}")) srLang = lang;
+            srPinned = engineId == null || engineId.isEmpty() || "on-device".equals(engineId) ? null : ComponentName.unflattenFromString(engineId);
             runOnUiThread(MainActivity.this::srStartNow);
         }
 

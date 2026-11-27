@@ -101,19 +101,42 @@ const I18N = (() => {
   const set = l => { lang = LOCALE[l] ? l : 'ar'; Store.S.ui.lang = lang; Store.save(); apply(); meaning.cur = null; };
   const init = () => { lang = Store.S.ui.lang || detect(); if (!LOCALE[lang]) lang = 'ar'; Store.S.ui.lang = lang; apply(); };
 
-  /* translations of the meanings of the Quran (data/tr-<lang>.js, loaded when first needed) */
+  /* Translations of the meanings: downloaded once per language and kept on the device.
+   * Editions (fawazahmed0/quran-api, from Tanzil and QuranEnc): Saheeh International (Umm Muhammad),
+   * Diyanet İşleri, Indonesian Islamic Affairs Ministry, Abul A'la Maududi, Muhammad Hamidullah. */
+  const EDITION = { en: 'eng-ummmuhammad', tr: 'tur-diyanetisleri', id: 'ind-indonesianislam', ur: 'urd-abulaalamaududi', fr: 'fra-muhammadhamidul' };
+  const CDN = 'https://raw.githubusercontent.com/fawazahmed0/quran-api/1/editions/';
+  const MEAN_KEY = l => 'mean/' + l;
   const meaning = { cur: null, loading: null };
-  const loadMeaning = () => {
-    if (lang === 'ar') return Promise.resolve(null);
+  const fetchMeaning = async l => {
+    const r = await fetch(CDN + EDITION[l] + '.min.json'); if (!r.ok) throw new Error('http ' + r.status);
+    const d = await r.json(), a = (d.quran || []).map(x => x.text);
+    if (a.length !== Q.N) throw new Error('unexpected size ' + a.length);
+    await Blobs.put(MEAN_KEY(l), a);
+    return a;
+  };
+  const hasMeaning = l => Blobs.get(MEAN_KEY(l)).then(x => !!x).catch(() => false);
+  const removeMeaning = l => { if (meaning.cur && meaning.cur.lang === l) meaning.cur = null; return Blobs.del(MEAN_KEY(l)); };
+  const loadMeaning = (download) => {
+    if (lang === 'ar' || !EDITION[lang]) return Promise.resolve(null);
     if (meaning.cur && meaning.cur.lang === lang) return Promise.resolve(meaning.cur);
     if (meaning.loading && meaning.loading.lang === lang) return meaning.loading.p;
-    const l = lang, p = new Promise(res => {
-      const s = document.createElement('script'); s.src = `data/tr-${l}.js`;
-      s.onload = () => { meaning.cur = (window.QTR || {})[l] ? Object.assign({ lang: l }, window.QTR[l]) : null; res(meaning.cur); };
-      s.onerror = () => res(null);
-      document.head.appendChild(s);
-    });
+    const l = lang, p = (async () => {
+      let a = await Blobs.get(MEAN_KEY(l)).catch(() => null);
+      if (!a) {
+        if (download === false) return null;
+        try { a = await fetchMeaning(l); } catch (e) { return null; }
+      }
+      meaning.cur = { lang: l, a };
+      return meaning.cur;
+    })();
     meaning.loading = { lang: l, p }; return p;
+  };
+  // after the first start in another language, fetch its meanings quietly
+  const ensureMeaning = async () => {
+    if (lang === 'ar' || !EDITION[lang]) return;
+    if (await hasMeaning(lang)) return;
+    loadMeaning().then(m => { if (m) document.dispatchEvent(new Event('meaning')); });
   };
   // fill every element with data-tr="<ayah index>" with its translation
   const fillMeanings = async root => {
@@ -121,6 +144,7 @@ const I18N = (() => {
     const m = await loadMeaning(); if (!m) return;
     els.forEach(el => { const g = +el.dataset.tr; el.textContent = m.a[g] || ''; el.dir = RTL[lang] ? 'rtl' : 'ltr'; });
   };
+  document.addEventListener('meaning', () => fillMeanings());
   const meaningHtml = g => (lang === 'ar' ? '' : `<p class="mean" data-tr="${g}" translate="no"></p>`);
-  return { LANGS, init, set, tr, get lang() { return lang; }, get loc() { return LOCALE[lang]; }, get rtl() { return !!RTL[lang]; }, loadMeaning, fillMeanings, meaningHtml, detect };
+  return { LANGS, EDITION, init, set, tr, get lang() { return lang; }, get loc() { return LOCALE[lang]; }, get rtl() { return !!RTL[lang]; }, loadMeaning, hasMeaning, removeMeaning, ensureMeaning, fillMeanings, meaningHtml, detect };
 })();
