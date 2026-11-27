@@ -62,8 +62,6 @@
 1iwe5on	Nothing to play	Çalınacak bir şey yok	Tidak ada yang diputar	چلانے کے لیے کچھ نہیں	Rien à écouter
 0npewl6	This reciter plays whole surahs; to repeat specific ayahs choose a reciter from “Ayah by ayah”	Bu kâri sureleri bütün olarak çalar; belirli ayetleri tekrarlamak için “Ayet ayet” bölümünden bir kâri seçin	Qari ini memutar surah utuh; untuk mengulang ayat tertentu pilih qari dari “Ayat per ayat”	یہ قاری پوری سورت چلاتا ہے؛ مخصوص آیات دہرانے کے لیے “آیت بہ آیت” سے قاری چنیں	Ce récitateur joue des sourates entières ; pour répéter des versets précis, choisissez un récitateur « Verset par verset »
 0atzc4a	Listening finished	Dinleme bitti	Selesai mendengarkan	سننا مکمل ہوا	Écoute terminée
-17uqnve	See the tafsir of ayah {}	{}. ayetin tefsirine bakın	Lihat tafsir ayat {}	آیت {} کی تفسیر دیکھیں	Voir le tafsir du verset {}
-106s2s5	The tafsir appears under the ayahs once downloaded — the first time needs internet	Tefsir indirildikten sonra ayetlerin altında görünür — ilk seferde internet gerekir	Tafsir tampil di bawah ayat setelah diunduh — pertama kali perlu internet	تفسیر ڈاؤن لوڈ کے بعد آیات کے نیچے نظر آئے گی — پہلی بار انٹرنیٹ چاہیے	Le tafsir s'affiche sous les versets une fois téléchargé — la première fois, il faut internet
 1ape128	Surah {}	{} suresi	Surah {}	سورۃ {}	Sourate {}
 0d7tp49	Index	Fihrist	Daftar isi	فہرست	Sommaire
 12smhhb	Search	Ara	Cari	تلاش	Rechercher
@@ -75,13 +73,7 @@
 049jred	Listen	Dinle	Dengar	سنیں	Écouter
 1rl6a5g	Recite	Dinlet	Setoran	سنائیں	Réciter
 0zls88e	Counter	Sayaç	Penghitung	گنتی	Compteur
-0dz6gpk	Done	Tamamlandı	Selesai	مکمل	Fait
-0m6dpk2	From page {} — you are on page {}	{}. sayfadan — şu an {}. sayfadasınız	Dari halaman {} — Anda di halaman {}	صفحہ {} سے — آپ صفحہ {} پر ہیں	Depuis la page {} — vous êtes page {}
-1ez5929	Your khatm is at page {}	Hatminiz {}. sayfada	Khatam Anda di halaman {}	آپ کا ختم صفحہ {} پر ہے	Votre khatm est à la page {}
-0a54j92	I've reached here	Buraya geldim	Sampai di sini	یہاں تک پہنچا	Je suis arrivé ici
 08dxp79	Go	Git	Buka	جائیں	Aller
-1pwpfld	downloading the edition {}%	baskı indiriliyor %{}	mengunduh edisi {}%	نسخہ ڈاؤن لوڈ ہو رہا ہے {}%	téléchargement de l'édition {} %
-03u8dci	needs internet or downloading the edition	internet ya da baskının indirilmesi gerekir	perlu internet atau unduh edisi	انٹرنیٹ یا نسخے کا ڈاؤن لوڈ درکار ہے	nécessite internet ou le téléchargement de l'édition
 0jy5exx	This page is shown as text until its image is available	Görüntüsü hazır olana dek bu sayfa metin olarak gösteriliyor	Halaman ini ditampilkan sebagai teks sampai gambarnya tersedia	تصویر دستیاب ہونے تک یہ صفحہ متن کی صورت میں دکھایا جا رہا ہے	Cette page s'affiche en texte en attendant son image
 18bal9j	Page {}	Sayfa {}	Halaman {}	صفحہ {}	Page {}
 0mm6es3	Loading the page…	Sayfa yükleniyor…	Memuat halaman…	صفحہ لوڈ ہو رہا ہے…	Chargement de la page…
@@ -98,11 +90,7 @@
 0i60t1c	Larger	Daha büyük	Lebih besar	زیادہ بڑا	Plus grand
 1m6ed27	Largest	En büyük	Terbesar	سب سے بڑا	Le plus grand
 06qme5l	Font size	Yazı boyutu	Ukuran huruf	فونٹ کا سائز	Taille du texte
-0s5uan1	In scanned editions: zoom with two fingers or a double tap, and long-press an ayah for its options.	Taranmış baskılarda: iki parmakla ya da çift dokunarak yakınlaştırın, seçenekler için ayete uzun basın.	Pada edisi pindaian: perbesar dengan dua jari atau ketuk dua kali, dan tekan lama ayat untuk pilihannya.	اسکین شدہ نسخوں میں: دو انگلیوں یا دو بار دبا کر بڑا کریں، اور آیت پر دیر تک دبا کر اختیارات دیکھیں۔	Dans les éditions numérisées : zoomez à deux doigts ou d'un double appui, et appuyez longuement sur un verset pour ses options.
 158zo0r	Mushaf edition	Mushaf baskısı	Edisi Mushaf	مصحف کا نسخہ	Édition du Mushaf
-020pijg	Choosing a scanned edition downloads it fully to your device and deletes the previous scanned edition to save space.	Taranmış bir baskı seçmek onu cihazınıza tamamen indirir ve yer açmak için önceki taranmış baskıyı siler.	Memilih edisi pindaian akan mengunduhnya penuh ke perangkat dan menghapus edisi pindaian sebelumnya untuk menghemat ruang.	اسکین شدہ نسخہ چننے سے وہ مکمل ڈاؤن لوڈ ہوگا اور جگہ بچانے کے لیے پچھلا اسکین شدہ نسخہ حذف ہو جائے گا۔	Choisir une édition numérisée la télécharge entièrement et supprime la précédente pour gagner de la place.
-01bzh9z	Link the Mushaf to tafsir (in the text view)	Mushafı tefsire bağla (metin görünümünde)	Hubungkan Mushaf dengan tafsir (pada tampilan teks)	مصحف کو تفسیر سے جوڑیں (متن والے منظر میں)	Relier le Mushaf au tafsir (affichage texte)
-0mcj64v	Show a short tafsir under each ayah	Her ayetin altında kısa tefsir göster	Tampilkan tafsir singkat di bawah setiap ayat	ہر آیت کے نیچے مختصر تفسیر دکھائیں	Afficher un court tafsir sous chaque verset
 1tdf68l	Your notes ({})	Notlarınız ({})	Catatan Anda ({})	آپ کے نوٹس ({})	Vos notes ({})
 1gyrmgf	Your note — edit	Notunuz — düzenle	Catatan Anda — ubah	آپ کا نوٹ — ترمیم	Votre note — modifier
 0lk6iqp	Memorized	Ezberlendi	Sudah hafal	حفظ شدہ	Mémorisé

@@ -344,3 +344,24 @@ textarea { resize: vertical; line-height: 1.8; }
 .steps { display: flex; flex-direction: column; gap: 8px; } .steps .step { display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-radius: 14px; border: 1px solid var(--line); background: var(--card); text-align: start; }
 .steps .step .n { width: 30px; height: 30px; border-radius: 50%; display: grid; place-items: center; background: var(--soft); color: var(--pri); font-weight: 700; flex: none; }
 .steps .step.done .n { background: var(--pri); color: var(--pri-ink); } .steps .step small { display: block; color: var(--mut); }
+
+/* v1.6.1: smaller and sideways screens */
+@media (orientation: landscape) and (max-height: 520px) {
+  body:has(#view.mushaf) #tabs { display: none; } /* more room for the page; the bar comes back on the other screens */
+  .mbar { padding: 0 8px; } .mtools .mt { min-height: 42px; padding: 3px 0; }
+}
+@media (max-width: 360px) {
+  .ctx.tsm { padding: 6px 8px; gap: 4px; } .ctx.tsm b { font-size: 13px; } .ctx.tsm small { font-size: 11.5px; white-space: normal; }
+  .ctx.tsm .btn.sm { padding: 6px 9px; } .ctx.tsm .ib.sm { width: 30px; height: 30px; }
+  .mt span { font-size: 10px; } .mbar .ib { width: 34px; }
+  .tfp-bar button span { font-size: 10px; }
+}
+/* older WebViews (before Chrome 111) have no color-mix */
+@supports not (color: color-mix(in srgb, red 50%, blue)) {
+  .jmap button { background: linear-gradient(to top, var(--soft) var(--f), var(--card) var(--f)); }
+  .ay.sel { box-shadow: 0 0 0 2px var(--soft); }
+}
+
+/* tools in groups, usage guide */
+.tgroup { font-size: 15px; color: var(--mut); margin: 14px 18px 0; font-weight: 700; }
+.help { margin: 0; } .help dt { font-weight: 700; color: var(--pri); margin-top: 8px; } .help dd { margin: 2px 0 0; line-height: 1.8; }

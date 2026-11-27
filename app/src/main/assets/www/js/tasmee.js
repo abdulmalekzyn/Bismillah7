@@ -324,6 +324,15 @@ const Tasmee = (() => {
     listen();
     if (Native && Native.keepScreenOn) Native.keepScreenOn(true);
     UI.vibrate(40);
+    if (!Store.S.ui.tsmIntro) { // the first time: how it works, in four lines
+      Store.S.ui.tsmIntro = 1; Store.save();
+      setTimeout(() => UI.sheet(`<h3>${ic('target')} كيف يعمل التسميع؟</h3><ul class="tips">
+        <li>اقرأ من حفظك بصوت واضح، وتظهر كل كلمة تقرؤها صحيحة.</li>
+        <li>إن أخطأت ينتظرك حتى تقرأ الكلمة الصحيحة؛ وإعادة ما قرأت لا تُحسب خطأ.</li>
+        <li>«تلميح» يُظهر الحرف الأول ثم الكلمة، والضغط على كلمة مخفية يُريكها لحظة.</li>
+        <li>يتوقف وحده بعد ٣٠ ثانية من الصمت، ويعطيك تقريرًا بمواضع الضعف.</li></ul>
+        <button class="btn pri grow" data-a="sheetClose">فهمت، أبدأ</button>`), 300);
+    }
     clearInterval(T.idle);
     T.idle = setInterval(() => {
       if (!T.on) { clearInterval(T.idle); return; }
@@ -375,7 +384,7 @@ const Tasmee = (() => {
   Act.tsmPause = () => { if (T.paused) { T.lastHeard = Date.now(); if (T.dict) T.paused = false; else listen(); } else { mute(); T.paused = true; } bar(); };
   Act.tsmStop = () => { if (stats().ok + stats().sk + stats().hint) finish(); else stop(); };
   Act.toolTasmee = () => {
-    UI.sheet(`<h3>${ic('mic')} التسميع الآلي</h3><p class="mut">اقرأ من حفظك، والتطبيق يستمع: تظهر كل كلمة تقرؤها بعد أن كانت مخفية، وتظهر الكلمات التي تتجاوزها باللون الأحمر.</p>
+    UI.sheet(`<h3>${ic('mic')} التسميع الآلي</h3><p class="mut">اقرأ من حفظك، والتطبيق يستمع: تظهر كل كلمة تقرؤها بعد أن كانت مخفية، وإن أخطأت ينتظرك حتى تقرأ الكلمة الصحيحة (يمكن تغيير ذلك من الإعدادات).</p>
       <p class="lbl">ماذا تسمّع؟</p>${Tools.rangePick('tsm')}<button class="btn pri grow" data-a="tsmGo">${ic('mic')} ابدأ التسميع</button>
       <p class="mut sm">يستعمل خدمة التعرّف على الكلام في هاتفك، وقد تحتاج اتصالًا بالإنترنت. اقرأ بوضوح وبسرعة معتدلة.</p>
       <button class="btn sm grow" data-a="srSetup">${ic('gear')} محرك التسميع وتجربته</button>`);

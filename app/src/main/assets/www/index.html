@@ -18,32 +18,42 @@
 <div id="toast" hidden></div>
 <input type="file" id="file-in" hidden multiple>
 <input type="file" id="backup-in" hidden accept="application/json,.json">
+<!-- data and the core (order matters: each file may use the ones above it when it loads) -->
 <script src="data/quran.js"></script>
 <script src="js/core.js"></script>
 <script src="data/lines.js"></script>
 <script src="js/plan.js"></script>
 <script src="js/ui.js"></script>
+<!-- interface languages -->
 <script src="js/i18n.js"></script>
 <script src="i18n/en.js"></script>
 <script src="i18n/tr.js"></script>
 <script src="i18n/id.js"></script>
 <script src="i18n/ur.js"></script>
 <script src="i18n/fr.js"></script>
+<!-- shared services -->
 <script src="js/media.js"></script>
+<script src="js/net.js"></script>
+<script src="js/zoom.js"></script>
+<script src="js/cats.js"></script>
+<!-- screens and features -->
 <script src="js/today.js"></script>
 <script src="js/mushaf.js"></script>
-<script src="js/tools.js"></script>
-<script src="js/journal.js"></script>
-<script src="js/progress.js"></script>
-<script src="js/net.js"></script>
 <script src="js/editions.js"></script>
 <script src="js/tafsir.js"></script>
-<script src="js/extras.js"></script>
-<script src="js/quiz.js"></script>
+<script src="js/search.js"></script>
+<script src="js/tools.js"></script>
 <script src="js/tasmee.js"></script>
-  <script src="js/mistakes.js"></script>
+<script src="js/mistakes.js"></script>
 <script src="js/similar.js"></script>
+<script src="js/khatma.js"></script>
+<script src="js/journal.js"></script>
+<script src="js/progress.js"></script>
+<script src="js/downloads.js"></script>
+<script src="js/srsetup.js"></script>
+<script src="js/quiz.js"></script>
 <script src="js/settings.js"></script>
+<!-- start-up -->
 <script src="js/app.js"></script>
 </body>
 </html>

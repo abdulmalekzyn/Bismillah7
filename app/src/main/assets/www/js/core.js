@@ -150,10 +150,13 @@ const Store = (() => {
       nearPages: 20, farAmt: 20, tilawaAmt: 40, listenAmt: 10, repeat: 20, linkRepeat: 20,
       tracks: { tilawa: 1, listen: 1, weekly: 1, nightly: 1, pre: 1, new: 1, near: 1, far: 1, srs: 0, manzil: 0 },
       reciter: 'Husary_64kbps', playRepeat: 1, playGap: 0, favRec: [], mq: {}, srEngine: '',
+      tsmStrict: true, // tasmee': wait for the right word (false: pass it and mark it red)
+      dataMode: 'wifi', // 'wifi': nothing is downloaded by itself on mobile data; 'always'
     },
     mem: new Array(Q.N).fill(0),
     ptr: { far: 0, tilawa: 0, listen: 0, manzil: 0 },
-    days: {}, week: null, srs: [],
+    days: {}, week: null, srs: [], // srs: spaced reviews {rs: ranges, stage, due: day number}
+    mist: {}, // the mistakes log: ayah -> {n, w: {word: count}, t: day, h: heard text, k: {kind: count}, ok}
     notes: [], marks: {}, recs: [], files: [],
     cats: { notes: ['عامة', 'تدبّر', 'تفسير', 'متشابهات', 'أخطاء التلاوة', 'تجويد'], marks: ['مواضع الخطأ', 'المتشابهات', 'علامات القراءة'] },
     khatma: null, khatmaDone: 0,
@@ -164,7 +167,7 @@ const Store = (() => {
       { h: 17, m: 0, on: 0, label: 'ورد المراجعة' },
       { h: 21, m: 30, on: 0, label: 'التحضير الليلي' },
     ],
-    ui: { theme: 'auto', font: 26, page: 1, hide: 'all', edition: 'kfgqpc/hafs-wasat', tafsir: 'ar-tafsir-muyassar' },
+    ui: { theme: 'auto', font: 26, page: 1, hide: 'all', edition: 'text', tafsir: 'ar-tafsir-muyassar' }, // and small flags (lpHint, tsmIntro, edVer, tfRecent, tfFont …)
   });
   let S = defaults(), timer = null;
   const merge = (base, saved) => {

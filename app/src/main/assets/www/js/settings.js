@@ -56,6 +56,7 @@ const Settings = (() => {
       <section class="card"><h3>اللغة · Language</h3><div class="chips" translate="no">${I18N.LANGS.map(([c, n]) => `<button class="chip ${I18N.lang === c ? 'on' : ''}" data-a="setLang" data-v="${c}">${n}</button>`).join('')}</div></section>
       <section class="card"><h3>المظهر</h3>${W.chips('setTheme', [['auto', 'تلقائي'], ['light', 'فاتح'], ['sepia', 'بنّي'], ['dark', 'داكن']], u.theme)}
         <label class="fld">اسمك (للتحية)<input type="text" data-c="setName" value="${esc(S().name)}" placeholder="اختياري"></label></section>
+      <section class="card"><h3>${ic('help')} المساعدة</h3><div class="col gap"><button class="btn" data-a="toolHelp">${ic('book')} دليل الاستخدام</button><button class="btn" data-a="toolGuide">${ic('layers')} دليل طرق الحفظ</button></div></section>
       <section class="card"><h3>النسخ الاحتياطي</h3><p class="mut">تحفظ النسخة خطتك وتقدّمك وملاحظاتك (دون التسجيلات والملفات).</p>
         <div class="row gap"><button class="btn grow" data-a="bkExport">${ic('download')} تصدير نسخة</button><button class="btn grow" data-a="bkImport">استيراد نسخة</button></div>
         <button class="btn danger grow mt8" data-a="resetAll">مسح كل البيانات والبدء من جديد</button></section>
@@ -128,7 +129,7 @@ const Settings = (() => {
   const obOrRefresh = () => { if (S().setup) UI.refresh(); else ob(); };
   const ob = () => {
     const v = $('#view'), y = v.scrollTop; document.body.classList.add('ob'); v.className = 'onb';
-    const needPlan = !!Plan.METHODS[S().method].tracks?.new || S().method === 'custom';
+    const needPlan = !!(Plan.METHODS[S().method].tracks || {}).new || S().method === 'custom'; // (no ?. : older WebViews)
     const steps = [
       () => `<div class="chips langs" translate="no">${I18N.LANGS.map(([c, n]) => `<button class="chip ${I18N.lang === c ? 'on' : ''}" data-a="setLang" data-v="${c}">${n}</button>`).join('')}</div><div class="ob-hero"><div class="logo">${ic('book')}</div><p class="basm">${esc(Q.A[0])}</p><h1>حصون الحفظ</h1>
         <p>رفيقك اليومي لحفظ القرآن الكريم ومراجعته: خطة واضحة، وأوراد تُحصّن حفظك، وأدوات تعينك على الإتقان والمواظبة.</p></div>

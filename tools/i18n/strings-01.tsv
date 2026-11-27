@@ -40,14 +40,6 @@
 1v8fxoh	Recitation downloaded	Tilavet indirildi	Murattal selesai diunduh	تلاوت ڈاؤن لوڈ ہو گئی	Récitation téléchargée
 0h41ufe	failed	başarısız	gagal	ناکام	échec
 1gf1di0	Stop	Durdur	Hentikan	روکیں	Arrêter
-16gsd9i	Madinah Mushaf — King Fahd Complex (Hafs)	Medine Mushafı — Kral Fahd Kompleksi (Hafs)	Mushaf Madinah — Kompleks King Fahd (Hafs)	مدینہ مصحف — شاہ فہد کمپلیکس (حفص)	Mushaf de Médine — Complexe du Roi Fahd (Hafs)
-1x4ny6a	The Complex's newer printing; 25 pages start one or two ayahs differently from the older printing	Kompleksin yeni baskısı; 25 sayfanın başlangıcı eski baskıdan bir iki ayet farklıdır	Cetakan terbaru Kompleks; 25 halaman dimulai satu atau dua ayat berbeda dari cetakan lama	کمپلیکس کی نئی طباعت؛ 25 صفحات کا آغاز پرانی طباعت سے ایک دو آیات مختلف ہے	Impression récente du Complexe ; 25 pages commencent un ou deux versets différemment de l'ancienne
-1u7jd0d	Interactive text (Uthmani Hafs script)	Etkileşimli metin (Osmanlı Hafs hattı)	Teks interaktif (khat Utsmani Hafs)	انٹرایکٹو متن (عثمانی رسم الخط، حفص)	Texte interactif (écriture othmanienne, Hafs)
-1pr9ig5	Built in: supports hiding, recitation checking and tafsir under the ayahs — no download needed	Uygulamada yerleşik: gizleme, ezber dinletme ve ayet altı tefsiri destekler — indirme gerekmez	Bawaan aplikasi: mendukung sembunyi teks, setoran hafalan dan tafsir di bawah ayat — tanpa unduhan	ایپ میں شامل: چھپانے، سنانے اور آیات کے نیچے تفسیر کی سہولت — ڈاؤن لوڈ کی ضرورت نہیں	Intégré : masquage, récitation guidée et tafsir sous les versets — sans téléchargement
-06xp0dg	Madinah Mushaf — “Ayat” edition (Hafs)	Medine Mushafı — “Ayat” baskısı (Hafs)	Mushaf Madinah — edisi “Ayat” (Hafs)	مدینہ مصحف — “آیات” نسخہ (حفص)	Mushaf de Médine — édition « Ayat » (Hafs)
-1gif4tc	Colour-coded Tajweed Mushaf (Hafs)	Renkli Tecvidli Mushaf (Hafs)	Mushaf Tajwid berwarna (Hafs)	رنگین تجوید والا مصحف (حفص)	Mushaf de tajwid en couleurs (Hafs)
-1gs1cl8	Madinah Mushaf in the Warsh reading — King Fahd Complex	Verş kıraatiyle Medine Mushafı — Kral Fahd Kompleksi	Mushaf Madinah riwayat Warsy — Kompleks King Fahd	ورش کی روایت میں مدینہ مصحف — شاہ فہد کمپلیکس	Mushaf de Médine, lecture Warsh — Complexe du Roi Fahd
-07gr1wb	Warsh Mushaf — “Ayat” edition	Verş Mushafı — “Ayat” baskısı	Mushaf Warsy — edisi “Ayat”	ورش مصحف — “آیات” نسخہ	Mushaf Warsh — édition « Ayat »
 0wsow7g	This edition is fully downloaded	Bu baskı tamamen indirildi	Edisi ini sudah terunduh lengkap	یہ نسخہ مکمل ڈاؤن لوڈ ہو چکا ہے	Cette édition est entièrement téléchargée
 12h39v2	The previous edition was removed to save space	Yer açmak için önceki baskı silindi	Edisi sebelumnya dihapus untuk menghemat ruang	جگہ بچانے کے لیے پچھلا نسخہ حذف کر دیا گیا	L'édition précédente a été supprimée pour gagner de la place
 0r21f8w	Al-Mukhtasar fi al-Tafsir	el-Muhtasar fi't-Tefsir	Al-Mukhtashar fi at-Tafsir	المختصر فی التفسیر	Al-Mukhtasar fi at-Tafsir
@@ -108,12 +100,7 @@
 1otxi29	Al-Siraj	es-Sirâc	As-Siraj	السراج	As-Siraj
 1fmlg18	I'rab	İ'râb	I'rab	اعراب	I'rab
 092wdyc	Already downloaded	Zaten indirildi	Sudah diunduh	پہلے ہی ڈاؤن لوڈ ہو چکا	Déjà téléchargé
-1ibm373	Choose a tafsir	Tefsir seçin	Pilih tafsir	تفسیر منتخب کریں	Choisir un tafsir
-1l8tn5d	Loading…	Yükleniyor…	Memuat…	لوڈ ہو رہا ہے…	Chargement…
-1x4oktb	This ayah is explained together with ayah {}	Bu ayetin tefsiri {}. ayetle birlikte verilmiştir	Tafsir ayat ini disebut bersama ayat {}	اس آیت کی تفسیر آیت {} کے ساتھ ہے	Ce verset est expliqué avec le verset {}
 0jt6jok	This book has no commentary for this ayah.	Bu kitapta bu ayetin tefsiri yok.	Tidak ada tafsir untuk ayat ini dalam kitab ini.	اس کتاب میں اس آیت کی تفسیر موجود نہیں۔	Ce livre ne commente pas ce verset.
-0zei3cc	Couldn't load the tafsir	Tefsir yüklenemedi	Tafsir gagal dimuat	تفسیر لوڈ نہیں ہو سکی	Impossible de charger le tafsir
-0cskogu	Check your internet connection, or download this tafsir from “Downloads” to use it offline.	İnternet bağlantınızı kontrol edin ya da çevrimdışı kullanmak için bu tefsiri “İndirmeler”den indirin.	Periksa koneksi internet, atau unduh tafsir ini dari “Unduhan” agar bisa dipakai tanpa internet.	انٹرنیٹ کنکشن چیک کریں، یا آف لائن استعمال کے لیے یہ تفسیر “ڈاؤن لوڈز” سے ڈاؤن لوڈ کریں۔	Vérifiez votre connexion, ou téléchargez ce tafsir depuis « Téléchargements » pour l'utiliser hors ligne.
 1tma7r5	Tafsir	Tefsir	Tafsir	تفسیر	Tafsir
 1g0iopj	Note	Not	Catatan	نوٹ	Note
 12lsu7y	Mushaf	Mushaf	Mushaf	مصحف	Mushaf
@@ -121,7 +108,6 @@
 0xdxu4t	Previous	Önceki	Sebelumnya	پچھلا	Précédent
 1wrai4a	Next	Sonraki	Berikutnya	اگلا	Suivant
 1dxg4tz	All tafsirs	Tüm tefsirler	Semua tafsir	تمام تفاسیر	Tous les tafsirs
-0ug3ari	Ayah of the tafsir	Tefsir edilen ayet	Ayat yang ditafsirkan	تفسیر والی آیت	Verset commenté
 1955en2	Preparing the index…	Dizin hazırlanıyor…	Menyiapkan indeks…	فہرست تیار ہو رہی ہے…	Préparation de l'index…
 1xk4ox1	Type a word or part of an ayah — no need for diacritics or hamzas.	Bir kelime ya da ayetin bir kısmını yazın — hareke ve hemze gerekmez.	Ketik satu kata atau potongan ayat — tidak perlu harakat atau hamzah.	کوئی لفظ یا آیت کا حصہ لکھیں — اعراب اور ہمزہ کی ضرورت نہیں۔	Tapez un mot ou une partie de verset — sans voyelles ni hamzas.
 17bto5l	showing the first 150	ilk 150 gösteriliyor	menampilkan 150 pertama	پہلے 150 دکھائے جا رہے ہیں	les 150 premiers sont affichés

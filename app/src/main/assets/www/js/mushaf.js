@@ -72,7 +72,8 @@ const Mushaf = (() => {
     const rows = [...pg.children], widths = rows.map(r => (r.classList.contains('ln') ? r.getBoundingClientRect().width : 0));
     pg.classList.remove('measure');
     const max = Math.max(...widths, 1), nrows = Math.max(rows.length, 15);
-    const fs = Math.max(12, Math.min(40 * W / max * .99, H / (nrows * 1.95), 46));
+    // upright: the whole page fits the screen; sideways (or a very wide tablet) the lines fill the width and the page scrolls
+    const byWidth = 40 * W / max * .99, fs = Math.max(12, Math.min(byWidth, W > H * 1.15 ? 44 : H / (nrows * 1.95), 46));
     pg.style.fontSize = fs.toFixed(2) + 'px';
     rows.forEach((r, i) => { if (widths[i] && widths[i] * fs / 40 < W * .82) r.classList.add('c'); }); // short lines (pages 1-2, the end of a surah) stay centred
   };
@@ -262,7 +263,7 @@ const Mushaf = (() => {
     const state = e => { if (!e.ext) return ''; const j = DL.get('pg:' + e.id); if (j && j.on) return ` · جارٍ التنزيل ${num(Math.round(j.done / j.total * 100))}٪`; return counts[e.id] >= 604 ? ' · منزَّلة على جهازك' : ''; };
     UI.sheet(`<h3>طبعة المصحف</h3><p class="mut sm">الطبعة النصية خفيفة ولا تحتاج تنزيلًا. اختيار طبعة مصوّرة ينزّلها كاملة على جهازك ويحذف الطبعة المصوّرة السابقة لتوفير المساحة.</p><div class="col gap">${Editions.LIST.map(e => `<button class="mcard ${e.id === cur ? 'on' : ''}" data-a="mEdSet" data-v="${e.id}"><b>${e.name}</b><p>${[e.note, e.ext ? `≈ ${num(e.mb)} م.ب` : '', e.other ? 'ترقيم صفحاتها قد يخالف خطة الحفظ' : '', state(e).replace(/^ · /, '')].filter(Boolean).join(' · ')}</p></button>`).join('')}</div>
       ${cur === 'flow' ? `<p class="lbl">حجم الخط</p>${W.chips('mFontSet', [[20, 'صغير'], [23, 'متوسط'], [26, 'كبير'], [30, 'أكبر'], [34, 'الأكبر']], Store.S.ui.font)}` : '<p class="mut sm">في الطبعات المصوّرة: كبّر بإصبعين أو بالضغط مرتين. اضغط مطوّلًا على الآية لخياراتها.</p>'}
-      <button class="btn pri grow" data-a="sheetClose">تم</button>`);
+      <div class="row gap"><button class="btn grow" data-a="toolHelp">${ic('help')} دليل الاستخدام</button><button class="btn pri grow" data-a="sheetClose">تم</button></div>`);
   };
   Act.mEdSet = async el => {
     const id = el.dataset.v; UI.closeSheet();

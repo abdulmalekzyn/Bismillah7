@@ -51,4 +51,15 @@ for (let i = 1; i < ls.length; i++) if (ls[i] <= ls[i - 1]) throw new Error('lin
 for (const w of ws) if (!ls.includes(w)) throw new Error('a page does not begin on a line');
 const delta = a => a.map((x, i) => x - (i ? a[i - 1] : 0));
 fs.writeFileSync(path.join(www, 'data/lines.js'), 'window.QLINES=' + JSON.stringify({ n: ourStart[A.length], ws: delta(ws), ls: delta(ls) }) + ';\n');
+// one page numbering for the whole app: the first ayah that starts on each page of the printing replaces the
+// older page index in data/quran.js (they differed for 56 ayahs that begin at the foot of a page)
+{
+  const qf = path.join(www, 'data/quran.js'), src = fs.readFileSync(qf, 'utf8'), first = [];
+  let p = 0;
+  for (let g = 0; g < A.length; g++) { while (p + 1 < ws.length && ws[p + 1] <= ourStart[g]) p++; if (first[p] == null) first[p] = g; }
+  if (first.length !== 604 || first.some(x => x == null)) throw new Error('a page without an ayah start');
+  const out = src.replace(/"pages":\[[0-9,]*\]/, '"pages":' + JSON.stringify(first));
+  if (out === src && !src.includes('"pages":' + JSON.stringify(first))) throw new Error('pages not found in quran.js');
+  fs.writeFileSync(qf, out);
+}
 console.log('pages', ws.length, 'lines', ls.length, (fs.statSync(path.join(www, 'data/lines.js')).size / 1024).toFixed(0) + ' KB');

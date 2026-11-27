@@ -5,7 +5,7 @@ const Editions = (() => {
   // layout 'madinah': the pages and lines of the King Fahd Complex printing (data/lines.js); 'classic': the older page index
   const LIST = [
     { id: 'text', layout: 'madinah', name: 'المصحف النصي — على طبعة مجمع الملك فهد', note: 'خفيف جدًّا: النص بخط الطبعة نفسها وفي أسطرها وصفحاتها، دون صور ولا زخارف. لا يحتاج تنزيلًا، ويدعم الإخفاء والتسميع وتحديد الآية.' },
-    { id: 'flow', layout: 'classic', name: 'نص متدفّق قابل للتكبير', note: 'نص يملأ الشاشة وتكبّر خطه كما تشاء — مناسب لضعف النظر. ترقيم صفحاته للمصحف القديم.' },
+    { id: 'flow', layout: 'classic', name: 'نص متدفّق قابل للتكبير', note: 'نص يملأ الشاشة وتكبّر خطه كما تشاء — مناسب لضعف النظر، وصفحاته هي صفحات المصحف نفسها.' },
     { id: 'kfgqpc/hafs-wasat', layout: 'madinah', ext: 'jpg', name: 'صور مصحف المدينة — مجمع الملك فهد (حفص)', mb: 180, dlmb: 180, pos: true, note: 'صور الطبعة بزخارفها كما صدرت.' },
     { id: 'ayat/hafs', layout: 'classic', ext: 'png', name: 'صور مصحف المدينة — نسخة «آيات» (حفص)', mb: 60, dlmb: 60 },
     { id: 'ayat/tajweed', layout: 'classic', ext: 'png', name: 'صور مصحف التجويد الملوَّن (حفص)', mb: 75, dlmb: 75 },

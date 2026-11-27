@@ -103,7 +103,9 @@ public class MainActivity extends Activity {
         s.setMediaPlaybackRequiresUserGesture(false);
         s.setAllowFileAccess(false);
         s.setAllowContentAccess(true);
-        s.setTextZoom(100);
+        // follow the phone's font size (for weak eyes), within what the layout can take
+        float fs = getResources().getConfiguration().fontScale;
+        s.setTextZoom(Math.max(85, Math.min(130, Math.round(fs * 100))));
         // the page has its own light/dark themes: never let the WebView darken it by itself
         if (Build.VERSION.SDK_INT >= 33) s.setAlgorithmicDarkeningAllowed(false);
         else if (Build.VERSION.SDK_INT >= 29) forceDarkOff(s);
