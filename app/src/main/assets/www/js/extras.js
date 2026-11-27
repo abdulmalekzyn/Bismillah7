@@ -88,9 +88,9 @@ const Zoom = {
 const DL = (() => {
   const jobs = {};
   const emit = id => document.dispatchEvent(new CustomEvent('dlchange', { detail: id }));
-  const run = async (id, label, items, worker) => {
+  const run = async (id, label, items, worker, quiet) => {
     if (jobs[id] && jobs[id].on) return;
-    const j = jobs[id] = { label, total: items.length, done: 0, fail: 0, on: true, stop: false };
+    const j = jobs[id] = { label, total: items.length, done: 0, fail: 0, on: true, stop: false, quiet: !!quiet };
     let i = 0; emit(id);
     const next = async () => {
       while (i < items.length && !j.stop) {
@@ -101,7 +101,7 @@ const DL = (() => {
     };
     await Promise.all([next(), next(), next(), next()]);
     j.on = false; emit(id);
-    if (!j.stop) UI.toast(j.fail ? `انتهى «${label}» مع تعذّر ${num(j.fail)} عنصر — أعد المحاولة لإكمالها` : `اكتمل تحميل «${label}»`);
+    if (!j.stop && !(j.quiet && j.fail)) UI.toast(j.fail ? `انتهى «${label}» مع تعذّر ${num(j.fail)} عنصر — أعد المحاولة لإكمالها` : `اكتمل تحميل «${label}»`);
   };
   const stop = id => { if (jobs[id]) jobs[id].stop = true; };
   // native jobs (audio) report through window.onDl
@@ -109,7 +109,7 @@ const DL = (() => {
     const j = jobs[id] || (jobs[id] = { label: id });
     Object.assign(j, { done, total, fail, on: !fin });
     emit(id);
-    if (fin && !j.stop) UI.toast(fail ? `انتهى التحميل مع تعذّر ${num(fail)} ملف — أعد المحاولة لإكمالها` : 'اكتمل تحميل التلاوة');
+    if (fin && !j.stop && !(j.quiet && fail)) UI.toast(fail ? `انتهى التحميل مع تعذّر ${num(fail)} ملف — أعد المحاولة لإكمالها` : (id.startsWith('pg:') ? `اكتمل تحميل «${j.label}»` : 'اكتمل تحميل التلاوة'));
   };
   const bar = id => {
     const j = jobs[id];
@@ -124,38 +124,81 @@ const DL = (() => {
 const Editions = (() => {
   const BASE = 'https://raw.githubusercontent.com/QuranHub/quran-pages-images/main/';
   const LIST = [
-    { id: 'text', name: 'النص التفاعلي (خط حفص العثماني)', note: 'يدعم الإخفاء والتظليل والضغط على الآيات — يعمل دون إنترنت' },
-    { id: 'kfgqpc/hafs-wasat', ext: 'jpg', name: 'مصحف المدينة النبوية — مجمع الملك فهد (حفص)', mb: 180 },
+    { id: 'kfgqpc/hafs-wasat', ext: 'jpg', name: 'مصحف المدينة النبوية — مجمع الملك فهد (حفص)', mb: 180, pos: true, note: 'الطبعة الحديثة للمجمع؛ تختلف بداية ٢٥ صفحة عن الطبعة القديمة بآية أو آيتين' },
+    { id: 'text', name: 'النص التفاعلي (خط حفص العثماني)', note: 'مدمج في التطبيق: يدعم الإخفاء والتسميع والتفسير تحت الآيات — لا يحتاج تنزيلًا' },
     { id: 'ayat/hafs', ext: 'png', name: 'مصحف المدينة — نسخة «آيات» (حفص)', mb: 60 },
     { id: 'ayat/tajweed', ext: 'png', name: 'مصحف التجويد الملوَّن (حفص)', mb: 75 },
     { id: 'kfgqpc/warsh', ext: 'jpg', name: 'مصحف المدينة برواية ورش — مجمع الملك فهد', mb: 220, other: true },
     { id: 'ayat/warsh', ext: 'png', name: 'مصحف ورش — نسخة «آيات»', mb: 70, other: true },
   ];
   const get = id => LIST.find(e => e.id === id) || LIST[0];
-  const key = (id, p) => `pg/${id}/${String(p).padStart(3, '0')}`;
+  const p3 = p => String(p).padStart(3, '0');
+  const dir = id => 'pages/' + id.replace(/\//g, '-');
+  const file = (e, p) => `${dir(e.id)}/${p3(p)}.${e.ext}`;
+  const key = (id, p) => `pg/${id}/${p3(p)}`;
   const remote = (e, p) => `${BASE}${e.id}/${p}.${e.ext}`;
-  const fetchPage = async (e, p) => {
+  const native = () => !!(Native && Native.dlStart);
+  const fetchPage = async (e, p) => { // browser fallback: keep pages in IndexedDB
     const r = await fetch(remote(e, p)); if (!r.ok) throw new Error('http ' + r.status);
     const b = await r.blob(); await Blobs.put(key(e.id, p), b); return b;
   };
-  const urls = new Map(); // small cache of object URLs
+  const urls = new Map();
   const url = async (id, p) => {
+    const e = get(id);
+    if (native()) return Reciters.has(file(e, p)) ? '/dl/' + file(e, p) : remote(e, p); // <img> loads either
     const k = key(id, p);
     if (urls.has(k)) return urls.get(k);
-    const b = (await Blobs.get(k).catch(() => null)) || await fetchPage(get(id), p);
+    const b = (await Blobs.get(k).catch(() => null)) || await fetchPage(e, p);
     const u = URL.createObjectURL(b); urls.set(k, u);
     if (urls.size > 8) { const first = urls.keys().next().value; URL.revokeObjectURL(urls.get(first)); urls.delete(first); }
     return u;
   };
-  const count = id => Blobs.keys(`pg/${id}/`).then(k => k.length).catch(() => 0);
-  const download = async id => {
-    const e = get(id), have = new Set(await Blobs.keys(`pg/${id}/`).catch(() => []));
-    const items = []; for (let p = 1; p <= 604; p++) if (!have.has(key(id, p))) items.push(p);
-    if (!items.length) { UI.toast('هذه الطبعة محمّلة كاملة'); return; }
-    DL.run('pg:' + id, e.name, items, p => fetchPage(e, p));
+  const count = async id => {
+    if (native()) { try { return JSON.parse(Native.dirInfo(dir(id))).n; } catch (e) { return 0; } }
+    return Blobs.keys(`pg/${id}/`).then(k => k.length).catch(() => 0);
   };
-  const remove = id => Blobs.delPrefix(`pg/${id}/`);
-  return { LIST, get, url, count, download, remove };
+  const download = async (id, quiet) => {
+    const e = get(id); if (!e.ext) return;
+    const jid = 'pg:' + id; if ((DL.get(jid) || {}).on) return;
+    if ((await count(id)) >= 604) { if (!quiet) UI.toast('هذه الطبعة منزَّلة كاملة'); return; }
+    if (native()) {
+      const items = []; for (let p = 1; p <= 604; p++) items.push({ u: remote(e, p), p: file(e, p) }); // existing files are skipped
+      DL.jobs[jid] = { label: e.name, total: 604, done: 0, fail: 0, on: true, quiet: !!quiet };
+      Native.dlStart(jid, JSON.stringify(items));
+    } else {
+      const have = new Set(await Blobs.keys(`pg/${id}/`).catch(() => []));
+      const items = []; for (let p = 1; p <= 604; p++) if (!have.has(key(id, p))) items.push(p);
+      DL.run(jid, e.name, items, p => fetchPage(e, p), quiet);
+    }
+  };
+  const remove = async id => {
+    DL.stop('pg:' + id); if (native() && Native.dlCancel) Native.dlCancel('pg:' + id);
+    if (native()) Native.deleteDir(dir(id));
+    await Blobs.delPrefix(`pg/${id}/`).catch(() => {});
+  };
+  // choosing a printed edition downloads it completely and removes any other printed edition
+  const select = async id => {
+    const e = get(id); Store.S.ui.edition = e.id; Store.save();
+    if (!e.ext) return;
+    let freed = 0;
+    for (const o of LIST) if (o.ext && o.id !== e.id && (await count(o.id)) > 0) { await remove(o.id); freed++; }
+    if (freed) UI.toast('حُذفت الطبعة السابقة لتوفير المساحة');
+    download(e.id, true);
+  };
+  // which image page holds ayah g (the KFGQPC scan is the newer printing — see build-positions.mjs)
+  const pageOf = (id, g) => (get(id).pos && window.QPOS ? QPOS.pg[g] : Q.pageOf[g]);
+  // ayah at a point (image pixel coords) on page p, from the end-marker positions
+  const ayahAt = (p, x, y) => {
+    if (!window.QPOS) return -1;
+    const P = QPOS, LH = 70, line = v => Math.round((v - 92) / LH);
+    let first = -1, last = -1;
+    for (let g = 0; g < P.pg.length; g++) if (P.pg[g] === p) { if (first < 0) first = g; last = g; } else if (first >= 0) break;
+    if (first < 0) return -1;
+    const lp = Math.round((y - 92 - 12) / LH); // markers sit a little above-left of the ayah-number circle
+    for (let g = first; g <= last; g++) { const lm = line(P.y[g]); if (lm > lp || (lm === lp && P.x[g] <= x + 18)) return g; }
+    return last;
+  };
+  return { LIST, get, url, count, download, remove, select, pageOf, ayahAt, dir };
 })();
 
 /* ---------- tafsir ---------- */
@@ -205,13 +248,21 @@ const Tafsir = (() => {
     return { txt: arr[a] || '', from: a + 1, same: a === r.a - 1 };
   };
   const count = slug => Blobs.keys(`tf/${slug}/`).then(k => k.length).catch(() => 0);
-  const download = async (slug, only) => {
+  const download = async (slug, only, quiet) => {
     const have = new Set(await Blobs.keys(`tf/${slug}/`).catch(() => []));
     const items = []; for (let s = 0; s < 114; s++) if ((only == null || only === s) && !have.has(key(slug, s))) items.push(s);
-    if (!items.length) { UI.toast('محمّل من قبل'); return; }
-    DL.run('tf:' + slug, name(slug), items, s => fetchSurah(slug, s));
+    if (!items.length) { if (!quiet) UI.toast('محمّل من قبل'); return; }
+    DL.run('tf:' + slug, name(slug), items, s => fetchSurah(slug, s), quiet);
   };
   const remove = slug => Blobs.delPrefix(`tf/${slug}/`);
+  // every tafsir the user picks is kept complete on the device (deleted only by the user)
+  const tried = new Set();
+  const ensure = async slug => {
+    if (!slug || tried.has(slug) || (DL.get('tf:' + slug) || {}).on) return;
+    tried.add(slug);
+    if ((await count(slug)) < 114) download(slug, null, true);
+  };
+  const choose = slug => { Store.S.ui.tafsir = slug; Store.save(); ensure(slug); };
   const paras = t => t.split(/\n+/).map(p => `<p>${esc(p)}</p>`).join('');
 
   /* quick picker: tap an ayah → choose a tafsir */
@@ -220,7 +271,7 @@ const Tafsir = (() => {
     UI.sheet(`<h3>${ic('text')} اختر التفسير</h3><small class="mut">${F.ayahRef(g)}</small>
       ${GROUPS.map(([k, t, d]) => `<p class="lbl">${t}</p><p class="mut sm" style="margin-top:-4px">${d}</p><div class="col gap">${LIST.filter(x => x[2] === k).map(([slug, n, , h]) => `<button class="mcard ${slug === cur ? 'on' : ''}" data-a="tfPickGo" data-v="${slug}" data-g="${g}" data-here="${here ? 1 : ''}"><b>${n}</b><p>${h}</p></button>`).join('')}</div>`).join('')}`);
   };
-  Act.tfPickGo = el => { Store.S.ui.tafsir = el.dataset.v; Store.save(); UI.closeSheet(); if (el.dataset.here) UI.refresh(); else open(+el.dataset.g); };
+  Act.tfPickGo = el => { choose(el.dataset.v); UI.closeSheet(); if (el.dataset.here) UI.refresh(); else open(+el.dataset.g); };
 
   const V = { g: 0 };
   const body = async root => {
@@ -234,25 +285,27 @@ const Tafsir = (() => {
   };
   const open = g => {
     V.g = g == null ? Q.pageRange(Mushaf.R.page)[0] : g;
+    ensure(Store.S.ui.tafsir);
     UI.push('التفسير', root => {
       const t = info(Store.S.ui.tafsir), grp = GROUPS.find(x => x[0] === t[2]);
-      root.innerHTML = `<div class="pad"><small class="mut">${F.ayahRef(V.g)} · صفحة ${num(Q.pageOf[V.g])}</small><p class="qprev">${W.ayah(V.g)}</p>
+      root.innerHTML = `<div class="pad"><small class="mut">${F.ayahRef(V.g)} · صفحة ${num(Q.pageOf[V.g])}</small><p class="qprev">${W.ayah(V.g)}</p>${I18N.meaningHtml(V.g)}
         <button class="tfsel" data-a="tfPicker"><span class="tag">${grp[1]}</span><b class="grow">${t[1]}</b>${ic('list')}</button>
         <div class="chips mt8">${LIST.filter(x => x[2] === t[2]).slice(0, 5).map(([slug, n]) => `<button class="chip ${slug === t[0] ? 'on' : ''}" data-a="tfQuick" data-v="${slug}">${short(slug)}</button>`).join('')}</div>
-        <div class="tfbody" id="tf-body"></div>
+        <div id="tf-dl">${DL.bar('tf:' + t[0])}</div>
+        <div class="tfbody" id="tf-body" translate="no"></div>
         <div class="row gap mt8"><button class="btn grow" data-a="tfStep" data-v="-1">${ic('prev')} السابقة</button><button class="btn" data-a="tfNote" aria-label="ملاحظة">${ic('edit')}</button><button class="btn" data-a="tfGo" aria-label="المصحف">${ic('book')}</button><button class="btn grow" data-a="tfStep" data-v="1">التالية ${ic('next')}</button></div>
-        <button class="btn grow mt8" data-a="tfSave">${ic('download')} نزّل تفسير هذه السورة ليعمل دون إنترنت</button></div><div class="sp"></div>`;
+        <button class="btn grow mt8" data-a="tfPicker">${ic('list')} كل التفاسير</button></div><div class="sp"></div>`;
       body(root);
     });
   };
   Act.tfPicker = () => picker(V.g, true);
-  Act.tfQuick = el => { Store.S.ui.tafsir = el.dataset.v; Store.save(); UI.refresh(); };
+  Act.tfQuick = el => { choose(el.dataset.v); UI.refresh(); };
   Act.tfStep = el => { V.g = Math.max(0, Math.min(Q.N - 1, V.g + +el.dataset.v)); UI.render(); };
   Act.tfNote = () => Journal.editNote(null, V.g);
   Act.tfGo = () => Mushaf.open({ ranges: [[V.g, V.g]], title: 'آية التفسير' });
-  Act.tfSave = () => download(Store.S.ui.tafsir, Q.ref(V.g).s);
   Act.toolTafsir = () => open(null);
-  return { LIST, GROUPS, name, info, open, picker, ayah, count, download, remove };
+  document.addEventListener('dlchange', e => { const el = $('#tf-dl'); if (el && e.detail === 'tf:' + Store.S.ui.tafsir) el.innerHTML = DL.bar(e.detail); });
+  return { LIST, GROUPS, name, info, open, picker, ayah, count, download, remove, ensure, choose };
 })();
 
 /* ---------- search (typed without tashkeel) ---------- */
@@ -260,7 +313,7 @@ const Search = (() => {
   let idx = null, loading = null, q = '';
   const load = () => loading || (loading = new Promise((res, rej) => {
     const s = document.createElement('script'); s.src = 'data/search.js';
-    s.onload = () => { idx = window.QSEARCH.split('\n'); window.QSEARCH = null; res(); }; s.onerror = rej;
+    s.onload = () => { idx = window.QSEARCH_ARR = window.QSEARCH.split('\n'); window.QSEARCH = null; res(); }; s.onerror = e => { loading = null; rej(e); };
     document.head.appendChild(s);
   }));
   const find = query => {
@@ -275,7 +328,7 @@ const Search = (() => {
     if (bare(q).length < 2) { box.innerHTML = '<p class="mut c">اكتب كلمة أو جزءًا من آية، ولا يلزم التشكيل ولا الهمزات.</p>'; return; }
     const r = find(q);
     box.innerHTML = `<p class="mut">${r.length ? `عدد الآيات: ${num(r.length)}${r.length > 150 ? ' — تُعرض أول ١٥٠' : ''}` : 'لا نتائج. جرّب كلمة أقصر أو رسمًا آخر.'}</p>` +
-      r.slice(0, 150).map(g => `<article class="card mk" data-a="srOpen" data-g="${g}"><div class="row"><b class="grow">${F.ayahRef(g)}</b><small class="mut">ص ${num(Q.pageOf[g])} · الجزء ${num(Q.juzOf[g])}</small></div><p class="qline">${W.ayah(g)}</p></article>`).join('');
+      r.slice(0, 150).map(g => `<article class="card mk" data-a="srOpen" data-g="${g}"><div class="row"><b class="grow">${F.ayahRef(g)}</b><small class="mut">ص ${num(Q.pageOf[g])} · الجزء ${num(Q.juzOf[g])}</small></div><p class="qline">${W.ayah(g)}</p>${I18N.meaningHtml(g)}</article>`).join('');
   };
   const open = () => UI.push('البحث في المصحف', root => {
     root.innerHTML = `<div class="pad"><input type="search" id="sr-q" placeholder="ابحث في القرآن…" data-i="srInput" value="${esc(q)}"><div id="sr-list" class="mt8"></div></div><div class="sp"></div>`;
@@ -285,7 +338,7 @@ const Search = (() => {
   Chg.srInput = el => { q = el.value; clearTimeout(t); t = setTimeout(results, 220); };
   Act.srOpen = el => Mushaf.open({ ranges: [[+el.dataset.g, +el.dataset.g]], title: 'نتيجة البحث' });
   Act.toolSearch = open;
-  return { open };
+  return { open, load };
 })();
 
 /* ---------- recitation tilawa khatma ---------- */

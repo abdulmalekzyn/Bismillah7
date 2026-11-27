@@ -55,3 +55,23 @@ const seen = new Set();
 for (let d = 0; d < 7; d++) { const t = Plan.day().tasks.find(x => x.t === 'manzil'); for (let g = t.r[0][0]; g <= t.r[0][1]; g++) seen.add(g); Plan.complete(t); nextDay(); }
 assert.equal(seen.size, Q.N); // the weekly cycle covers the whole Quran
 console.log('scheduler self-test passed');
+
+// start point: user knows juz 1-6 and wants to continue from juz 7
+Store.reset(); for (let j = 1; j <= 6; j++) Plan.setMem(Q.juzRange(j), true);
+Plan.applyMethod('takrar'); Store.S.cfg.memDays = [1, 1, 1, 1, 1, 1, 1];
+assert.equal(Q.juzOf[Plan.day().tasks.find(t => t.t === 'new').r[0][0]], 7);
+// ...or start from a chosen surah (al-Kahf) instead
+Store.reset(); Plan.applyMethod('takrar'); Store.S.cfg.memDays = [1, 1, 1, 1, 1, 1, 1]; Store.S.cfg.startAt = Q.SU[17].start;
+assert.equal(Plan.day().tasks.find(t => t.t === 'new').r[0][0], Q.SU[17].start);
+// extra wird: optional, continues after today's portion, and an unfinished one does not count
+nextDay();
+const nt = Plan.day().tasks.find(t => t.t === 'new');
+for (const t of Plan.day().tasks) Plan.complete(t);
+const before2 = Plan.daySum(DT.today());
+const ex = Plan.addExtra();
+assert(ex && ex.r[0][0] === nt.r[nt.r.length - 1][1] + 1, 'extra continues after today');
+assert.deepEqual(Plan.daySum(DT.today()), before2, 'unfinished extra is not counted');
+Plan.complete(ex); assert.equal(Plan.daySum(DT.today())[0], before2[0] + 1);
+nextDay();
+assert.equal(Plan.day().tasks.find(t => t.t === 'new').r[0][0], ex.r[ex.r.length - 1][1] + 1, 'tomorrow continues after the extra');
+console.log('start point + extra wird tests passed');

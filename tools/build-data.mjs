@@ -41,6 +41,7 @@ const data = {
   rub: list(hafs.HizbQuarterList, 240),
   manzil: list(hafs.ManzilList, 7),
   sajda: hafs.SajdaList.map(x => x - 1),
+  tr: quran.map(s => s.transliteration), // surah names in Latin letters (Tanzil transliteration)
 };
 fs.writeFileSync(path.join(www, 'data/quran.js'), 'window.QDATA=' + JSON.stringify(data) + ';\n');
 
@@ -60,7 +61,52 @@ for (let s = 1; s <= 114; s++) {
   });
 }
 if (idx.length !== 6236) throw new Error('search index size');
-fs.writeFileSync(path.join(www, 'data/search.js'), 'window.QSEARCH=' + JSON.stringify(idx.join('\n')) + ';\n');
+// Word alignment for recitation following: the displayed Uthmani words vs the plain words above.
+// They differ in 371 ayahs (mostly the vocative «يا» joined to the next word: يَٰٓأَيُّهَا = «يا أيها»).
+// For those, store how many plain words each Uthmani word covers, found by a minimum-edit-distance alignment.
+const bareU = w => bare(w).replace(/[ؤ]/g, 'و').replace(/[ئ]/g, 'ي').replace(/ء/g, '').replace(/ا/g, '');
+const lev = (a, b) => {
+  const d = Array.from({ length: a.length + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= b.length; j++) d[0][j] = j;
+  for (let i = 1; i <= a.length; i++) for (let j = 1; j <= b.length; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return d[a.length][b.length];
+};
+const split = {};
+ayahs.forEach((u, g) => {
+  const U = u.split(' ').filter(Boolean), P = idx[g].split(' ');
+  if (U.length === P.length) return;
+  // dp[i][j]: best cost aligning U[0..i) with P[0..j); each Uthmani word takes 1..3 plain words
+  const INF = 1e9, dp = Array.from({ length: U.length + 1 }, () => new Array(P.length + 1).fill(INF)), from = dp.map(r => r.map(() => 0));
+  dp[0][0] = 0;
+  for (let i = 1; i <= U.length; i++) for (let j = 1; j <= P.length; j++) {
+    for (let k = 1; k <= 3 && k <= j; k++) {
+      const c = dp[i - 1][j - k] + lev(bareU(U[i - 1]), bareU(P.slice(j - k, j).join(''))) + (k - 1) * 0.5;
+      if (c < dp[i][j]) { dp[i][j] = c; from[i][j] = k; }
+    }
+    if (i >= 2) { // two Uthmani words written as one plain word (بَعۡدَ مَا = بعدما)
+      const c = dp[i - 2][j - 1] + lev(bareU(U[i - 2] + U[i - 1]), bareU(P[j - 1])) + 0.5;
+      if (c < dp[i][j]) { dp[i][j] = c; from[i][j] = -1; }
+    }
+  }
+  if (dp[U.length][P.length] >= INF) throw new Error('alignment failed at ayah ' + g);
+  const ks = [];
+  for (let i = U.length, j = P.length; i > 0;) {
+    if (from[i][j] === -1) { ks.unshift(1, 0); i -= 2; j -= 1; } else { ks.unshift(from[i][j]); j -= from[i][j]; i--; }
+  }
+  if (ks.length !== U.length || ks.reduce((x, y) => x + y, 0) !== P.length) throw new Error('bad alignment at ' + g);
+  split[g] = ks.join('');
+});
+if (Object.keys(split).length !== 371) throw new Error('unexpected alignment count ' + Object.keys(split).length);
+fs.writeFileSync(path.join(www, 'data/search.js'), 'window.QSEARCH=' + JSON.stringify(idx.join('\n')) + ';\nwindow.QSPLIT=' + JSON.stringify(split) + ';\n');
+
+// Translations of the meanings (quran-json; sources listed in the README): shown under the ayahs when
+// the interface is not Arabic. en: Saheeh International, tr: Diyanet, id: Kemenag, ur: Maududi, fr: Hamidullah.
+for (const l of ['en', 'tr', 'id', 'ur', 'fr']) {
+  const t = require(`quran-json/dist/quran_${l}.json`), a = [];
+  t.forEach((s, i) => { if (s.verses.length !== surahs[i].count) throw new Error(`translation ${l}: surah ${i + 1}`); s.verses.forEach(v => a.push(v.translation)); });
+  if (a.length !== 6236 || a.some(x => !x)) throw new Error('translation ' + l);
+  fs.writeFileSync(path.join(www, `data/tr-${l}.js`), `(window.QTR=window.QTR||{}).${l}=` + JSON.stringify({ s: t.map(x => x.translation), a }) + ';\n');
+}
 
 const nm = p => path.join(here, 'node_modules', p);
 const cp = (from, to) => { fs.mkdirSync(path.dirname(to), { recursive: true }); fs.copyFileSync(from, to); };

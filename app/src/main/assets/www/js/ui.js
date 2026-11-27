@@ -47,7 +47,8 @@ const ICONS = {
   list: 'M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01',
   text: 'M5 6V4h14v2M12 4v16M9 20h6',
 };
-const ic = (n, cls) => `<svg class="ic ${cls || ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n] || ''}"/></svg>`;
+const FLIP = { back: 1, next: 1, prev: 1 };
+const ic = (n, cls) => `<svg class="ic ${FLIP[n] ? 'fl ' : ''}${cls || ''}" viewBox="0 0 24 24" aria-hidden="true"><path d="${ICONS[n] || ''}"/></svg>`;
 
 const Act = {}; // click actions: data-a="name"
 const Chg = {}; // change/input actions: data-c="name"
@@ -77,7 +78,7 @@ const UI = (() => {
   const refresh = () => { // re-render keeping scroll
     const v = view(), y = v.scrollTop; render(); view().scrollTop = y;
   };
-  const go = id => { stack.forEach(s => s.leave && s.leave()); stack = []; tab = id; render(); };
+  const go = id => { stack.forEach(s => s.leave && s.leave()); stack = []; tab = id; document.dispatchEvent(new Event('tabchange')); render(); };
   const push = (title, renderFn, leave) => { stack.push({ title, render: renderFn, leave }); render(); };
   const pop = () => { const s = stack.pop(); if (s && s.leave) s.leave(); render(); };
 
@@ -111,6 +112,8 @@ const UI = (() => {
   };
   const back = () => { // returns true when handled
     if (closeSheet()) return true;
+    if (document.body.classList.contains('immersive') && window.Mushaf) { Mushaf.exitFull(); return true; }
+    if (window.Tasmee && Tasmee.on && tab === 'mushaf' && !stack.length) { Act.tsmStop(); return true; }
     if (stack.length) { pop(); return true; }
     if (tab !== 'today') { go('today'); return true; }
     return false;

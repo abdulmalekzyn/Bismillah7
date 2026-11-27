@@ -46,7 +46,8 @@ const Q = (() => {
 })();
 
 /* ===== formatting ===== */
-const num = x => Number(x).toLocaleString('ar-EG', { maximumFractionDigits: 1, useGrouping: false });
+const LOC = () => (typeof I18N !== 'undefined' ? I18N.loc : 'ar-EG');
+const num = x => Number(x).toLocaleString(LOC(), { maximumFractionDigits: 1, useGrouping: false });
 const bare = s => String(s).replace(/[\u064B-\u065F\u0670\u06D6-\u06ED\u0640]/g, '').replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').replace(/\s+/g, ' ').trim();
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const F = {
@@ -74,13 +75,14 @@ const F = {
     if (w < 0.7) return 'نصف صفحة تقريبًا';
     return `≈ ${num(Math.round(w * 2) / 2)} صفحة`;
   },
+  surahLatin(i) { return (Q.D.tr && Q.D.tr[i]) || ''; },
   ayahRef(g) { const r = Q.ref(g); return `${Q.SU[r.s].name} ${num(r.a)}`; },
-  dur(sec) { sec = Math.round(sec); return `${num(Math.floor(sec / 60))}:${String(sec % 60).padStart(2, '0').replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d])}`; },
+  dur(sec) { sec = Math.round(sec); return `${num(Math.floor(sec / 60))}:${num(Math.floor(sec % 60 / 10))}${num(sec % 10)}`; },
   size(b) { return b > 1048576 ? num(Math.round(b / 104857.6) / 10) + ' م.ب' : num(Math.max(1, Math.round(b / 1024))) + ' ك.ب'; },
-  date(ds, opt) { return new Date(ds + 'T12:00:00').toLocaleDateString('ar-EG', opt || { weekday: 'long', day: 'numeric', month: 'long' }); },
-  ts(t) { return new Date(t).toLocaleString('ar-EG', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); },
+  date(ds, opt) { return new Date(ds + 'T12:00:00').toLocaleDateString(LOC(), opt || { weekday: 'long', day: 'numeric', month: 'long' }); },
+  ts(t) { return new Date(t).toLocaleString(LOC(), { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' }); },
   hijri(ds) {
-    try { return new Date(ds + 'T12:00:00').toLocaleDateString('ar-SA-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }); }
+    try { return new Date(ds + 'T12:00:00').toLocaleDateString((LOC() === 'ar-EG' ? 'ar-SA' : LOC()) + '-u-ca-islamic-umalqura', { day: 'numeric', month: 'long', year: 'numeric' }); }
     catch (e) { return ''; }
   },
 };
@@ -119,7 +121,7 @@ const Store = (() => {
       { h: 17, m: 0, on: 0, label: 'ورد المراجعة' },
       { h: 21, m: 30, on: 0, label: 'التحضير الليلي' },
     ],
-    ui: { theme: 'auto', font: 26, page: 1, hide: 'all', edition: 'text', tafsir: 'ar-tafsir-al-mukhtasar' },
+    ui: { theme: 'auto', font: 26, page: 1, hide: 'all', edition: 'kfgqpc/hafs-wasat', tafsir: 'ar-tafsir-muyassar' },
   });
   let S = defaults(), timer = null;
   const merge = (base, saved) => {

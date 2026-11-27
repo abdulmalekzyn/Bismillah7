@@ -41,7 +41,7 @@ const Badges = (() => {
 const Today = (() => {
   const quote = () => {
     const q = QUOTES[DT.num(DT.today()) % QUOTES.length];
-    if (q.g) { const g = Q.gid(q.g[0], q.g[1]); return `<p class="q-ayah">﴿${W.ayah(g)}﴾</p><small>${F.ayahRef(g)}</small>`; }
+    if (q.g) { const g = Q.gid(q.g[0], q.g[1]); return `<p class="q-ayah">﴿${W.ayah(g)}﴾</p>${I18N.meaningHtml(g)}<small>${F.ayahRef(g)}</small>`; }
     return `<p class="q-hadith">«${q.t}»</p><small>${q.s}</small>`;
   };
   const toolBtns = (t, i) => {
@@ -56,7 +56,7 @@ const Today = (() => {
     return `<article class="task ${t.done ? 'done' : ''}">
       <button class="tick" data-a="taskDone" data-i="${i}" aria-label="تم">${t.done ? ic('check') : ''}</button>
       <div class="task-b">
-        <div class="task-h"><span class="tic">${ic(tr.icon)}</span><b>${Plan.trackTitle(t.t)}</b>${t.late > 0 ? `<span class="tag red">متأخرة ${num(t.late)} ي</span>` : ''}<button class="ib sm" data-a="taskTip" data-i="${i}">${ic('help')}</button></div>
+        <div class="task-h"><span class="tic">${ic(tr.icon)}</span><b>${Plan.trackTitle(t.t)}</b>${t.extra ? '<span class="tag">إضافي</span>' : ''}${t.late > 0 ? `<span class="tag red">متأخرة ${num(t.late)} ي</span>` : ''}${t.extra && !t.done ? `<button class="ib sm" data-a="taskDrop" data-i="${i}" aria-label="إزالة">${ic('x')}</button>` : `<button class="ib sm" data-a="taskTip" data-i="${i}">${ic('help')}</button>`}</div>
         <div class="task-r">${F.ranges(t.r)}</div>
         <div class="task-m">${t.note ? esc(t.note) + ' · ' : ''}${F.pages(t.r)} · ${F.amount(t.w)}</div>
         ${t.done ? '' : `<div class="task-a"><button class="btn sm pri" data-a="taskOpen" data-i="${i}">${ic('book')} افتح</button>${toolBtns(t, i)}</div>`}
@@ -64,11 +64,11 @@ const Today = (() => {
   };
   const render = root => {
     const S = Store.S, date = DT.today(), tasks = Plan.day(date).tasks;
-    const done = tasks.filter(t => t.done).length, st = Plan.streak();
+    const cnt = Plan.counted(tasks), done = cnt.filter(t => t.done).length, total = cnt.length, st = Plan.streak();
     let html = `<header class="hero">
       <div class="hero-top"><div><h1>السلام عليكم${S.name ? ' يا ' + esc(S.name) : ''}</h1><p>${F.date(date)}${F.hijri(date) ? ' · ' + F.hijri(date) : ''}</p></div>
       <div class="row" style="gap:6px"><button class="ib light" data-a="themeToggle" aria-label="الوضع الليلي أو النهاري">${ic(UI.isDark() ? 'sun' : 'moon')}</button><button class="ib light" data-a="openSettings" aria-label="الإعدادات">${ic('gear')}</button></div></div>
-      <div class="hero-main">${W.ring(tasks.length ? done / tasks.length : 0, 92, `${num(done)}/${num(tasks.length)}`, 'ورد اليوم')}
+      <div class="hero-main">${W.ring(total ? done / total : 0, 92, `${num(done)}/${num(total)}`, 'ورد اليوم')}
         <div class="hero-stats"><div><span class="flame">${ic('flame')}</span><b>${num(st)}</b><small>يوم مواظبة</small></div>
         <div><b>${num(Math.round(Plan.memPages() * 10) / 10)}</b><small>صفحة محفوظة</small></div></div></div>
     </header>
@@ -88,7 +88,9 @@ const Today = (() => {
         last = f; html += card(tasks[i], i);
       }
     } else for (const i of idx) html += card(tasks[i], i);
-    if (tasks.length && done === tasks.length) html += `<section class="card cele">${ic('award')}<b>أتممت ورد اليوم، بارك الله فيك</b><p>«أحبّ الأعمال إلى الله أدومها وإن قلّ» — غدًا موعدنا إن شاء الله.</p></section>`;
+    const extraOpen = tasks.some(t => t.extra && !t.done);
+    if (total && done === total) html += `<section class="card cele">${ic('award')}<b>أتممت ورد اليوم، بارك الله فيك</b><p>«أحبّ الأعمال إلى الله أدومها وإن قلّ» — غدًا موعدنا إن شاء الله.</p>
+      ${S.cfg.tracks.new && !extraOpen ? `<button class="btn pri grow mt8" data-a="taskExtra">${ic('plus')} عندي عزم: أضف ورد الحفظ التالي</button><p class="mut sm">ورد إضافي اختياري؛ إن لم تتمّه اليوم فلا شيء عليك، ويبدأ الغد من حيث وصلت.</p>` : ''}</section>`;
     const fin = Plan.finishDate();
     if (fin) html += `<p class="foot-note">${ic('flag')} بهذا المعدل تختم الحفظ بإذن الله في ${F.date(fin, { month: 'long', year: 'numeric' })}</p>`;
     root.innerHTML = html + '<div class="sp"></div>';
@@ -114,9 +116,15 @@ const Today = (() => {
     } else { Plan.complete(t); UI.vibrate(30); after(); }
   };
   Act.srsGrade = el => { UI.closeSheet(); Plan.complete(T(el), el.dataset.g); after(); };
+  Act.taskExtra = () => { const t = Plan.addExtra(); if (!t) { UI.toast('لا يوجد ما تحفظه بعد — بارك الله في حفظك'); return; } UI.refresh(); UI.toast('أُضيف: ' + F.ranges(t.r)); };
+  Act.taskDrop = el => { Plan.removeExtra(T(el)); UI.refresh(); };
   Act.newDone = el => { UI.closeSheet(); Plan.complete(T(el)); UI.vibrate([40, 40, 80]); after(); };
   Act.taskOpen = el => { const t = T(el); Mushaf.open({ ranges: t.r, title: title(t), ti: +el.dataset.i }); };
-  Act.taskRecite = el => { const t = T(el); Mushaf.open({ ranges: t.r, title: title(t), ti: +el.dataset.i, hide: true }); UI.toast('النص مخفي: سمِّع غيبًا واضغط الآية للتحقق'); };
+  Act.taskRecite = async el => {
+    const t = T(el), ti = +el.dataset.i;
+    if (await Tasmee.start(t.r, title(t))) { Mushaf.R.ctx = { ranges: t.r, title: title(t), ti }; return; }
+    Mushaf.open({ ranges: t.r, title: title(t), ti, hide: true }); UI.toast('النص مخفي: سمِّع غيبًا واضغط الآية للتحقق');
+  };
   Act.taskListen = el => { const t = T(el); Mushaf.open({ ranges: t.r, title: title(t), ti: +el.dataset.i }); Player.play(t.r); };
   Act.taskTakrar = el => Tools.takrar(T(el).r);
   Act.taskTest = el => Tools.test(T(el).r);

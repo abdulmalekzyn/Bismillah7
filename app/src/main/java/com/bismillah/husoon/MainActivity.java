@@ -13,6 +13,14 @@ import android.content.pm.PackageManager;
 import android.net.Uri;
 import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.speech.RecognitionListener;
+import android.speech.RecognizerIntent;
+import android.speech.SpeechRecognizer;
+import android.view.View;
+import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.util.Base64;
 import android.view.WindowManager;
 import android.webkit.JavascriptInterface;
@@ -35,6 +43,7 @@ import java.io.OutputStream;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
@@ -48,13 +57,19 @@ import java.util.Map;
 public class MainActivity extends Activity {
     private static final String HOST = "app.husoon.local";
     private static final String START = "https://" + HOST + "/index.html";
-    private static final int REQ_FILE = 1, REQ_SAVE = 2, REQ_MIC = 3, REQ_NOTIF = 4;
+    private static final int REQ_FILE = 1, REQ_SAVE = 2, REQ_MIC = 3, REQ_NOTIF = 4, REQ_SR = 5;
 
     private WebView web;
     private ValueCallback<Uri[]> fileCallback;
     private PermissionRequest pendingMic;
     private byte[] pendingSave;
     private Downloader downloader;
+    // tasmee': continuous speech recognition (restarted after every utterance while active)
+    private SpeechRecognizer recognizer;
+    private boolean srActive;
+    private String srLang = "ar-SA";
+    private int srNetErrors;
+    private final Handler main = new Handler(Looper.getMainLooper());
     private final ExecutorService io = Executors.newSingleThreadExecutor();
     /** Hosts the page may read text from through the bridge (they do not all allow cross-origin reads). */
     private static final String[] HTTP_HOSTS = {"www.mp3quran.net", "mp3quran.net"};
@@ -99,7 +114,142 @@ public class MainActivity extends Activity {
     }
 
     @Override
+    protected void onPause() {
+        super.onPause();
+        if (srActive) {
+            srStopNow();
+            js("window.onSr&&window.onSr('error','paused')");
+        }
+    }
+
+    /* ---------- speech recognition ---------- */
+    private void srStartNow() {
+        if (!SpeechRecognizer.isRecognitionAvailable(this)) {
+            js("window.onSr&&window.onSr('error','unavailable')");
+            return;
+        }
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.RECORD_AUDIO}, REQ_SR);
+            return;
+        }
+        srActive = true;
+        srNetErrors = 0;
+        if (recognizer == null) {
+            recognizer = SpeechRecognizer.createSpeechRecognizer(this);
+            recognizer.setRecognitionListener(new SrListener());
+        }
+        srListen();
+    }
+
+    private void srListen() {
+        if (!srActive || recognizer == null) return;
+        Intent i = new Intent(RecognizerIntent.ACTION_RECOGNIZE_SPEECH);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_MODEL, RecognizerIntent.LANGUAGE_MODEL_FREE_FORM);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE, srLang);
+        i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, srLang);
+        i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
+        i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 1);
+        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2500);
+        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 2500);
+        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_MINIMUM_LENGTH_MILLIS, 15000);
+        try {
+            recognizer.startListening(i);
+        } catch (Exception e) {
+            main.postDelayed(this::srListen, 400);
+        }
+    }
+
+    private void srStopNow() {
+        srActive = false;
+        main.removeCallbacksAndMessages(null);
+        if (recognizer != null) {
+            try {
+                recognizer.cancel();
+            } catch (Exception ignored) {
+            }
+        }
+    }
+
+    private static String first(Bundle b) {
+        ArrayList<String> r = b == null ? null : b.getStringArrayList(SpeechRecognizer.RESULTS_RECOGNITION);
+        return r == null || r.isEmpty() || r.get(0) == null ? "" : r.get(0);
+    }
+
+    private final class SrListener implements RecognitionListener {
+        @Override public void onReadyForSpeech(Bundle params) { js("window.onSr&&window.onSr('ready','')"); }
+        @Override public void onBeginningOfSpeech() { }
+        @Override public void onRmsChanged(float rmsdB) { }
+        @Override public void onBufferReceived(byte[] buffer) { }
+        @Override public void onEndOfSpeech() { }
+        @Override public void onEvent(int eventType, Bundle params) { }
+
+        @Override
+        public void onPartialResults(Bundle b) {
+            String t = first(b);
+            if (!t.isEmpty()) js("window.onSr&&window.onSr('partial'," + org.json.JSONObject.quote(t) + ")");
+        }
+
+        @Override
+        public void onResults(Bundle b) {
+            srNetErrors = 0;
+            js("window.onSr&&window.onSr('final'," + org.json.JSONObject.quote(first(b)) + ")");
+            if (srActive) main.postDelayed(MainActivity.this::srListen, 120);
+        }
+
+        @Override
+        public void onError(int code) {
+            if (!srActive) return;
+            switch (code) {
+                case SpeechRecognizer.ERROR_INSUFFICIENT_PERMISSIONS:
+                    srStopNow();
+                    js("window.onSr&&window.onSr('error','perm')");
+                    return;
+                case SpeechRecognizer.ERROR_NETWORK:
+                case SpeechRecognizer.ERROR_NETWORK_TIMEOUT:
+                case SpeechRecognizer.ERROR_SERVER:
+                    if (++srNetErrors >= 3) {
+                        srStopNow();
+                        js("window.onSr&&window.onSr('error','network')");
+                        return;
+                    }
+                    break;
+                case 12: // ERROR_LANGUAGE_NOT_SUPPORTED (Android 12)
+                case 13: // ERROR_LANGUAGE_UNAVAILABLE
+                    srStopNow();
+                    js("window.onSr&&window.onSr('error','unavailable')");
+                    return;
+                default:
+                    break; // no match / silence / busy: keep listening
+            }
+            if (code == SpeechRecognizer.ERROR_RECOGNIZER_BUSY && recognizer != null) {
+                try { recognizer.cancel(); } catch (Exception ignored) { }
+            }
+            main.postDelayed(MainActivity.this::srListen, code == SpeechRecognizer.ERROR_RECOGNIZER_BUSY ? 600 : 150);
+        }
+    }
+
+    @SuppressWarnings("deprecation")
+    private void immersive(boolean on) {
+        if (Build.VERSION.SDK_INT >= 30) {
+            WindowInsetsController c = getWindow().getInsetsController();
+            if (c == null) return;
+            if (on) {
+                c.hide(WindowInsets.Type.systemBars());
+                c.setSystemBarsBehavior(WindowInsetsController.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+            } else {
+                c.show(WindowInsets.Type.systemBars());
+            }
+        } else {
+            View d = getWindow().getDecorView();
+            d.setSystemUiVisibility(on ? View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION
+                    | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE : 0);
+        }
+    }
+
+    @Override
     protected void onDestroy() {
+        srStopNow();
+        if (recognizer != null) recognizer.destroy();
         downloader.shutdown();
         io.shutdownNow();
         web.destroy();
@@ -213,6 +363,11 @@ public class MainActivity extends Activity {
     @Override
     public void onRequestPermissionsResult(int code, String[] permissions, int[] results) {
         super.onRequestPermissionsResult(code, permissions, results);
+        if (code == REQ_SR) {
+            if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) srStartNow();
+            else js("window.onSr&&window.onSr('error','perm')");
+            return;
+        }
         if (code == REQ_MIC && pendingMic != null) {
             if (results.length > 0 && results[0] == PackageManager.PERMISSION_GRANTED) {
                 pendingMic.grant(new String[]{PermissionRequest.RESOURCE_AUDIO_CAPTURE});
@@ -359,6 +514,27 @@ public class MainActivity extends Activity {
         public void deleteDir(String path) {
             File f = downloader.resolve(path);
             if (f != null) Downloader.deleteTree(f);
+        }
+
+        @JavascriptInterface
+        public boolean srAvailable() {
+            return SpeechRecognizer.isRecognitionAvailable(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void srStart(String lang) {
+            if (lang != null && lang.matches("[a-zA-Z-]{2,12}")) srLang = lang;
+            runOnUiThread(MainActivity.this::srStartNow);
+        }
+
+        @JavascriptInterface
+        public void srStop() {
+            runOnUiThread(MainActivity.this::srStopNow);
+        }
+
+        @JavascriptInterface
+        public void setImmersive(boolean on) {
+            runOnUiThread(() -> immersive(on));
         }
 
         @JavascriptInterface

@@ -19,6 +19,12 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
       - name: Scheduler self-test
         run: node tools/test-plan.cjs
+      - name: Translations are complete
+        run: |
+          cd tools && npm ci --ignore-scripts
+          node i18n-extract.mjs
+          STRICT=1 node i18n-build.mjs
+          git diff --exit-code -- ../app/src/main/assets/www/i18n || (echo 'run: cd tools && node i18n-extract.mjs && node i18n-build.mjs' && exit 1)
       - name: Build APK
         run: ./gradlew --no-daemon --stacktrace assembleRelease
       - name: Rename APK

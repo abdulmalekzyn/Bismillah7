@@ -67,7 +67,12 @@ const Plan = (() => {
     else push([0, Q.N - 1]);
     return (orderCache[dir] = o);
   };
-  const queue = () => { const m = S().mem; return order(S().cfg.dir).filter(g => !m[g]); };
+  const queue = () => {
+    const m = S().mem, o = order(S().cfg.dir), at = S().cfg.startAt;
+    let i = at == null ? -1 : o.indexOf(at);
+    const rot = i > 0 ? o.slice(i).concat(o.slice(0, i)) : o; // start where the user chose, then wrap around
+    return rot.filter(g => !m[g]);
+  };
   const chunkEnd = (arr, start, amt) => {
     let w = 0, i = start;
     const part = amt < 1; // partial-page portions never straddle two pages
@@ -198,10 +203,23 @@ const Plan = (() => {
   const prune = date => {
     const st = S(), lim = DT.add(date, -120);
     for (const d in st.days) if (d < lim && st.days[d].tasks) {
-      const t = st.days[d].tasks; st.days[d] = { sum: [t.filter(x => x.done).length, t.length] };
+      const t = counted(st.days[d].tasks); st.days[d] = { sum: [t.filter(x => x.done).length, t.length] };
     }
   };
-  const daySum = d => { const x = S().days[d]; if (!x) return [0, 0]; return x.sum || [x.tasks.filter(t => t.done).length, x.tasks.length]; };
+  const counted = tasks => tasks.filter(t => !t.extra || t.done); // an unfinished extra wird costs nothing
+  const daySum = d => { const x = S().days[d]; if (!x) return [0, 0]; if (x.sum) return x.sum; const c = counted(x.tasks); return [c.filter(t => t.done).length, c.length]; };
+  // "I have more resolve today": add the next memorisation portion as an optional task
+  const addExtra = () => {
+    const st = S(), d = day(), taken = new Set();
+    for (const t of d.tasks) if (t.t === 'new' && !t.done) for (const g of Q.expand(t.r)) taken.add(g);
+    const q = queue().filter(g => !taken.has(g));
+    if (!q.length) return null;
+    const r = Q.toRanges(q.slice(0, chunkEnd(q, 0, st.cfg.newAmt)));
+    const t = { t: 'new', r, w: Q.weight(r), done: 0, extra: 1 };
+    d.tasks.push(t); st.week = null; Store.save();
+    return t;
+  };
+  const removeExtra = t => { const d = day(), i = d.tasks.indexOf(t); if (i >= 0 && t.extra && !t.done) { d.tasks.splice(i, 1); Store.save(); } };
 
   /* ---- completing / undoing ---- */
   const complete = (task, grade) => {
@@ -265,5 +283,5 @@ const Plan = (() => {
   };
   const rangeMemFrac = ([a, b]) => { let c = 0; const m = S().mem; for (let g = a; g <= b; g++) if (m[g]) c++; return c / (b - a + 1); };
 
-  return { TRACKS, FORTS, METHODS, SRS_STEPS, MANZIL_NAMES, order, queue, applyMethod, trackTitle, memCount, memPages, nearSet, build, day, rebuild, daySum, complete, undo, streak, activeDays, finishDate, setMem, rangeMemFrac, seedSrs };
+  return { TRACKS, FORTS, METHODS, SRS_STEPS, MANZIL_NAMES, order, queue, applyMethod, trackTitle, memCount, memPages, nearSet, build, day, rebuild, daySum, counted, addExtra, removeExtra, complete, undo, streak, activeDays, finishDate, setMem, rangeMemFrac, seedSrs };
 })();

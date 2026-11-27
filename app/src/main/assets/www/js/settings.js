@@ -9,9 +9,17 @@ const Settings = (() => {
   const changed = () => { S().week = null; Store.save(); Plan.rebuild(); };
 
   const methodCards = act => Object.entries(Plan.METHODS).map(([id, m]) => `<button class="mcard ${S().method === id ? 'on' : ''}" data-a="${act}" data-v="${id}"><div class="row"><b class="grow">${m.name}</b><span class="tag">${m.tag}</span></div><p>${m.desc}</p></button>`).join('');
+  const startFields = () => {
+    const c = S().cfg, mode = c.startAt == null ? 'auto' : (Q.D.juz.includes(c.startAt) && c.startMode !== 's') ? 'j' : 's';
+    const q = Plan.queue(), next = q.length ? F.ayahRef(q[0]) + ' — الجزء ' + num(Q.juzOf[q[0]]) : '—';
+    return `<p class="lbl">من أين يبدأ حفظك الجديد؟</p>${W.chips('startMode', [['auto', 'بعد ما أحفظه تلقائيًا'], ['j', 'من جزء أختاره'], ['s', 'من سورة أختارها']], mode)}
+      ${mode === 'j' ? `<select class="mt8" data-c="startJuz">${Array.from({ length: 30 }, (_, i) => `<option value="${i}" ${Q.D.juz[i] === c.startAt ? 'selected' : ''}>الجزء ${num(i + 1)}</option>`).join('')}</select>` : ''}
+      ${mode === 's' ? `<div class="mt8">${W.surahSelect('st-s', c.startAt == null ? 0 : Q.surahOf[c.startAt], 'data-c="startSurah"')}</div>` : ''}
+      <p class="card soft mt8">${ic('flag')} أول ما ستحفظه: <b>${next}</b><br><small class="mut">لا يُعاد حفظ ما علّمته محفوظًا، وبعد آخر المصحف يعود إلى ما لم تحفظه قبل نقطة البداية.</small></p>`;
+  };
   const planFields = () => {
     const c = S().cfg;
-    return `<p class="lbl">مقدار الحفظ اليومي</p>${W.chips('setAmt', AMT, c.newAmt)}
+    return `${startFields()}<p class="lbl">مقدار الحفظ اليومي</p>${W.chips('setAmt', AMT, c.newAmt)}
       <p class="lbl">اتجاه الحفظ</p><div class="col gap">${DIRS.map(([v, l]) => `<button class="chip wide ${c.dir === v ? 'on' : ''}" data-a="setDir" data-v="${v}">${l}</button>`).join('')}</div>
       <p class="lbl">أيام الحفظ الجديد (بقية الأيام للمراجعة والتثبيت)</p><div class="chips">${DAYS.map((d, i) => `<button class="chip ${c.memDays[i] ? 'on' : ''}" data-a="setDay" data-v="${i}">${d}</button>`).join('')}</div>`;
   };
@@ -42,6 +50,7 @@ const Settings = (() => {
         ${trackRow('near', 'nearPages', [[5, '٥ صفحات'], [10, '١٠'], [20, '٢٠ (جزء)'], [40, '٤٠']])}${trackRow('far', 'farAmt', BIG)}${trackRow('srs')}${trackRow('manzil')}</section>
       <section class="card"><h3>محفوظك</h3><p class="mut">${num(Math.round(Plan.memPages() * 10) / 10)} صفحة محفوظة. حدّد الأجزاء والسور التي تحفظها لتدخل في المراجعة وتخرج من الحفظ الجديد.</p><button class="btn grow" data-a="openMem">${ic('edit')} تعديل المحفوظ</button></section>
       <section class="card"><h3>${ic('bell')} التنبيهات اليومية</h3>${remFields()}</section>
+      <section class="card"><h3>اللغة · Language</h3><div class="chips" translate="no">${I18N.LANGS.map(([c, n]) => `<button class="chip ${I18N.lang === c ? 'on' : ''}" data-a="setLang" data-v="${c}">${n}</button>`).join('')}</div></section>
       <section class="card"><h3>المظهر</h3>${W.chips('setTheme', [['auto', 'تلقائي'], ['light', 'فاتح'], ['dark', 'داكن']], u.theme)}
         <label class="fld">اسمك (للتحية)<input type="text" data-c="setName" value="${esc(S().name)}" placeholder="اختياري"></label></section>
       <section class="card"><h3>النسخ الاحتياطي</h3><p class="mut">تحفظ النسخة خطتك وتقدّمك وملاحظاتك (دون التسجيلات والملفات).</p>
@@ -57,6 +66,11 @@ const Settings = (() => {
     const id = el.dataset.v; if (id === S().method) return;
     UI.confirm(`الانتقال إلى «${Plan.METHODS[id].name}»؟ يبقى محفوظك وتقدّمك كما هو وتتغيّر أوراد اليوم.`, 'انتقل', () => { Plan.applyMethod(id); Plan.rebuild(); UI.refresh(); });
   };
+  const setStart = v => { const c = S().cfg; c.startAt = v; changed(); obOrRefresh(); };
+  Act.startMode = el => { const m = el.dataset.v, c = S().cfg; c.startMode = m; if (m === 'auto') setStart(null); else if (m === 'j') setStart(Q.D.juz[c.startAt != null ? Q.juzOf[c.startAt] - 1 : 0]); else setStart(Q.SU[c.startAt != null ? Q.surahOf[c.startAt] : 0].start); };
+  Chg.startJuz = el => setStart(Q.D.juz[+el.value]);
+  Chg.startSurah = el => setStart(Q.SU[+el.value].start);
+  Act.setLang = el => { I18N.set(el.dataset.v); UI.theme(); if (S().setup) UI.refresh(); else ob(); };
   Act.setAmt = el => { S().cfg.newAmt = +el.dataset.v; changed(); obOrRefresh(); };
   Act.setDir = el => { S().cfg.dir = el.dataset.v; changed(); obOrRefresh(); };
   Act.setDay = el => { const i = +el.dataset.v; S().cfg.memDays[i] = S().cfg.memDays[i] ? 0 : 1; changed(); obOrRefresh(); };
@@ -75,7 +89,7 @@ const Settings = (() => {
   const memBody = () => memTab === 'j'
     ? `<div class="jmap pick">${Array.from({ length: 30 }, (_, i) => { const f = Plan.rangeMemFrac(Q.juzRange(i + 1)); return `<button data-a="memJuz" data-v="${i + 1}" class="${f >= 0.999 ? 'full' : ''}" style="--f:${Math.round(f * 100)}%"><b>${num(i + 1)}</b></button>`; }).join('')}</div>`
     : `<div class="slist pick">${Q.SU.map((s, i) => { const f = Plan.rangeMemFrac(Q.surahRange(i)); return `<button data-a="memSurah" data-v="${i}" class="${f >= 0.999 ? 'on' : f > 0 ? 'part' : ''}"><span class="sn">${num(i + 1)}</span><b>${s.name}</b><small>${f >= 0.999 ? 'محفوظة' : f > 0 ? 'محفوظ ' + num(Math.round(f * 100)) + '٪' : num(s.count) + ' آية'}</small></button>`; }).join('')}</div>`;
-  const memHtml = () => `<p class="mut">اضغط لتعليم الجزء أو السورة محفوظًا، واضغط ثانيةً للإلغاء. لتعليم آيات بعينها اضغط الآية في المصحف.</p>
+  const memHtml = () => `<p class="mut">حدّد كل ما تحفظه الآن من الأجزاء أو السور؛ فلن يُعاد حفظه، ويدخل في المراجعة. مثلًا: إن كنت تحفظ الأجزاء ١–٦ فاضغطها، ويبدأ حفظك الجديد من الجزء السابع. اضغط ثانيةً للإلغاء، ولتعليم آيات بعينها اضغط مطوّلًا على الآية في المصحف.</p>
     <div class="seg">${[['j', 'بالأجزاء'], ['s', 'بالسور']].map(([k, l]) => `<button class="${memTab === k ? 'on' : ''}" data-a="memTab" data-v="${k}">${l}</button>`).join('')}</div>
     <p class="c"><b>${num(Math.round(Plan.memPages() * 10) / 10)}</b> صفحة محفوظة (≈ ${num(Math.round(Plan.memPages() / 2) / 10)} جزء)</p><div id="membody">${memBody()}</div>`;
   const memRefresh = () => { const v = $('#view'), y = v.scrollTop, h = $('#memhost'); if (h) { h.innerHTML = memHtml(); v.scrollTop = y; } };
@@ -110,10 +124,10 @@ const Settings = (() => {
     const v = $('#view'), y = v.scrollTop; document.body.classList.add('ob'); v.className = 'onb';
     const needPlan = !!Plan.METHODS[S().method].tracks?.new || S().method === 'custom';
     const steps = [
-      () => `<div class="ob-hero"><div class="logo">${ic('book')}</div><p class="basm">${esc(Q.A[0])}</p><h1>حصون الحفظ</h1>
+      () => `<div class="chips langs" translate="no">${I18N.LANGS.map(([c, n]) => `<button class="chip ${I18N.lang === c ? 'on' : ''}" data-a="setLang" data-v="${c}">${n}</button>`).join('')}</div><div class="ob-hero"><div class="logo">${ic('book')}</div><p class="basm">${esc(Q.A[0])}</p><h1>حصون الحفظ</h1>
         <p>رفيقك اليومي لحفظ القرآن الكريم ومراجعته: خطة واضحة، وأوراد تُحصّن حفظك، وأدوات تعينك على الإتقان والمواظبة.</p></div>
         <label class="fld">بمَ نناديك؟<input type="text" data-c="setName" placeholder="اسمك (اختياري)" value="${esc(S().name)}"></label>`,
-      () => `<h2>ماذا تحفظ الآن؟</h2><div id="memhost">${memHtml()}</div><p class="mut sm">إن لم تحفظ شيئًا بعد فتابع مباشرة.</p>`,
+      () => `<h2>ماذا تحفظ من القرآن؟</h2><div id="memhost">${memHtml()}</div><p class="mut sm">إن لم تحفظ شيئًا بعد فتابع مباشرة. ستختار في خطوة لاحقة من أين تبدأ.</p>`,
       () => `<h2>اختر طريقتك</h2><p class="mut">يمكنك تغييرها في أي وقت من الإعدادات.</p>
         <button class="card quizcta" data-a="obQuiz">${ic('target')}<span class="grow"><b>لست متأكدًا؟ اختبار قصير (٨ أسئلة)</b><small>عن سهولة حفظك ونسيانك ووقتك، ثم نرتّب لك الطرق كلها بحسب مناسبتها — والاختيار لك</small></span>${ic('next')}</button>
         ${S().quiz ? `<p class="mut sm">الأنسب لك بحسب الاختبار: <b>${Plan.METHODS[S().quiz.best].name}</b></p>` : ''}
@@ -139,7 +153,7 @@ const Settings = (() => {
     const st = S(); st.setup = true;
     if (st.cfg.tracks.srs && !st.srs.length) Plan.seedSrs();
     st.week = null; delete st.days[DT.today()];
-    Store.flush(); syncRem(); document.body.classList.remove('ob'); UI.go('today');
+    Store.flush(); syncRem(); document.body.classList.remove('ob'); UI.go('today'); Startup.run();
   };
   const start = () => {
     if (S().setup) { document.body.classList.remove('ob'); UI.go('today'); }

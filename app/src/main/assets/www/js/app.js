@@ -1,10 +1,25 @@
 'use strict';
+/* ===== background jobs after start ===== */
+const Startup = {
+  done: false,
+  run() {
+    if (this.done || !Store.S.setup) return; this.done = true;
+    const ui = Store.S.ui;
+    if (!ui.edInit) { ui.edInit = 1; ui.edition = 'kfgqpc/hafs-wasat'; Store.save(); } // default: the Madinah mushaf of the King Fahd Complex
+    setTimeout(() => {
+      const e = Editions.get(ui.edition); if (e.ext) Editions.download(e.id, true); // completes (or resumes) the chosen printed edition
+      Tafsir.ensure('ar-tafsir-muyassar'); Tafsir.ensure(ui.tafsir); // the default tafsir and the chosen one stay on the device
+    }, 2500);
+  },
+};
 /* ===== bootstrap ===== */
 (() => {
   Store.init();
+  I18N.init();
   UI.theme();
   matchMedia('(prefers-color-scheme: dark)').addEventListener('change', UI.theme);
   Settings.start();
+  Startup.run();
   // a new day may begin while the app stays open
   let lastDay = DT.today();
   const tick = () => {

@@ -1,0 +1,151 @@
+# id	en	tr	id	ur	fr
+0tg4wsr	20 (a juz)	20 (bir cüz)	20 (satu juz)	20 (ایک پارہ)	20 (un juz')
+1nqnq5w	Automatic	Otomatik	Otomatis	خودکار	Automatique
+127hrwk	Light	Açık	Terang	ہلکا	Clair
+1tka1wq	Dark	Koyu	Gelap	گہرا	Sombre
+0vjfzt2	optional	isteğe bağlı	opsional	اختیاری	facultatif
+04gywhb	Memorization method	Ezber yöntemi	Metode hafalan	حفظ کا طریقہ	Méthode de mémorisation
+0kvsvro	A short quiz that ranks the methods for your situation	Yöntemleri durumunuza göre sıralayan kısa test	Tes singkat yang mengurutkan metode sesuai kondisi Anda	مختصر ٹیسٹ جو آپ کی حالت کے مطابق طریقوں کو ترتیب دیتا ہے	Un court questionnaire qui classe les méthodes selon votre situation
+16ao6fe	Reciters and downloads	Kâriler ve indirmeler	Qari dan unduhan	قاری اور ڈاؤن لوڈز	Récitateurs et téléchargements
+1p5uvp5	Current reciter: {}	Mevcut kâri: {}	Qari saat ini: {}	موجودہ قاری: {}	Récitateur actuel : {}
+0xf2gng	Portions and amounts	Virdler ve miktarları	Target dan jumlahnya	ورد اور ان کی مقدار	Portions et quantités
+0rnxs03	What you know	Ezberiniz	Hafalan Anda	آپ کا حفظ	Vos acquis
+1gb68pj	{} pages memorized. Mark the juz and surahs you know so they go into review and out of new memorization.	{} sayfa ezberlendi. Bildiğiniz cüz ve sureleri işaretleyin; tekrara girsin, yeni ezberden çıksın.	{} halaman sudah dihafal. Tandai juz dan surah yang Anda hafal agar masuk murajaah dan keluar dari hafalan baru.	{} صفحات حفظ ہیں۔ جو پارے اور سورتیں یاد ہیں انہیں نشان زد کریں تاکہ دہرائی میں آئیں اور نئے حفظ سے نکل جائیں۔	{} pages mémorisées. Marquez les juz' et sourates que vous connaissez : ils passent en révision et sortent de la nouvelle mémorisation.
+19phr73	Edit what I know	Ezberi düzenle	Ubah hafalan	حفظ میں ترمیم	Modifier mes acquis
+1vytko5	Daily reminders	Günlük hatırlatıcılar	Pengingat harian	روزانہ یاد دہانیاں	Rappels quotidiens
+0mtlweo	Language	Dil · Language	Bahasa · Language	زبان · Language	Langue · Language
+1ovu6l3	Appearance	Görünüm	Tampilan	ظاہری شکل	Apparence
+0xzmgpe	Your name (for the greeting)	Adınız (selamlama için)	Nama Anda (untuk sapaan)	آپ کا نام (سلام کے لیے)	Votre nom (pour la salutation)
+1a8yci4	Backup	Yedekleme	Cadangan	بیک اپ	Sauvegarde
+05fba3i	The backup keeps your plan, progress and notes (not recordings and files).	Yedek; planınızı, ilerlemenizi ve notlarınızı saklar (kayıtlar ve dosyalar hariç).	Cadangan menyimpan rencana, kemajuan, dan catatan Anda (tanpa rekaman dan file).	بیک اپ آپ کا منصوبہ، پیش رفت اور نوٹس محفوظ کرتا ہے (ریکارڈنگز اور فائلوں کے بغیر)۔	La sauvegarde conserve votre plan, votre progression et vos notes (sans enregistrements ni fichiers).
+1s8oxzm	Import a backup	Yedeği içe aktar	Impor cadangan	بیک اپ درآمد کریں	Importer une sauvegarde
+0rovh3m	Erase all data and start over	Tüm verileri sil ve baştan başla	Hapus semua data dan mulai dari awal	تمام ڈیٹا مٹا کر نئے سرے سے شروع کریں	Effacer toutes les données et recommencer
+04iwhm2	About the app	Uygulama hakkında	Tentang aplikasi	ایپ کے بارے میں	À propos
+0rsp4p3	“Husoon al-Hifz” is your companion for memorizing and reviewing the Noble Qur'an. It works offline, and all your data stays on your device only.	“Husûnü'l-Hıfz” Kur'an-ı Kerim'i ezberleme ve tekrar etmede yol arkadaşınız. İnternetsiz çalışır; tüm verileriniz yalnızca cihazınızda kalır.	“Husun Al-Hifzh” adalah teman Anda dalam menghafal dan memurajaah Al-Qur'an. Berfungsi tanpa internet, dan semua data hanya ada di perangkat Anda.	“حصون الحفظ” قرآن کریم کے حفظ اور دہرائی میں آپ کا ساتھی ہے۔ یہ بغیر انٹرنیٹ چلتی ہے اور آپ کا سارا ڈیٹا صرف آپ کی ڈیوائس پر رہتا ہے۔	« Husoun al-Hifz » vous accompagne pour mémoriser et réviser le Noble Coran. Elle fonctionne hors ligne et toutes vos données restent sur votre appareil.
+0jvu49f	Mushaf text: Uthmani script, Hafs reading, from the Noble Qur'an Encyclopedia QuranEnc.com (via quran-json, CC BY 4.0 licence), unmodified. Page and juz index: quran-meta (Madinah Mushaf, 604 pages). Mushaf font: KFGQPC HAFS Uthmanic Script from the King Fahd Complex for the Printing of the Holy Qur'an, unmodified. Interface font: Tajawal (OFL licence). PDF viewer: PDF.js. Audio recitations: EveryAyah.com.	Mushaf metni: Hafs rivayetiyle Osmanlı hattı, Kur'an Ansiklopedisi QuranEnc.com'dan (quran-json üzerinden, CC BY 4.0 lisansı), değiştirilmeden. Sayfa ve cüz dizini: quran-meta (Medine Mushafı, 604 sayfa). Mushaf yazı tipi: Kral Fahd Mushaf Basım Kompleksi'nin KFGQPC HAFS Uthmanic Script yazı tipi, değiştirilmeden. Arayüz yazı tipi: Tajawal (OFL lisansı). PDF görüntüleyici: PDF.js. Sesli tilavetler: EveryAyah.com.	Teks Mushaf: rasm Utsmani riwayat Hafs dari Ensiklopedia Al-Qur'an QuranEnc.com (melalui quran-json, lisensi CC BY 4.0), tanpa perubahan. Indeks halaman dan juz: quran-meta (Mushaf Madinah, 604 halaman). Font mushaf: KFGQPC HAFS Uthmanic Script dari Kompleks King Fahd untuk Percetakan Mushaf, tanpa perubahan. Font antarmuka: Tajawal (lisensi OFL). Penampil PDF: PDF.js. Murattal: EveryAyah.com.	مصحف کا متن: رسم عثمانی، روایتِ حفص، “قرآن انسائیکلوپیڈیا” QuranEnc.com سے (quran-json کے ذریعے، CC BY 4.0 لائسنس)، بغیر کسی تبدیلی کے۔ صفحات اور پاروں کی فہرست: quran-meta (مدینہ مصحف، 604 صفحات)۔ مصحف کا فونٹ: شاہ فہد کمپلیکس کا KFGQPC HAFS Uthmanic Script، بغیر تبدیلی کے۔ انٹرفیس فونٹ: Tajawal (OFL لائسنس)۔ PDF ویور: PDF.js۔ صوتی تلاوتیں: EveryAyah.com۔	Texte du Mushaf : écriture othmanienne, lecture Hafs, de l'Encyclopédie du Noble Coran QuranEnc.com (via quran-json, licence CC BY 4.0), sans modification. Index des pages et juz' : quran-meta (Mushaf de Médine, 604 pages). Police du Mushaf : KFGQPC HAFS Uthmanic Script du Complexe du Roi Fahd pour l'impression du Coran, sans modification. Police de l'interface : Tajawal (licence OFL). Lecteur PDF : PDF.js. Récitations : EveryAyah.com.
+0hlxkuh	The portion amounts are suggestions you can change; take from the plan what suits your energy and time, and consult your shaykh.	Vird miktarları değiştirilebilir önerilerdir; plandan gücünüze ve vaktinize uyanı alın, hocanıza danışın.	Jumlah target adalah ijtihad yang bisa diubah; ambil dari rencana yang sesuai kemampuan dan waktu Anda, dan bermusyawarahlah dengan syaikh Anda.	ورد کی مقداریں اجتہادی ہیں اور بدلی جا سکتی ہیں؛ اپنی طاقت اور وقت کے مطابق لیں اور اپنے شیخ سے مشورہ کریں۔	Les quantités sont indicatives et modifiables ; prenez du plan ce qui convient à vos forces et à votre temps, et consultez votre cheikh.
+1jn4jnx	Settings and plan	Ayarlar ve plan	Pengaturan dan rencana	ترتیبات اور منصوبہ	Réglages et plan
+0r2vots	Switch to “{}”? Your memorization and progress stay as they are, and today's portions change.	“{}” yöntemine geçilsin mi? Ezberiniz ve ilerlemeniz kalır, bugünkü virdler değişir.	Beralih ke “{}”? Hafalan dan kemajuan tetap, target hari ini berubah.	“{}” پر منتقل ہوں؟ حفظ اور پیش رفت ویسی رہے گی، آج کے ورد بدل جائیں گے۔	Passer à « {} » ? Vos acquis restent, les portions du jour changent.
+0bqf3bm	Memorized	Ezberlendi	Sudah hafal	حفظ شدہ	Mémorisée
+1a8n9fg	ayahs	ayet	ayat	آیات	versets
+1fgs093	By juz	Cüzlere göre	Per juz	پاروں کے لحاظ سے	Par juz'
+0wcvoii	By surah	Surelere göre	Per surah	سورتوں کے لحاظ سے	Par sourate
+0jkcuvq	Mark everything you know now, by juz or surah; it won't be memorized again and goes into review. For example: if you know juz 1–6, tap them, and your new memorization starts from juz 7. Tap again to undo; to mark specific ayahs, long-press the ayah in the Mushaf.	Şu an bildiğiniz her şeyi cüz ya da sure olarak işaretleyin; yeniden ezberlenmez, tekrara girer. Örneğin 1–6. cüzleri biliyorsanız onlara dokunun, yeni ezberiniz 7. cüzden başlar. Geri almak için tekrar dokunun; belirli ayetler için mushafta ayete uzun basın.	Tandai semua yang sudah Anda hafal per juz atau surah; tidak akan dihafal ulang dan masuk murajaah. Contoh: jika hafal juz 1–6, ketuk itu, maka hafalan baru dimulai dari juz 7. Ketuk lagi untuk membatalkan; untuk ayat tertentu, tekan lama ayat di Mushaf.	جو کچھ آپ کو یاد ہے پارے یا سورۃ کے لحاظ سے نشان زد کریں؛ یہ دوبارہ حفظ نہیں ہوگا اور دہرائی میں آئے گا۔ مثلاً اگر 1–6 پارے یاد ہیں تو انہیں دبائیں، نیا حفظ ساتویں پارے سے شروع ہوگا۔ ختم کرنے کے لیے دوبارہ دبائیں؛ مخصوص آیات کے لیے مصحف میں آیت پر دیر تک دبائیں۔	Marquez tout ce que vous savez, par juz' ou par sourate : ce ne sera pas remémorisé et passera en révision. Par exemple, si vous connaissez les juz' 1 à 6, touchez-les : la nouvelle mémorisation commence au juz' 7. Touchez à nouveau pour annuler ; pour des versets précis, appuyez longuement dans le Mushaf.
+106wkk1	pages memorized (≈ {} juz)	sayfa ezberlendi (≈ {} cüz)	halaman sudah dihafal (≈ {} juz)	صفحات حفظ (≈ {} پارے)	pages mémorisées (≈ {} juz')
+0tluzuw	What I know	Ezberim	Hafalan saya	میرا حفظ	Mes acquis
+1tkjj7a	This file is not a valid backup	Bu dosya geçerli bir yedek değil	File ini bukan cadangan yang valid	یہ فائل درست بیک اپ نہیں	Ce fichier n'est pas une sauvegarde valide
+0lz52q8	Replace your current data with the imported backup?	Mevcut verileriniz içe aktarılan yedekle değiştirilsin mi?	Ganti data Anda saat ini dengan cadangan yang diimpor?	موجودہ ڈیٹا کو درآمد شدہ بیک اپ سے بدلیں؟	Remplacer vos données actuelles par la sauvegarde importée ?
+1if1m66	Replace	Değiştir	Ganti	بدلیں	Remplacer
+0cvzrai	Imported	İçe aktarıldı	Berhasil diimpor	درآمد ہو گیا	Importé
+1bxt92l	Everything will be erased: plan, progress and notes. Are you sure?	Her şey silinecek: plan, ilerleme ve notlar. Emin misiniz?	Semua akan terhapus: rencana, kemajuan, dan catatan. Anda yakin?	سب کچھ مٹ جائے گا: منصوبہ، پیش رفت اور نوٹس۔ کیا آپ کو یقین ہے؟	Tout sera effacé : plan, progression et notes. Êtes-vous sûr ?
+1x3g7c7	Erase all	Hepsini sil	Hapus semua	سب مٹا دیں	Tout effacer
+05xj1un	Your name (optional)	Adınız (isteğe bağlı)	Nama Anda (opsional)	آپ کا نام (اختیاری)	Votre nom (facultatif)
+1hd4uie	Husoon al-Hifz	Husûnü'l-Hıfz	Husun Al-Hifzh	حصون الحفظ	Husoun al-Hifz
+0bh42c3	Your daily companion for memorizing and reviewing the Noble Qur'an: a clear plan, portions that fortify your memorization, and tools for mastery and consistency.	Kur'an-ı Kerim'i ezberleme ve tekrarda günlük yol arkadaşınız: açık bir plan, ezberinizi koruyan virdler, sağlamlık ve devamlılık için araçlar.	Teman harian Anda untuk menghafal dan memurajaah Al-Qur'an: rencana yang jelas, target yang membentengi hafalan, dan alat bantu untuk itqan dan istiqamah.	قرآن کریم کے حفظ اور دہرائی کا روزانہ ساتھی: واضح منصوبہ، حفظ کو مضبوط کرنے والے ورد، اور پختگی و پابندی کے اوزار۔	Votre compagnon quotidien pour mémoriser et réviser le Noble Coran : un plan clair, des portions qui protègent vos acquis, et des outils pour la maîtrise et la régularité.
+1t7o4ay	What should we call you?	Size nasıl hitap edelim?	Kami panggil Anda siapa?	ہم آپ کو کیا کہہ کر پکاریں؟	Comment vous appeler ?
+1u7mqi0	What do you know of the Qur'an?	Kur'an'dan neleri ezbere biliyorsunuz?	Apa yang sudah Anda hafal dari Al-Qur'an?	آپ کو قرآن کا کون سا حصہ یاد ہے؟	Que connaissez-vous du Coran par cœur ?
+1jpozqv	If you haven't memorized anything yet, just continue. In a later step you'll choose where to start.	Henüz bir şey ezberlemediyseniz devam edin. Nereden başlayacağınızı sonraki adımda seçeceksiniz.	Jika belum menghafal apa pun, lanjutkan saja. Titik mulai akan dipilih di langkah berikutnya.	اگر ابھی کچھ حفظ نہیں کیا تو آگے بڑھیں۔ اگلے مرحلے میں منتخب کریں گے کہ کہاں سے شروع کریں۔	Si vous n'avez encore rien mémorisé, continuez. Vous choisirez le point de départ à l'étape suivante.
+11ehlk9	Best for you according to the quiz:	Teste göre size en uygun:	Paling cocok menurut tes:	ٹیسٹ کے مطابق آپ کے لیے بہترین:	La plus adaptée selon le questionnaire :
+11tu1ko	Choose your method	Yönteminizi seçin	Pilih metode Anda	اپنا طریقہ منتخب کریں	Choisissez votre méthode
+1ihvmqn	You can change it any time from the settings.	Ayarlardan istediğiniz zaman değiştirebilirsiniz.	Anda dapat mengubahnya kapan saja di pengaturan.	آپ اسے کسی بھی وقت ترتیبات سے بدل سکتے ہیں۔	Vous pouvez la changer à tout moment dans les réglages.
+1x2umqw	Not sure? A short quiz (8 questions)	Emin değil misiniz? Kısa test (8 soru)	Belum yakin? Tes singkat (8 pertanyaan)	یقین نہیں؟ مختصر ٹیسٹ (8 سوالات)	Pas sûr ? Un court questionnaire (8 questions)
+0vtpmvl	About how easily you memorize and forget and your time — then we rank all the methods for you; the choice is yours	Ne kadar kolay ezberleyip unuttuğunuz ve vaktiniz hakkında; sonra tüm yöntemleri sizin için sıralarız, seçim sizin	Tentang kemudahan menghafal, lupa, dan waktu Anda — lalu kami urutkan semua metode; pilihan tetap di tangan Anda	آپ کے حفظ، بھولنے اور وقت کے بارے میں؛ پھر ہم سب طریقوں کو ترتیب دیں گے — انتخاب آپ کا	Sur votre facilité à mémoriser, à oublier et votre temps — puis nous classons toutes les méthodes ; à vous de choisir
+0fy42cb	New memorization plan	Yeni ezber planı	Rencana hafalan baru	نئے حفظ کا منصوبہ	Plan de nouvelle mémorisation
+1o5xoun	Consolidation portion	Pekiştirme virdi	Target pemantapan	پختگی کا ورد	Portion de consolidation
+1a2b475	You will review the whole Qur'an every week following the “Fami bi-Shawq” division, with a daily listening portion. You can add other portions in the settings.	Her hafta “Femî bi-şevk” taksimiyle Kur'an'ın tamamını tekrar edeceksiniz, günlük dinleme virdiyle birlikte. Ayarlardan başka virdler ekleyebilirsiniz.	Anda akan memurajaah seluruh Al-Qur'an setiap pekan dengan pembagian “Fami bi Syauq”, disertai target mendengar harian. Target lain bisa ditambahkan di pengaturan.	آپ ہر ہفتے “فمی بشوق” کی تقسیم پر پورا قرآن دہرائیں گے، روزانہ سننے کے ورد کے ساتھ۔ ترتیبات سے مزید ورد شامل کر سکتے ہیں۔	Vous réviserez tout le Coran chaque semaine selon la division « Fami bi-Shawq », avec une écoute quotidienne. Vous pouvez ajouter d'autres portions dans les réglages.
+0xvro04	Remind me of my portion	Virdimi hatırlat	Ingatkan target saya	مجھے میرا ورد یاد دلائیں	Rappelez-moi ma portion
+1cbygm0	Consistency is the secret of memorization; choose fixed times that don't change.	Devamlılık ezberin sırrıdır; değişmeyen sabit vakitler seçin.	Istiqamah adalah rahasia hafalan; pilih waktu tetap yang tidak berubah.	پابندی حفظ کا راز ہے؛ ایسے مقررہ اوقات چنیں جو نہ بدلیں۔	La régularité est le secret de la mémorisation ; choisissez des heures fixes.
+0phyldh	Agreed upon (Bukhari and Muslim)	Müttefekun aleyh	Muttafaq 'alaih	متفق علیہ	Rapporté par Al-Boukhari et Muslim
+19m4ufz	Begin with Allah's blessing	Allah'ın bereketiyle başla	Mulai dengan berkah Allah	اللہ کی برکت سے شروع کریں	Commencer avec la bénédiction d'Allah
+0fu4cvr	Next	İleri	Berikutnya	اگلا	Suivant
+089a9e0	Back to the methods	Yöntemlere dön	Kembali ke metode	طریقوں کی طرف واپس	Retour aux méthodes
+0j0mlq0	Speech recognition isn't available on this phone — install the Google app or enable “Google voice typing”	Bu telefonda konuşma tanıma yok — Google uygulamasını yükleyin ya da “Google sesle yazma”yı açın	Pengenalan suara tidak tersedia di ponsel ini — pasang aplikasi Google atau aktifkan “Ketik dengan suara Google”	اس فون میں آواز کی شناخت دستیاب نہیں — Google ایپ انسٹال کریں یا “Google وائس ٹائپنگ” فعال کریں	La reconnaissance vocale n'est pas disponible sur ce téléphone — installez l'appli Google ou activez « Saisie vocale Google »
+0y96mdt	Speech recognition needs an internet connection on some phones	Bazı telefonlarda konuşma tanıma internet bağlantısı gerektirir	Pengenalan suara memerlukan internet di beberapa ponsel	کچھ فونز میں آواز کی شناخت کے لیے انٹرنیٹ درکار ہے	La reconnaissance vocale nécessite internet sur certains téléphones
+0fo1gtk	Recitation check paused	Dinletme duraklatıldı	Setoran dijeda	سنانا عارضی طور پر رکا ہوا ہے	Récitation en pause
+15wmg6f	Listening… recite from memory	Dinliyorum… ezberden okuyun	Mendengarkan… bacalah dari hafalan	سن رہا ہوں… زبانی پڑھیں	J'écoute… récitez de mémoire
+1t46n8l	Starting the microphone…	Mikrofon açılıyor…	Menyalakan mikrofon…	مائیکروفون شروع ہو رہا ہے…	Démarrage du micro…
+1t7hfr4	{} correct · {} missed · {} hinted · {} left	{} doğru · {} atlandı · {} ipucuyla · {} kaldı	{} benar · {} terlewat · {} dengan petunjuk · {} tersisa	{} درست · {} چھوٹے · {} اشارے سے · {} باقی	{} justes · {} manqués · {} avec indice · {} restants
+1yxo1nr	Hint	İpucu	Petunjuk	اشارہ	Indice
+1dzkvoh	Automatic recitation checking works in the Android app	Otomatik dinletme Android uygulamasında çalışır	Setoran otomatis berfungsi di aplikasi Android	خودکار سنانا اینڈرائیڈ ایپ میں کام کرتا ہے	La récitation guidée fonctionne dans l'application Android
+1gffid1	Recitation check	Dinletme	Setoran	سنانا	Récitation
+0loz967	Masha'Allah, a precise recitation	Maşallah, sağlam bir okuma	Masya Allah, setoran yang mutqin	ماشاء اللہ، پختہ سنانا	Machallah, une récitation parfaite
+0t1ep4d	Well done — review the missed places	Güzel — atlanan yerleri tekrar edin	Bagus — murajaah bagian yang terlewat	شاباش — چھوٹے ہوئے مقامات دہرائیں	Bravo — révisez les passages manqués
+12ayoco	This passage needs more review	Bu bölüm daha fazla tekrar istiyor	Potongan ini perlu murajaah lagi	اس حصے کو مزید دہرائی کی ضرورت ہے	Ce passage demande plus de révision
+1wuuv41	Ayahs with missed places	Atlanan yerleri olan ayetler	Ayat yang ada bagian terlewat	وہ آیات جن میں کچھ چھوٹا	Versets avec des passages manqués
+0vzjhu1	Add them to “{}”	“{}” grubuna ekle	Tambahkan ke “{}”	انہیں “{}” میں شامل کریں	Les ajouter à « {} »
+0z0skvn	Correct	Doğru oranı	Benar	درست تناسب	Justes
+0kvw7g2	correct words	doğru kelime	kata benar	درست الفاظ	mots justes
+0br5oqr	missed words	atlanan kelime	kata terlewat	چھوٹے الفاظ	mots manqués
+07u651c	with a hint	ipucuyla	dengan petunjuk	اشارے سے	avec indice
+1x6n63g	Recite again	Yeniden dinlet	Setoran ulang	دوبارہ سنائیں	Réciter à nouveau
+0g44lxf	Added to bookmarks	Yer imlerine eklendi	Ditambahkan ke penanda	نشانیوں میں شامل ہو گئیں	Ajoutés aux marque-pages
+1aau1qg	Automatic recitation check	Otomatik dinletme	Setoran otomatis	خودکار سنانا	Récitation guidée
+0btv78a	Recite from memory while the app listens: each word you recite appears after being hidden, and words you skip turn red.	Uygulama dinlerken ezberden okuyun: okuduğunuz her kelime gizliyken görünür, atladığınız kelimeler kırmızı olur.	Bacalah dari hafalan, aplikasi mendengarkan: setiap kata yang dibaca muncul setelah tersembunyi, dan kata yang dilewati menjadi merah.	زبانی پڑھیں، ایپ سن رہی ہے: ہر پڑھا ہوا لفظ چھپا ہونے کے بعد ظاہر ہوگا، اور چھوڑے ہوئے الفاظ سرخ ہو جائیں گے۔	Récitez de mémoire pendant que l'application écoute : chaque mot récité apparaît, et les mots sautés passent en rouge.
+09i0155	What will you recite?	Neyi dinleteceksiniz?	Apa yang akan disetorkan?	آپ کیا سنائیں گے؟	Que voulez-vous réciter ?
+0d77p92	Start reciting	Dinletmeye başla	Mulai setoran	سنانا شروع کریں	Commencer la récitation
+0fgavo8	It uses your phone's speech recognition service (Google) and may need internet. Recite clearly at a moderate pace.	Telefonunuzun konuşma tanıma hizmetini (Google) kullanır ve internet gerekebilir. Açık ve orta hızda okuyun.	Menggunakan layanan pengenalan suara ponsel Anda (Google) dan mungkin perlu internet. Bacalah dengan jelas dan kecepatan sedang.	یہ آپ کے فون کی آواز پہچاننے کی سروس (Google) استعمال کرتی ہے اور انٹرنیٹ درکار ہو سکتا ہے۔ صاف اور معتدل رفتار سے پڑھیں۔	Utilise le service de reconnaissance vocale du téléphone (Google) et peut nécessiter internet. Récitez clairement, à vitesse modérée.
+1x1n2kg	The best of you are those who learn the Qur'an and teach it	Sizin en hayırlınız Kur'an'ı öğrenen ve öğretendir	Sebaik-baik kalian adalah yang mempelajari Al-Qur'an dan mengajarkannya	تم میں سب سے بہتر وہ ہے جو قرآن سیکھے اور سکھائے	Le meilleur d'entre vous est celui qui apprend le Coran et l'enseigne
+13in1jj	Narrated by al-Bukhari	Buhârî rivayet etmiştir	HR. Al-Bukhari	بخاری نے روایت کیا	Rapporté par Al-Boukhari
+0qfyjqh	Read the Qur'an, for it will come on the Day of Resurrection as an intercessor for its companions	Kur'an okuyun; çünkü o, kıyamet gününde okuyanlarına şefaatçi olarak gelecektir	Bacalah Al-Qur'an, karena ia akan datang pada hari kiamat sebagai pemberi syafaat bagi pembacanya	قرآن پڑھا کرو، کیونکہ یہ قیامت کے دن اپنے پڑھنے والوں کے لیے سفارشی بن کر آئے گا	Lisez le Coran, car il viendra le Jour de la Résurrection intercéder pour ses compagnons
+0eqh7hy	The one who is skilled in the Qur'an will be with the noble, righteous scribes; and the one who reads it, stumbling over it and finding it difficult, will have two rewards	Kur'an'da mahir olan, şerefli ve itaatkâr meleklerle beraberdir; Kur'an'ı zorlanarak, kekeleyerek okuyana ise iki ecir vardır	Orang yang mahir membaca Al-Qur'an bersama para malaikat yang mulia lagi taat, dan orang yang membacanya terbata-bata dan merasa berat mendapat dua pahala	قرآن میں ماہر شخص معزز نیک فرشتوں کے ساتھ ہوگا، اور جو اٹک اٹک کر مشقت سے پڑھتا ہے اس کے لیے دو اجر ہیں	Celui qui maîtrise le Coran sera avec les nobles scribes obéissants, et celui qui le lit en butant, avec peine, aura deux récompenses
+00eeh0k	Keep up with the Qur'an; by Him in whose hand is my soul, it escapes more readily than camels from their tethers	Kur'an'ı muhafaza edin; nefsim kudret elinde olana yemin ederim ki o, bağından kurtulan develerden daha çabuk kaçar	Jagalah Al-Qur'an; demi Dzat yang jiwaku di tangan-Nya, ia lebih cepat lepas daripada unta dari ikatannya	قرآن کی نگہداشت کرو، اس ذات کی قسم جس کے ہاتھ میں میری جان ہے، یہ رسی میں بندھے اونٹ سے بھی زیادہ تیزی سے نکل جاتا ہے	Entretenez le Coran ; par Celui qui tient mon âme dans Sa main, il s'échappe plus vite que les chameaux de leurs entraves
+1jv94s4	The most beloved deeds to Allah are the most consistent, even if small	Allah'a en sevimli amel, az da olsa devamlı olanıdır	Amalan yang paling dicintai Allah adalah yang paling rutin meskipun sedikit	اللہ کو سب سے محبوب عمل وہ ہے جو ہمیشہ کیا جائے، چاہے تھوڑا ہو	Les œuvres les plus aimées d'Allah sont les plus constantes, même si elles sont peu nombreuses
+0bf16rb	It will be said to the companion of the Qur'an: read and rise, and recite as you used to recite in the world, for your rank is at the last ayah you recite	Kur'an ehline denilir ki: Oku ve yüksel, dünyada nasıl tertil ile okuyorsan öyle oku; makamın okuduğun son ayettir	Dikatakan kepada sahabat Al-Qur'an: bacalah dan naiklah, dan tartilkan sebagaimana engkau dahulu mentartilkannya di dunia, karena kedudukanmu pada ayat terakhir yang kau baca	صاحبِ قرآن سے کہا جائے گا: پڑھتا جا اور چڑھتا جا، اور ٹھہر ٹھہر کر پڑھ جیسے دنیا میں پڑھتا تھا، تیرا مقام آخری آیت پر ہے جو تو پڑھے گا	On dira au compagnon du Coran : lis et élève-toi, et psalmodie comme tu psalmodiais ici-bas, car ton rang sera au dernier verset que tu liras
+1p86699	Narrated by Abu Dawud and al-Tirmidhi	Ebû Dâvûd ve Tirmizî rivayet etmiştir	HR. Abu Dawud dan At-Tirmidzi	ابو داود اور ترمذی نے روایت کیا	Rapporté par Abou Dawoud et At-Tirmidhi
+1uzfqnz	The companion of the Qur'an is like the owner of tethered camels: if he keeps watch over them he holds them, and if he lets them loose they go away	Kur'an ehlinin durumu bağlı develerin sahibi gibidir: onlara göz kulak olursa tutar, salıverirse gider	Perumpamaan sahabat Al-Qur'an seperti pemilik unta yang terikat: jika dijaga ia tetap, jika dilepas ia pergi	صاحبِ قرآن کی مثال بندھے اونٹوں کے مالک جیسی ہے: نگرانی کرے تو روکے رکھے، چھوڑ دے تو چلے جائیں	Le compagnon du Coran est comme le maître de chameaux entravés : s'il les surveille, il les garde ; s'il les lâche, ils s'en vont
+1ub0z5y	The first rain	İlk yağmur	Hujan pertama	پہلی بارش	La première pluie
+1na3dfy	You completed your first portion	İlk virdinizi tamamladınız	Anda menyelesaikan target pertama	آپ نے اپنا پہلا ورد مکمل کیا	Vous avez accompli votre première portion
+14jrbq9	Three days in a row	Üst üste üç gün	Tiga hari berturut-turut	لگاتار تین دن	Trois jours d'affilée
+0swm05a	3 days of consistency	3 gün devamlılık	Istiqamah 3 hari	3 دن کی پابندی	3 jours de régularité
+1dw0025	A week of consistency	Bir hafta devamlılık	Sepekan istiqamah	ایک ہفتے کی پابندی	Une semaine de régularité
+1qprasa	7 days of consistency	7 gün devamlılık	Istiqamah 7 hari	7 دن کی پابندی	7 jours de régularité
+0jqc9ms	A month of consistency	Bir ay devamlılık	Sebulan istiqamah	ایک مہینے کی پابندی	Un mois de régularité
+0o59ons	30 days of consistency	30 gün devamlılık	Istiqamah 30 hari	30 دن کی پابندی	30 jours de régularité
+1kp832c	A hundred days	Yüz gün	Seratus hari	سو دن	Cent jours
+1ps0uue	100 days of consistency	100 gün devamlılık	Istiqamah 100 hari	100 دن کی پابندی	100 jours de régularité
+0dkgsxh	The first page	İlk sayfa	Halaman pertama	پہلا صفحہ	La première page
+0rqtvsl	You memorized a full page	Tam bir sayfa ezberlediniz	Anda menghafal satu halaman penuh	آپ نے پورا صفحہ حفظ کیا	Vous avez mémorisé une page entière
+0m2jufp	A whole juz	Tam bir cüz	Satu juz penuh	مکمل پارہ	Un juz' entier
+03uxd4p	You memorized a juz of the Qur'an	Kur'an'dan bir cüz ezberlediniz	Anda menghafal satu juz Al-Qur'an	آپ نے قرآن کا ایک پارہ حفظ کیا	Vous avez mémorisé un juz' du Coran
+1wj3qan	Five juz	Beş cüz	Lima juz	پانچ پارے	Cinq juz'
+07kvg01	You memorized 5 juz	5 cüz ezberlediniz	Anda menghafal 5 juz	آپ نے 5 پارے حفظ کیے	Vous avez mémorisé 5 juz'
+05gdy53	A third of the Qur'an	Kur'an'ın üçte biri	Sepertiga Al-Qur'an	قرآن کا تہائی	Un tiers du Coran
+1ryq3td	You memorized 10 juz	10 cüz ezberlediniz	Anda menghafal 10 juz	آپ نے 10 پارے حفظ کیے	Vous avez mémorisé 10 juz'
+0dm8ug3	Half the Qur'an	Kur'an'ın yarısı	Setengah Al-Qur'an	آدھا قرآن	La moitié du Coran
+043gkha	You memorized 15 juz	15 cüz ezberlediniz	Anda menghafal 15 juz	آپ نے 15 پارے حفظ کیے	Vous avez mémorisé 15 juz'
+036qoeq	Twenty juz	Yirmi cüz	Dua puluh juz	بیس پارے	Vingt juz'
+19kj5b2	You memorized 20 juz	20 cüz ezberlediniz	Anda menghafal 20 juz	آپ نے 20 پارے حفظ کیے	Vous avez mémorisé 20 juz'
+19rv1eo	The khatm	Hatim	Khatam	ختم	Le khatm
+1b7aek9	You memorized the whole Qur'an	Kur'an'ın tamamını ezberlediniz	Anda telah menghafal seluruh Al-Qur'an	آپ نے پورا قرآن حفظ کر لیا	Vous avez mémorisé tout le Coran
+0xoqkdk	First recorded recitation	İlk kayıtlı okuma	Setoran terekam pertama	پہلا ریکارڈ شدہ سنانا	Première récitation enregistrée
+0z9sfcz	You recorded your recitation	Okumanızı kaydettiniz	Anda merekam bacaan Anda	آپ نے اپنی تلاوت ریکارڈ کی	Vous avez enregistré votre récitation
+06ackgw	First benefit	İlk fayda	Faedah pertama	پہلا فائدہ	Premier bienfait
+1nm7cmt	You wrote a note	Bir not yazdınız	Anda menulis catatan	آپ نے نوٹ لکھا	Vous avez écrit une note
+06rpknb	A thousand repetitions	Bin tekrar	Seribu pengulangan	ایک ہزار تکرار	Mille répétitions
+00hqs1j	You repeated 1,000 times with the counter	Sayaçla 1.000 kez tekrar ettiniz	Anda mengulang 1.000 kali dengan penghitung	آپ نے گنتی سے 1000 بار دہرایا	Vous avez répété 1 000 fois au compteur
+1dvoum7	Self-examiner	Kendini sınayan	Penguji diri	خود کو جانچنے والا	Auto-examinateur
+1ll278p	20 correct answers in the test	Testte 20 doğru cevap	20 jawaban benar dalam tes	امتحان میں 20 درست جوابات	20 bonnes réponses au test
+1vfm950	New badge:	Yeni rozet:	Lencana baru:	نیا تمغہ:	Nouveau badge :
+0je5uv9	Repeat & link	Tekrar ve bağla	Ulang & sambung	تکرار اور ربط	Répéter et relier
+041tant	Recite	Dinlet	Setor	سنائیں	Réciter
+1usabw3	Recite from memory	Ezberden dinlet	Setor tanpa melihat	زبانی سنائیں	Réciter de mémoire
+0cr5gjx	Test me	Beni sına	Uji saya	میرا امتحان لیں	Me tester
+1uyq2mo	Extra	Ek	Tambahan	اضافی	Supplément
+1wyq6uh	{} d late	{} gün gecikmiş	terlambat {} hari	{} دن تاخیر	{} j de retard
+0h2k2w4	Remove	Kaldır	Hapus	ہٹائیں	Retirer
+1mw5ucw	Open	Aç	Buka	کھولیں	Ouvrir
+0a9jyoe	,	,	,	،	,
+1v8bt8b	New: which method suits me?	Yeni: Hangi yöntem bana uygun?	Baru: metode mana yang cocok untuk saya?	نیا: کون سا طریقہ میرے لیے موزوں ہے؟	Nouveau : quelle méthode me convient ?
+1jgarhm	8 questions about how you memorize, forget and your time — then we rank all the methods; the choice is yours	Ezberiniz, unutmanız ve vaktiniz hakkında 8 soru; sonra tüm yöntemleri sıralarız, seçim sizin	8 pertanyaan tentang hafalan, lupa, dan waktu Anda — lalu kami urutkan semua metode; pilihan di tangan Anda	آپ کے حفظ، بھولنے اور وقت کے بارے میں 8 سوالات؛ پھر ہم سب طریقوں کو ترتیب دیں گے — انتخاب آپ کا	8 questions sur votre mémorisation, vos oublis et votre temps — puis nous classons toutes les méthodes ; à vous de choisir
+0qqe9lv	Night or day mode	Gece veya gündüz modu	Mode malam atau siang	رات یا دن کا موڈ	Mode nuit ou jour
+1lwmeo2	Settings	Ayarlar	Pengaturan	ترتیبات	Réglages
+13u580c	Assalamu alaikum	Esselâmü aleyküm	Assalamu'alaikum	السلام علیکم	Assalamou 'alaykoum
+0puoour	days of consistency	gün devamlılık	hari istiqamah	دن کی پابندی	jours de régularité
+1mm9n27	pages memorized	sayfa ezber	halaman hafal	صفحات حفظ	pages mémorisées
+11pjm29	Your plan:	Planınız:	Rencana Anda:	آپ کا منصوبہ:	Votre plan :
+1kb0jlg	No portions today	Bugün vird yok	Tidak ada target hari ini	آج کوئی ورد نہیں	Aucune portion aujourd'hui
+09lystp	Turn on some portions in the settings, or mark what you know so that review appears.	Ayarlardan bazı virdleri açın ya da tekrar görünsün diye ezberinizi işaretleyin.	Aktifkan beberapa target di pengaturan, atau tandai hafalan Anda agar murajaah muncul.	ترتیبات سے کچھ ورد چالو کریں، یا اپنا حفظ نشان زد کریں تاکہ دہرائی ظاہر ہو۔	Activez des portions dans les réglages, ou marquez vos acquis pour faire apparaître la révision.
+02j5g6i	Reading and listening	Tilavet ve dinleme	Tilawah dan mendengar	تلاوت اور سننا	Lecture et écoute
+1lpmumq	Preparation	Hazırlık	Persiapan	تیاری	Préparation
+0hrbyhw	I'm motivated: add the next memorization portion	Azmim var: sonraki ezber virdini ekle	Saya bersemangat: tambah target hafalan berikutnya	میرا ارادہ پختہ ہے: اگلے حفظ کا ورد شامل کریں	Je suis motivé : ajouter la portion suivante
+00wf8cw	An optional extra portion; if you don't finish it today there's nothing against you, and tomorrow starts from where you reached.	İsteğe bağlı ek vird; bugün bitiremezseniz sorun yok, yarın kaldığınız yerden başlar.	Target tambahan opsional; jika tidak selesai hari ini tidak masalah, besok dimulai dari posisi terakhir.	اختیاری اضافی ورد؛ آج مکمل نہ ہو تو کوئی حرج نہیں، کل وہیں سے شروع ہوگا جہاں پہنچے۔	Une portion supplémentaire facultative ; si vous ne la finissez pas aujourd'hui, rien ne vous est compté, et demain reprend où vous en êtes.

@@ -18,7 +18,12 @@ const Journal = (() => {
         <p>${esc(n.text)}</p><small class="mut">${n.g != null ? ic('link') + ' ' + F.ayahRef(n.g) + ' · ' : ''}${F.ts(n.ts)}</small></article>`).join('')
       : W.empty('note', 'لا ملاحظات بعد', 'دوّن فوائد التفسير، والمتشابهات، وأخطاءك في التلاوة؛ أو اضغط آية في المصحف واكتب ملاحظة عليها.')}</div>`;
   };
-  const editNote = (id, g) => {
+  const editNote = (id, g, fresh) => {
+    if (!id && g != null && !fresh) { // an ayah that already has notes: open the latest one to edit
+      const ex = S().notes.filter(x => x.g === g).sort((a, b) => b.ts - a.ts)[0];
+      if (ex) id = ex.id;
+    }
+    const others = g != null || id ? S().notes.filter(x => x.g != null && x.g === (id ? (S().notes.find(y => y.id === id) || {}).g : g)).length : 0;
     const n = id ? S().notes.find(x => x.id === id) : { id: '', title: '', text: '', cat: cat || NC()[0] || 'عامة', g };
     if (!n) return;
     UI.sheet(`<h3>${id ? 'تعديل الملاحظة' : 'ملاحظة جديدة'}</h3>
@@ -29,9 +34,15 @@ const Journal = (() => {
       <input type="text" id="n-newcat" placeholder="أو اكتب اسم تقسيمة جديدة">
       <div class="row gap"><button class="btn pri grow" data-a="noteSave" data-id="${n.id}" data-g="${n.g != null ? n.g : ''}">حفظ</button>
       ${n.g != null ? `<button class="btn" data-a="noteGo" data-g="${n.g}">${ic('book')}</button>` : ''}
-      ${id ? `<button class="btn danger" data-a="noteDel" data-id="${n.id}">${ic('trash')}</button>` : ''}</div>`);
+      ${id ? `<button class="btn danger" data-a="noteDel" data-id="${n.id}">${ic('trash')}</button>` : ''}</div>
+      ${id && n.g != null ? `<div class="row gap">${others > 1 ? `<button class="btn sm grow" data-a="noteList" data-g="${n.g}">${ic('list')} ملاحظات هذه الآية (${num(others)})</button>` : ''}<button class="btn sm grow" data-a="noteFresh" data-g="${n.g}">${ic('plus')} ملاحظة أخرى للآية</button></div>` : ''}`);
   };
   Act.noteNew = () => editNote(null);
+  Act.noteFresh = el => editNote(null, +el.dataset.g, true);
+  Act.noteList = el => {
+    const g = +el.dataset.g, list = S().notes.filter(x => x.g === g).sort((a, b) => b.ts - a.ts);
+    UI.sheet(`<h3>ملاحظات ${F.ayahRef(g)}</h3>${list.map(n => `<div class="mini-note" data-a="noteEdit" data-id="${n.id}" translate="no"><b>${esc(n.title || n.cat)}</b><p>${esc(n.text)}</p><small class="mut">${F.ts(n.ts)}</small></div>`).join('')}<button class="btn grow" data-a="noteFresh" data-g="${g}">${ic('plus')} ملاحظة جديدة</button>`);
+  };
   Act.noteEdit = el => editNote(el.dataset.id);
   Act.noteGo = el => { UI.closeSheet(); Mushaf.open({ ranges: [[+el.dataset.g, +el.dataset.g]], title: 'آية الملاحظة' }); };
   Act.noteSave = el => {
