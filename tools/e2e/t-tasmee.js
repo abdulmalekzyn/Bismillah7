@@ -53,6 +53,21 @@ module.exports = async () => {
   await p.evaluate(() => { Mushaf.open({ page: 1 }); Act.mTasmee(); }); await p.waitForTimeout(800);
   await say('سم لله رحمن رحيم لحمد لله ب لعالمين رحمن رحي ملك يوم لدين'); ok((await st()).base >= 12, 'letters missing at the start and the end of words are accepted (' + (await st()).base + ')');
   await stop();
+  // going back a few words and linking them to the next ones, in one breath: the words said again are absorbed
+  await p.evaluate(() => { Mushaf.open({ page: Mushaf.pageOfAyah(Q.gid(1, 3)) }); Tasmee.start([[Q.gid(1, 3), Q.gid(1, 4)]], 'x'); }); await p.waitForTimeout(800);
+  await say('الذين يؤمنون بالغيب ويقيمون الصلاه ومما رزقناهم'); const k1 = (await st()).base;
+  ok(k1 === 7, 'seven words recited');
+  await say('بالغيب ويقيمون الصلاه ومما رزقناهم ينفقون والذين'); ok((await st()).base === k1 + 2, 'going back four words and on: carries on from where it had reached');
+  await say('يؤمنون بما انزل'); await say('بما انزل اليك وما انزل من قبلك'); ok((await st()).base === k1 + 2 + 3 + 5, 'again, in two breaths (' + ((await st()).base - k1) + ')');
+  await stop();
+  // words the engine joined
+  await p.evaluate(() => { Mushaf.open({ page: Mushaf.pageOfAyah(Q.gid(1, 25)) }); Tasmee.start([[Q.gid(1, 25), Q.gid(1, 25)]], 'x'); }); await p.waitForTimeout(800);
+  await say('وبشر الذين امنوا وعملوا الصالحات ان لهم جناتتجري من تحتها'); ok((await st()).base === 11, 'a joined word counts as two words (' + (await st()).base + ')');
+  await stop();
+  // hidden words are all the same size, so their length gives nothing away
+  await p.evaluate(() => { Mushaf.open({ page: 50 }); Act.mTasmee(); }); await p.waitForTimeout(900);
+  ok(await p.evaluate(() => { const w = [...document.querySelectorAll('.tw.h')].map(e => Math.round(e.getBoundingClientRect().width)); return w.length > 20 && Math.max(...w) - Math.min(...w) <= 1; }), 'every hidden word is the same width');
+  await stop();
   // hints
   await p.evaluate(() => { Mushaf.open({ page: 1 }); Act.mTasmee(); }); await p.waitForTimeout(800);
   await say('بسم الله الرحمن الرحيم');

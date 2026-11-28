@@ -221,6 +221,7 @@ const Mushaf = (() => {
     if (o.ranges) R.page = pageOfAyah(o.ranges[0][0]);
     else if (o.page) R.page = o.page;
     if (R.full) setFull(false);
+    R.inited = true; // an explicit place wins over the last place remembered at start-up
     UI.go('mushaf');
   };
   const scope = () => (R.ctx ? R.ctx.ranges : [rangeOf(R.page)]);

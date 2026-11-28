@@ -232,7 +232,7 @@ textarea { resize: vertical; line-height: 1.8; }
 .ctx.tsm b { font-size: 14px; } .ctx.tsm small { display: block; } .ctx.tsm .heard { color: var(--pri); font-family: Hafs, serif; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .pulse.off { background: var(--mut); animation: none; }
 .tw { border-radius: 5px; transition: color .15s, background .15s; }
-.tw.h { color: transparent; background: var(--hide); }
+.tw.h { color: transparent; background: var(--hide); display: inline-block; width: 1.4em; height: .9em; overflow: hidden; white-space: nowrap; vertical-align: -.15em; } /* every hidden word is the same size: its length must not give it away */
 .tw.ok { color: var(--ink); }
 .tw.sk { color: var(--red); background: var(--red-s); }
 .tw.hint { color: var(--gold); background: var(--gold-s); }
@@ -329,6 +329,8 @@ textarea { resize: vertical; line-height: 1.8; }
 
 /* v1.5.2: letter hint, look-alike warning, weak places */
 .tw.h.lh::first-letter { color: var(--gold); }
+.tw.h.pk { width: auto; height: auto; overflow: visible; vertical-align: baseline; }
+.page.lines.measure .tw.h { display: inline; width: auto; height: auto; overflow: visible; vertical-align: baseline; } /* the real words decide the size of the font */
 .ctx.tsm .sim, .ctx.tsm .conf { color: var(--gold); display: block; } .ctx.tsm .conf { color: var(--red); font-weight: 700; }
 .weak { display: flex; flex-direction: column; gap: 6px; margin-bottom: 8px; } .weak > div { padding: 6px 10px; border-radius: 10px; background: var(--soft); } .weak b { display: block; }
 

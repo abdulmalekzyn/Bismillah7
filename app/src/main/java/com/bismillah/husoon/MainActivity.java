@@ -14,6 +14,7 @@ import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.media.AudioManager;
+import android.media.ToneGenerator;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
@@ -193,8 +194,19 @@ public class MainActivity extends Activity {
         srTry = 0;
         srLangIdx = 0;
         srClientRetry = 0;
-        srCreate();
-        srListen();
+        // ONE beep, ours: the system sounds are muted first, because the recogniser beeps at every start and stop
+        // (after every pause), and then the listening begins
+        srBeep();
+        main.postDelayed(() -> { if (srActive) { srMute(true); srCreate(); srListen(); } }, 220);
+    }
+
+    private void srBeep() {
+        try {
+            final ToneGenerator tg = new ToneGenerator(AudioManager.STREAM_MUSIC, 60);
+            tg.startTone(ToneGenerator.TONE_PROP_BEEP, 140);
+            main.postDelayed(tg::release, 400);
+        } catch (Throwable ignored) {
+        }
     }
 
     /** Builds the recognizer for attempt srTry; falls back to the on-device one after the services. */
@@ -262,7 +274,9 @@ public class MainActivity extends Activity {
         i.putExtra(RecognizerIntent.EXTRA_LANGUAGE_PREFERENCE, lang);
         i.putExtra(RecognizerIntent.EXTRA_PARTIAL_RESULTS, true);
         i.putExtra(RecognizerIntent.EXTRA_MAX_RESULTS, 5); // several guesses: the page follows the one that matches the text best
-        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 2500);
+        // breaths and short pauses must not end the listening: long silence limits (the engines that honour them restart less often)
+        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_COMPLETE_SILENCE_LENGTH_MILLIS, 6000);
+        i.putExtra(RecognizerIntent.EXTRA_SPEECH_INPUT_POSSIBLY_COMPLETE_SILENCE_LENGTH_MILLIS, 6000);
         try {
             recognizer.startListening(i);
         } catch (Exception e) {
@@ -316,7 +330,6 @@ public class MainActivity extends Activity {
     private final class SrListener implements RecognitionListener {
         @Override public void onReadyForSpeech(Bundle params) {
             js("window.onSr&&window.onSr('ready','')");
-            if (srActive) main.postDelayed(() -> { if (srActive) srMute(true); }, 600); // after the first start beep
         }
         @Override public void onBeginningOfSpeech() { }
         @Override public void onRmsChanged(float rmsdB) { }
@@ -339,7 +352,7 @@ public class MainActivity extends Activity {
             String t = first(b);
             if (!t.isEmpty()) srHeard = true;
             js("window.onSr&&window.onSr('finals'," + org.json.JSONObject.quote(all(b)) + ")");
-            if (srActive) main.postDelayed(MainActivity.this::srListen, 120);
+            if (srActive) main.postDelayed(MainActivity.this::srListen, 15); // straight away: words said in the gap would be lost
         }
 
         @Override
@@ -386,7 +399,7 @@ public class MainActivity extends Activity {
             if (code == SpeechRecognizer.ERROR_RECOGNIZER_BUSY && recognizer != null) {
                 try { recognizer.cancel(); } catch (Exception ignored) { }
             }
-            main.postDelayed(MainActivity.this::srListen, code == SpeechRecognizer.ERROR_RECOGNIZER_BUSY ? 600 : 150);
+            main.postDelayed(MainActivity.this::srListen, code == SpeechRecognizer.ERROR_RECOGNIZER_BUSY ? 300 : 20);
         }
     }
 

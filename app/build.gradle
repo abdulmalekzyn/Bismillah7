@@ -10,8 +10,8 @@ android {
         applicationId 'com.bismillah.husoon'
         minSdk 26
         targetSdk 34
-        versionCode 12
-        versionName '1.7.1'
+        versionCode 13
+        versionName '1.7.2'
     }
 
     // A fixed key committed to the repo so every CI build can be installed over the previous one.

@@ -27,7 +27,7 @@ const Tasmee = (() => {
     const ch = coll(h), ce = coll(e);
     if (ch === ce) return true;
     const n = Math.max(ch.length, ce.length), m = Math.min(ch.length, ce.length);
-    if (lev(ch, ce) <= (n <= 2 ? (m === 2 ? 1 : 0) : Math.max(1, Math.round(n * 0.4)))) return true; // letters missing or changed, anywhere
+    if (lev(ch, ce) <= (n <= 1 ? 0 : n === 2 ? 1 : Math.max(1, Math.round(n * 0.4)))) return true; // letters missing or changed, anywhere
     if (m >= 2 && m >= Math.ceil(n * 0.5) && (ce.includes(ch) || ch.includes(ce))) return true; // the start or the end is missing
     const sh = skel(ch), se = skel(ce);
     return sh.length >= 2 && se.length >= 2 && lev(sh, se) <= Math.floor(Math.max(sh.length, se.length) / 3);
@@ -80,51 +80,59 @@ const Tasmee = (() => {
     return any && all ? worst : 0;
   };
   const strict = () => Store.S.cfg.tsmStrict !== false; // Tarteel's "don't progress until the mistake is fixed", on by default
-  /* align the words heard in the current utterance, starting from the committed position.
-   * Only the next expected word is accepted: a wrong or repeated word waits until the right one comes (or a hint). */
-  const align = (heard, from) => {
-    const marks = new Map(); let cur = from, wrong = 0;
-    for (let h = 0; h < heard.length && cur < T.exp.length; h++) {
-      const ex = T.exp[cur], w = heard[h];
-      if (ex.alt) { // letter names, one by one (still being said at the end of the utterance is fine)
+  /* Aligning what was heard with the text. The words of an utterance are matched, in order, with consecutive
+   * expected words: a heard word may match one expected word, two heard words may be one expected word (the engine
+   * split it), one heard word may be two expected words (the engine joined them), and a heard word that matches
+   * nothing is noise and is skipped. Expected words are never skipped (a hint is the way past a word).
+   * The utterance may begin a few words BEHIND the position (the user went back to link the words): every start in a
+   * window behind the position is tried and the one that explains most of the heard words wins, so the words that were
+   * said again are absorbed and the recitation carries on from where it had reached. */
+  const WINDOW = 30;
+  const near = (a, b) => { const x = coll(a), y = coll(b); return x === y || lev(x, y) <= Math.max(1, Math.round(Math.max(x.length, y.length) * 0.2)); }; // for joined words: closer
+  const run = (heard, p) => {
+    const N = T.exp.length, marks = new Map(); let e = p, explained = 0, ins = 0;
+    for (let h = 0; h < heard.length && e < N; h++) {
+      const ex = T.exp[e], w = heard[h];
+      if (ex.alt) { // the letter names that open some surahs: الم = ألف لام ميم (one expected word, several heard)
         let m = 0; while (m < ex.alt.length && h + m < heard.length && close(heard[h + m], ex.alt[m])) m++;
-        if (m === ex.alt.length) { marks.set(cur++, 1); h += m - 1; continue; }
-        if (m > 0 && h + m === heard.length) break;
+        if (m === ex.alt.length) { marks.set(e++, 1); explained += m; h += m - 1; continue; }
+        if (m > 0 && h + m === heard.length) { explained += m; break; } // still being said
         let q = 0; while (q < ex.t.length && h + q < heard.length && heard[h + q] === ex.t[q]) q++; // or the letters themselves: ا ل م
-        if (q === ex.t.length && q > 1) { marks.set(cur++, 1); h += q - 1; continue; }
-        if (close(w, ex.alt.join(''))) { marks.set(cur++, 1); continue; }
+        if (q === ex.t.length && q > 1) { marks.set(e++, 1); explained += q; h += q - 1; continue; }
       }
-      if (close(w, ex.t)) { marks.set(cur++, 1); continue; }
-      // the recogniser may join two expected words (يا ايها → ياايها)
-      if (cur + 1 < T.exp.length && close(w, ex.t + T.exp[cur + 1].t)) { marks.set(cur++, 1); marks.set(cur++, 1); continue; }
-      if (!strict()) { // the lenient mode: a skipped word (up to 3) is passed and shown red, when the next heard word agrees
+      // joined or split by the engine (يا ايها → ياايها, الانهار في → الانهارفي): chosen when the fit is better than word-for-word
+      const c = coll(w), one = lev(c, coll(ex.t));
+      if (e + 1 < N && near(w, ex.t + T.exp[e + 1].t) && lev(c, coll(ex.t + T.exp[e + 1].t)) < one) { marks.set(e++, 1); marks.set(e++, 1); explained++; continue; } // one heard word, two expected
+      if (h + 1 < heard.length && close(w + heard[h + 1], ex.t) && lev(coll(w + heard[h + 1]), coll(ex.t)) < one) { marks.set(e++, 1); explained += 2; h++; continue; } // two heard words, one expected
+      if (close(w, ex.t)) { marks.set(e++, 1); explained++; continue; }
+      if (h + 1 < heard.length && close(w + heard[h + 1], ex.t)) { marks.set(e++, 1); explained += 2; h++; continue; }
+      if (e + 1 < N && near(w, ex.t + T.exp[e + 1].t)) { marks.set(e++, 1); marks.set(e++, 1); explained++; continue; }
+      if (!strict() && e >= T.base) { // the lenient mode: a skipped word (up to 3) is passed and shown red, when the next heard word agrees
         let j = 1;
-        for (; j <= 3 && cur + j < T.exp.length; j++) if (close(w, T.exp[cur + j].t) && (h + 1 >= heard.length || cur + j + 1 >= T.exp.length || close(heard[h + 1], T.exp[cur + j + 1].t))) break;
-        if (j <= 3 && cur + j < T.exp.length) { for (let x = 0; x < j; x++) marks.set(cur + x, 2); marks.set(cur + j, 1); cur += j + 1; continue; }
+        for (; j <= 3 && e + j < N; j++) if (close(w, T.exp[e + j].t) && (h + 1 >= heard.length || e + j + 1 >= N || close(heard[h + 1], T.exp[e + j + 1].t))) break;
+        if (j <= 3 && e + j < N) { for (let x = 0; x < j; x++) marks.set(e + x, 2); marks.set(e + j, 1); e += j + 1; explained++; continue; }
       }
-      wrong++;
+      ins++; // noise, or a word said again that is not the expected one
     }
-    return { marks, cur, wrong };
+    return { marks, cur: e, explained, ins, wrong: ins, start: p };
+  };
+  const align = heard => {
+    let top = null;
+    const starts = new Set([T.ub, T.base]); for (let p = Math.max(0, T.base - WINDOW); p < T.base; p++) starts.add(p);
+    for (const p of starts) {
+      const r = run(heard, p);
+      // most explained words wins; then the further position; then the start nearest the position
+      if (!top || r.explained > top.explained || (r.explained === top.explained && (r.cur > top.cur || (r.cur === top.cur && r.start > top.start)))) top = r;
+    }
+    return top || { marks: new Map(), cur: T.base, explained: 0, ins: 0, wrong: 0, start: T.base };
   };
   const words = text => norm(text).split(' ').filter(Boolean);
-  // أعوذ بالله من الشيطان الرجيم, taken from the Quran's own words (113:1 and 16:98)
-  const isti = () => { const P = window.QSEARCH_ARR; return [words(P[Q.SU[112].start])[1]].concat(words(P[Q.SU[15].start + 97]).slice(-4)); };
-  const drop = (hw, seq) => {
-    const out = [];
-    for (let i = 0; i < hw.length;) {
-      let m = 0; while (m < seq.length && i + m < hw.length && close(hw[i + m], seq[m])) m++;
-      if (m === seq.length || (m >= 1 && i + m === hw.length && m >= Math.min(2, seq.length))) { i += m; continue; } // the whole phrase, or its start at the end
-      out.push(hw[i++]);
-    }
-    return out;
-  };
-  const strip = hw => {
-    const next = T.exp.slice(T.ub, T.ub + 5).map(x => x.t);
-    for (const seq of [words(Q.A[0]), isti()]) {
-      if (next.length && close(next[0], seq[0]) && (next.length < 2 || close(next[1], seq[1]))) continue; // expected here (al-Fatiha, an-Naml 30, …)
-      hw = drop(hw, seq);
-    }
-    return hw;
+  // (the isti'adha and the basmala said before a surah need no special care: heard words that match nothing are skipped)
+  // أعوذ بالله من الشيطان الرجيم + بسم الله الرحمن الرحيم, from the Quran's own words (16:98, 113:1, 1:1): saying them is not a mistake
+  let PRE = null;
+  const preamble = hw => {
+    if (!PRE) { const P = window.QSEARCH_ARR; PRE = words(Q.A[0]).concat([words(P[Q.SU[112].start])[1]], words(P[Q.SU[15].start + 97]).slice(-4)); }
+    return hw.length > 0 && hw.every(w => PRE.some(x => close(w, x)));
   };
   // words the user already recited just before the position (going back over them is not a mistake)
   const repeat = hw => {
@@ -141,8 +149,8 @@ const Tasmee = (() => {
     ahead();
     let top = null;
     for (const t of texts) {
-      const hw = strip(words(t)), r = align(hw, T.ub);
-      if (!top || r.cur > top.r.cur) top = { t, hw, r };
+      const hw = words(t), r = align(hw);
+      if (!top || r.explained > top.r.explained || (r.explained === top.r.explained && r.cur > top.r.cur)) top = { t, hw, r };
     }
     return top;
   };
@@ -169,7 +177,7 @@ const Tasmee = (() => {
     if (b) {
       if (b.hw.length) T.lastHeard = Date.now();
       const moved = take(b, true);
-      if (!moved && b.hw.length >= 2 && !repeat(b.hw) && T.base < T.exp.length) { // said something, but not the expected words
+      if (!moved && b.hw.length >= 2 && !repeat(b.hw) && !preamble(b.hw) && T.base < T.exp.length) { // said something, but not the expected words
         const x = T.exp[T.base], w = T.words[x.w];
         T.err[w.g] = (T.err[w.g] || 0) + 1; Mist.add(w.g, w.i, 'err', b.t);
       }
@@ -354,5 +362,5 @@ const Tasmee = (() => {
       <button class="btn sm grow" data-a="srSetup">${ic('gear')} محرك التسميع وتجربته</button>`);
   };
   Act.tsmGo = () => { const r = Tools.readRange('tsm'); UI.closeSheet(); start(r, 'تسميع — ' + F.ranges(r)); };
-  return { start, stop, html, peek, bar, get diag() { return T.diag; }, dict: () => startDict(false), get on() { return T.on; }, _T: T, _align: align, _norm: norm };
+  return { start, stop, html, peek, bar, get diag() { return T.diag; }, dict: () => startDict(false), get on() { return T.on; }, _T: T, _align: align, _norm: norm, _words: words };
 })();

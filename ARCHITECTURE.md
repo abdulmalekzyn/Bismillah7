@@ -119,9 +119,17 @@ STRICT=1 node i18n-build.mjs             # writes www/i18n/<lang>.js, fails if a
 1. **One direction.** `T.base` (the position) only ever grows. Nothing takes it back — not an error, a pause, a repeated
    ayah, nor a partial result that the recogniser later revises. Partial results are committed as they come (`take`),
    and `T.ub` (the position at the start of the current utterance) is what each utterance is aligned from.
-2. **Only the next word is compared.** A heard word is accepted if it is *roughly* the expected one (`close`: letters
-   missing or changed anywhere, start or end cut, weak letters dropped, madd). The matching is deliberately generous.
-   If the user says a wrong word, the position waits; it moves when the right word (or a hint) comes.
+2. **Alignment (`align`/`run`).** The heard words are matched, in order, with *consecutive* expected words: one heard =
+   one expected; two heard = one expected (the engine split it); one heard = two expected (it joined them: choose
+   the better fit); a heard word that matches nothing is noise and is skipped. A heard word is accepted if it is
+   *roughly* the expected one (`close`: letters missing or changed anywhere, start or end cut, weak letters
+   dropped, madd) — deliberately generous. Expected words are never skipped: after a wrong word the position
+   waits for the right one (or a hint).
+   The utterance may begin up to `WINDOW` words *behind* the position (the user went back to link words): every start
+   is tried and the one that explains most of the heard words wins, so repeated words are absorbed and it carries on.
+   Do not add pre-filters that drop "preamble" words (isti'adha/basmala): with generous matching they ate real words.
+   `tools/e2e/t-tasmee.js` and the property test idea (recite to k, say m words back + j new, expect k+j; add noise)
+   are how to check any change here.
 3. **No jumping.** There is no "find where the user is" logic: to start elsewhere the user starts a new tasmee' there.
 4. **It goes on by itself** into the following pages and surahs (`extend`/`ahead` keep the next words built) until the
    user stops it, 30 seconds pass without speech, or the Quran ends. The isti'adha and the basmala before a surah are ignored.
