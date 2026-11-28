@@ -153,7 +153,7 @@ const Today = (() => {
     t.gs = t.gs || []; t.gs[k] = 1; Store.save(); UI.closeSheet();
     const fake = document.createElement('i'); fake.dataset.i = i;
     if (k === 0) { Mushaf.open({ ranges: t.r, title: title(t), ti: i }); Player.play(t.r, { each: 3 }); }
-    else if (k === 1) Tools.takrar(t.r);
+    else if (k === 1) Rep.start(t.r[0][0]);
     else if (k === 2) Act.taskRecite(fake);
     else Act.taskDone(fake);
   };

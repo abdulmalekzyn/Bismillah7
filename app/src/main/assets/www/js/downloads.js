@@ -16,6 +16,41 @@ const Downloads = (() => {
     const r = A.kind === 'surah' ? Q.surahRange(A.n) : A.kind === 'juz' ? Q.juzRange(A.n + 1) : [0, Q.N - 1];
     const out = []; for (let g = r[0]; g <= r[1]; g++) out.push({ g }); return out;
   };
+  /* the surahs of this reciter on the phone, as a grid: tap a square to download (or delete) that surah, after asking */
+  const have = rec => { // surah index -> files present / files expected
+    let names = []; try { names = Native && Native.listDir ? JSON.parse(Native.listDir('audio/' + Reciters.folder(rec))) : []; } catch (e) {}
+    const set = new Set(names), out = [];
+    for (let s = 0; s < 114; s++) {
+      if (!Reciters.avail(rec, s)) { out.push({ st: 'na' }); continue; }
+      if (Reciters.isSurah(rec)) { out.push({ st: set.has(Reciters.local(rec, { s }).split('/').pop()) ? 'full' : 'none' }); continue; }
+      const pre = String(s + 1).padStart(3, '0'); let n = 0; for (const f of set) if (f.startsWith(pre)) n++;
+      out.push({ st: n >= Q.SU[s].count ? 'full' : n ? 'part' : 'none', n });
+    }
+    return out;
+  };
+  const grid = rec => {
+    const h = have(rec), full = h.filter(x => x.st === 'full').length;
+    return `<p class="lbl">سور «<span translate="no">${esc(Reciters.name(rec))}</span>» على هاتفك: ${num(full)} من ${num(114)}</p>
+      <div class="dgrid">${h.map((x, s) => `<button class="dcell ${x.st}" data-a="dlCell" data-s="${s}" ${x.st === 'na' ? 'disabled' : ''} aria-label="${esc(F.surah(s))}"><b>${num(s + 1)}</b>${x.st === 'full' ? ic('check') : x.st === 'part' ? ic('refresh') : x.st === 'none' ? ic('download') : ''}</button>`).join('')}</div>
+      <p class="mut sm">${ic('check')} منزَّلة (اضغط لحذفها) · ${ic('refresh')} جزء منها · ${ic('download')} غير منزَّلة (اضغط لتنزيلها). اضغط سورة لمعرفة اسمها قبل أي إجراء.</p>`;
+  };
+  const startAudio = (rec, us, label) => {
+    const items = us.map(u => ({ u: Reciters.remote(rec, u), p: Reciters.local(rec, u) }));
+    Net.ask(label || Reciters.name(rec), 0, () => { const id = 'au:' + rec; DL.jobs[id] = { label: Reciters.name(rec), total: items.length, done: 0, fail: 0, on: true }; Native.dlStart(id, JSON.stringify(items)); redraw(); });
+  };
+  const surahUnits = (rec, s) => (Reciters.isSurah(rec) ? [{ s }] : (() => { const o = [], r = Q.surahRange(s); for (let g = r[0]; g <= r[1]; g++) o.push({ g }); return o; })());
+  Act.dlCell = el => {
+    const rec = S().cfg.reciter, s = +el.dataset.s, st = el.className.includes('full') ? 'full' : el.className.includes('part') ? 'part' : 'none', nm = `«${F.surah(s)}»`;
+    if (st === 'none') UI.confirm(`تنزيل سورة ${nm} بصوت «${Reciters.name(rec)}»؟`, 'نزّل', () => startAudio(rec, surahUnits(rec, s), 'سورة ' + F.surah(s)));
+    else UI.sheet(`<h3>سورة <span translate="no">${esc(F.surah(s))}</span></h3><p class="mut">بصوت «<span translate="no">${esc(Reciters.name(rec))}</span>»</p><div class="col gap">
+      ${st === 'part' ? `<button class="btn pri" data-a="dlCellGet" data-s="${s}">${ic('download')} أكمل تنزيلها</button>` : ''}
+      <button class="btn danger" data-a="dlCellDel" data-s="${s}">${ic('trash')} حذف هذه السورة من الهاتف</button><button class="btn" data-a="sheetClose">إلغاء</button></div>`);
+  };
+  Act.dlCellGet = el => { UI.closeSheet(); const rec = S().cfg.reciter, s = +el.dataset.s; startAudio(rec, surahUnits(rec, s), 'سورة ' + F.surah(s)); };
+  Act.dlCellDel = el => { // asked once more: deleting cannot be undone
+    const rec = S().cfg.reciter, s = +el.dataset.s;
+    UI.confirm(`حذف سورة «${F.surah(s)}» لهذا القارئ؟`, 'حذف', () => { surahUnits(rec, s).forEach(u => Native.deleteFile(Reciters.local(rec, u))); redraw(); UI.toast('حُذفت'); }, true);
+  };
   const audioHtml = () => {
     const rec = S().cfg.reciter;
     if (!(Native && Native.dlStart)) return '<p class="mut">تنزيل التلاوات يعمل داخل تطبيق أندرويد.</p>';
@@ -27,7 +62,8 @@ const Downloads = (() => {
       ${opts ? `<select class="mt8" data-c="dlNum">${opts}</select>` : `<p class="mut sm mt8">القرآن كاملًا ${surahType ? '١١٤ ملفًا' : '٦٢٣٦ ملفًا'} وقد يتجاوز حجمه ${surahType ? '٥٠٠ ميغابايت' : '١ غيغابايت'}؛ يُفضَّل اتصال Wi‑Fi وإبقاء التطبيق مفتوحًا.</p>`}
       ${surahType && A.kind === 'juz' ? '<p class="mut sm">هذا القارئ مسجَّل سورًا كاملة، فتُنزَّل السور التي يقع فيها الجزء.</p>' : ''}
       <button class="btn pri grow mt8" data-a="dlAudio">${ic('download')} نزّل التلاوة</button><div id="dl-au">${DL.bar('au:' + rec)}</div>
-      <p class="mut sm mt8">المنزَّل لهذا القارئ: ${num(inf.n)} ملف (${F.size(inf.bytes)}). ما نُزّل يُشغَّل تلقائيًا دون إنترنت.</p>
+      ${grid(rec)}
+      <p class="mut sm mt8">المساحة المستعملة لهذا القارئ: ${F.size(inf.bytes)}. ما نُزّل يُشغَّل دون إنترنت. والاستماع لا يُنزّل شيئًا بنفسه.</p>
       ${inf.n ? `<div class="row gap"><button class="btn sm grow" data-a="dlExport">${ic('folder')} احفظ نسخة في ذاكرة الهاتف</button><button class="btn sm danger" data-a="dlAudioDel">${ic('trash')} حذف</button></div><div id="dl-ex"></div>` : ''}`;
   };
   const row = (kind, id, title, sub, n, total) => `<div class="trow"><div class="row"><div class="grow"><b>${title}</b><small class="mut" style="display:block">${sub}${n ? ` · المنزَّل ${num(n)}/${num(total)}` : ''}</small></div>
@@ -76,9 +112,7 @@ const Downloads = (() => {
   Act.dlAudio = () => {
     const rec = S().cfg.reciter, us = units(rec);
     if (!us.length) { UI.toast('لا توجد ملفات مسجّلة لهذا الاختيار'); return; }
-    const items = us.map(u => ({ u: Reciters.remote(rec, u), p: Reciters.local(rec, u) }));
-    const run = () => { const id = 'au:' + rec; DL.jobs[id] = { label: Reciters.name(rec), total: items.length, done: 0, fail: 0, on: true }; Native.dlStart(id, JSON.stringify(items)); redraw(); };
-    const go = () => Net.ask(Reciters.name(rec), 0, run);
+    const go = () => startAudio(rec, us);
     if (A.kind === 'all') UI.confirm('تنزيل القرآن كاملًا بصوت هذا القارئ؟ الحجم كبير ويستغرق وقتًا.', 'ابدأ التنزيل', go); else go();
   };
   Act.dlAudioDel = () => UI.confirm('حذف كل التلاوات المنزَّلة لهذا القارئ من التطبيق؟', 'حذف', () => { Native.deleteDir('audio/' + Reciters.folder(S().cfg.reciter)); redraw(); }, true);

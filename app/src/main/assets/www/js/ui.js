@@ -133,7 +133,9 @@ const UI = (() => {
     if (typeof Tasmee !== 'undefined' && Tasmee.on && tab === 'mushaf' && !stack.length) { Act.tsmStop(); return true; }
     if (stack.length) { pop(); return true; }
     if (tab !== 'today') { go('today'); return true; }
-    return false;
+    // at the very first screen: ask before leaving (a back press by mistake must not close the app)
+    confirm('هل تريد الخروج من التطبيق؟', 'خروج', () => { if (Native && Native.exitApp) Native.exitApp(); });
+    return true;
   };
 
   document.addEventListener('click', e => {

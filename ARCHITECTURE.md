@@ -42,7 +42,9 @@ are served from `/dl/<path>` (they live in `getFilesDir()/dl`).
 | tafsir.js | `Tafsir` | tafsir/translation list, the bottom panel, downloads per surah |
 | search.js | `Search` | word search without tashkeel |
 | tools.js | `Tools` | the tools screen (grouped), counter, takrar, tests, listening, timer, guides |
-| tasmee.js | `Tasmee` | automatic tasmee': speech → words → alignment with the text |
+| tasmee.js | `Tasmee` | automatic tasmee': speech → words → alignment with the text; also runs the repetition session |
+| repeat.js | `Rep` | the repetition-and-linking session by voice: the plan (ayah ×N, links, page, page links), settings |
+| sessions.js | `Sess` | the last 10 saved sessions (where a tasmee'/repetition stopped) and the list to continue them |
 | mistakes.js | `Mist` | the mistakes log and its screen |
 | similar.js | `Similar` | look-alike ayahs (المتشابهات) |
 | khatma.js | `Khatma` | the recitation khatma |
@@ -133,3 +135,12 @@ STRICT=1 node i18n-build.mjs             # writes www/i18n/<lang>.js, fails if a
 3. **No jumping.** There is no "find where the user is" logic: to start elsewhere the user starts a new tasmee' there.
 4. **It goes on by itself** into the following pages and surahs (`extend`/`ahead` keep the next words built) until the
    user stops it, 30 seconds pass without speech, or the Quran ends. The isti'adha and the basmala before a surah are ignored.
+
+### 8b. Starting, ending, repetition (tasmee.js)
+- **Starting from a page** (`{locate: true}`): the first words said decide the ayah (`findStart`: one word if enough, more
+  when several ayahs of the page begin alike). **From an ayah** ("Recite from here") the start is fixed.
+- **Ending** shows no percentage or accuracy (part of the "mistakes" are the microphone's). It lists the weak places (already
+  saved in the mistakes log) with one-tap chips for the kind of slip (`Mist.TAGS`); that is three taps at most.
+- **Repetition session** (`T.rep`): the text stays visible; every complete reading of the current step is counted
+  (`repComplete`), words left over in the same utterance belong to the next reading (`T.hdone`). The plan grows page by page.
+- **Sessions** are saved with `Sess.put` while going on and when stopping or leaving the app; `Tasmee.resume` continues one.

@@ -150,12 +150,14 @@ const Store = (() => {
       nearPages: 20, farAmt: 20, tilawaAmt: 40, listenAmt: 10, repeat: 20, linkRepeat: 20,
       tracks: { tilawa: 1, listen: 1, weekly: 1, nightly: 1, pre: 1, new: 1, near: 1, far: 1, srs: 0, manzil: 0 },
       reciter: 'Husary_64kbps', playRepeat: 1, playGap: 0, favRec: [], mq: {}, srEngine: '',
+      rep: { ayah: 10, link: 10, page: 10, pageLink: 10 }, // repetition session: times for an ayah, a link, a page, a page link
       tsmStrict: true, // tasmee': wait for the right word (false: pass it and mark it red)
       dataMode: 'wifi', // 'wifi': nothing is downloaded by itself on mobile data; 'always'
     },
     mem: new Array(Q.N).fill(0),
     ptr: { far: 0, tilawa: 0, listen: 0, manzil: 0 },
     days: {}, week: null, srs: [], // srs: spaced reviews {rs: ranges, stage, due: day number}
+    sessions: [], // the last 10 sessions of tasmee' / repetition: {id, type, title, ts, …where it stopped}
     mist: {}, // the mistakes log: ayah -> {n, w: {word: count}, t: day, h: heard text, k: {kind: count}, ok}
     notes: [], marks: {}, recs: [], files: [],
     cats: { notes: ['عامة', 'تدبّر', 'تفسير', 'متشابهات', 'أخطاء التلاوة', 'تجويد'], marks: ['مواضع الخطأ', 'المتشابهات', 'علامات القراءة'] },

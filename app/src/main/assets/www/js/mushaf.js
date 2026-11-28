@@ -75,7 +75,13 @@ const Mushaf = (() => {
     // upright: the whole page fits the screen; sideways (or a very wide tablet) the lines fill the width and the page scrolls
     const byWidth = 40 * W / max * .99, fs = Math.max(12, Math.min(byWidth, W > H * 1.15 ? 44 : H / (nrows * 1.95), 46));
     pg.style.fontSize = fs.toFixed(2) + 'px';
-    rows.forEach((r, i) => { if (widths[i] && widths[i] * fs / 40 < W * .82) r.classList.add('c'); }); // short lines (pages 1-2, the end of a surah) stay centred
+    // every line runs from edge to edge: a short line (pages 1-2, the end of a surah, the basmala) is set in a larger
+    // type (up to 1.3x) and the rest is spread between its words, so there are no gaps at the sides
+    rows.forEach((r, i) => {
+      if (!widths[i]) return;
+      const sc = Math.min(1.3, Math.max(1, W / (widths[i] * fs / 40) * .985));
+      if (sc > 1.02) { r.style.fontSize = sc.toFixed(3) + 'em'; r.style.lineHeight = (1.95 / sc).toFixed(3); }
+    });
   };
   const refit = () => requestAnimationFrame(fit);
   window.addEventListener('resize', () => { if ($('#mpage') && !(document.activeElement && document.activeElement.id === 'tsm-dict')) refit(); }); // the keyboard of the dictation field must not shrink the page
@@ -234,7 +240,7 @@ const Mushaf = (() => {
     if (Tasmee.on) { Act.tsmStop(); return; }
     // always from what is on the screen: the selected ayah, or the start of the wird if it is on this page, or the top of the page
     const [p0, p1] = rangeOf(R.page), c = R.ctx, w = c && c.ranges[0][0] >= p0 && c.ranges[0][0] <= p1 ? c.ranges[0][0] : null;
-    const pr = tasmeeFrom(R.sel != null ? R.sel : w != null ? w : p0);
+    const pr = R.sel == null && w == null ? Tasmee.start([[p0, p1]], 'تسميع — ' + F.ayahRef(p0), true, { locate: true }) : tasmeeFrom(R.sel != null ? R.sel : w);
     if (c) pr.then(() => { R.ctx = c; update(); }); // the wird stays the current one (its ✓ button)
   };
   const tasmeeFrom = g => Tasmee.start([[g, rangeOf(pageOfAyah(g))[1]]], 'تسميع من ' + F.ayahRef(g), true);
@@ -246,7 +252,7 @@ const Mushaf = (() => {
   Act.mCheck = () => {
     if (R.ctx && R.ctx.ti != null) {
       const t = Plan.day().tasks[R.ctx.ti];
-      if (t && t.done) { UI.note('هذا الورد مسجَّل منجزًا ✓'); return; }
+      if (t && t.done) { Plan.undo(t); update(); UI.note('أُلغي إنجاز الورد'); return; } // a second tap takes it back
       const el = document.createElement('i'); el.dataset.i = R.ctx.ti; Act.taskDone(el);
       if (Plan.day().tasks[R.ctx.ti].done) UI.note('تم تسجيل الورد ✓');
       return;
@@ -287,6 +293,8 @@ const Mushaf = (() => {
         <button data-a="ayPlay" data-g="${g}">${ic('headphones')}<span>استمع</span></button>
         <button data-a="ayCount" data-g="${g}">${ic('repeat')}<span>كرّرها</span></button>
         <button data-a="ayTasmee" data-g="${g}">${ic('target')}<span>سمّع من هنا</span></button>
+        <button data-a="ayRep" data-g="${g}">${ic('repeat')}<span>تكرار وربط</span></button>
+        <button data-a="ayErr" data-g="${g}">${ic('flag')}<span>علّم خطأً</span></button>
         <button data-a="ayCopy" data-g="${g}">${ic('copy')}<span>نسخ</span></button>
         ${sim ? `<button data-a="aySim" data-g="${g}" class="on">${ic('link')}<span>متشابهاتها (${num(sim)})</span></button>` : ''}
         <button data-a="ayNote" data-g="${g}" class="${notes.length ? 'on' : ''}">${ic('edit')}<span>${notes.length ? (notes.length > 1 ? `ملاحظاتك (${num(notes.length)})` : 'ملاحظتك — تعديل') : 'ملاحظة'}</span></button>
@@ -346,5 +354,5 @@ const Mushaf = (() => {
   });
   document.addEventListener('tabchange', () => { if (R.full && UI.tab !== 'mushaf') setFull(false); });
   UI.screens.mushaf = root => { if (!R.inited) { R.inited = true; if (!R.ctx) R.page = Store.S.ui.page || 1; } render(root); };
-  return { open, goPage, R, refresh: update, exitFull: () => setFull(false), select, reveal, pageOfAyah, pageEnd: g => rangeOf(pageOfAyah(g))[1], current: () => (R.sel != null ? R.sel : rangeOf(R.page)[0]) };
+  return { open, goPage, R, refresh: update, exitFull: () => setFull(false), select, reveal, pageOfAyah, rangeOf,  pageEnd: g => rangeOf(pageOfAyah(g))[1], current: () => (R.sel != null ? R.sel : rangeOf(R.page)[0]) };
 })();

@@ -45,6 +45,7 @@ const Settings = (() => {
     root.innerHTML = `<div class="pad col gap">
       <section class="card"><h3>طريقة الحفظ</h3><button class="card quizcta" data-a="toolQuiz">${ic('target')}<span class="grow"><b>أيّ طريقة تناسبني؟</b><small>اختبار قصير يرتّب الطرق بحسب حالك</small></span>${ic('next')}</button><div class="col gap mt8">${methodCards('setMethod')}</div></section>
       <section class="card"><h3>${ic('mic')} محرك التسميع</h3><p class="mut sm">يُستعمل في التسميع الآلي. إن لم يعمل على هاتفك فاختر محركًا آخر أو جرّبه هنا.</p><button class="btn grow" data-a="srSetup">${ic('mic')} اختر المحرك وجرّبه</button><p class="lbl">عند الخطأ في التسميع</p>${W.chips('setStrict', [['1', 'لا يتقدّم حتى أصحّح'], ['0', 'يتجاوز الخطأ ويعلّمه بالأحمر']], S().cfg.tsmStrict === false ? '0' : '1')}</section>
+      <section class="card"><h3>${ic('repeat')} التكرار والربط بالصوت</h3><p class="mut sm">عدد مرات كل خطوة في الجلسة الصوتية.</p>${Rep.settingsHtml()}</section>
       <section class="card"><h3>${ic('headphones')} القرّاء والتنزيلات</h3><p class="mut sm">القارئ الحالي: ${esc(Reciters.name(S().cfg.reciter))}</p><div class="row gap"><button class="btn grow" data-a="reciterPick">${ic('headphones')} القرّاء</button><button class="btn grow" data-a="toolDownloads">${ic('download')} التنزيلات</button></div></section>
       <section class="card"><h3>الحفظ الجديد</h3>${planFields()}</section>
       <section class="card"><h3>الأوراد ومقاديرها</h3>

@@ -285,9 +285,9 @@ textarea { resize: vertical; line-height: 1.8; }
 .page-wrap { padding: 8px 10px 8px; }
 .page.lines { font-size: 24px; line-height: 1.95; text-align: center; word-spacing: 0; }
 .page.lines .ln { display: block; text-align: justify; text-align-last: justify; white-space: nowrap; }
-.page.lines .ln.c { text-align: center; text-align-last: center; }
+.page.lines .ln { height: 1.95em; }
 .page.lines.measure .ln { display: block; width: max-content; white-space: nowrap; }
-.page.lines .ln.bs { text-align: center; text-align-last: center; }
+.page.lines .ln.bs { white-space: nowrap; }
 .page.lines .sh { height: 1.95em; display: flex; align-items: center; justify-content: center; }
 .page.lines .sh span { font: 700 .5em/1 Tajawal, sans-serif; color: var(--gold); padding: .55em 2.2em; border: 1.5px solid var(--gold); border-radius: .7em; background: var(--gold-s); }
 .page.lines.measure .sh { width: 0; }
@@ -367,3 +367,16 @@ textarea { resize: vertical; line-height: 1.8; }
 /* tools in groups, usage guide */
 .tgroup { font-size: 15px; color: var(--mut); margin: 14px 18px 0; font-weight: 700; }
 .help { margin: 0; } .help dt { font-weight: 700; color: var(--pri); margin-top: 8px; } .help dd { margin: 2px 0 0; line-height: 1.8; }
+
+/* v1.8: the surahs of a reciter on the phone */
+.dgrid { display: grid; grid-template-columns: repeat(9, 1fr); gap: 4px; margin: 6px 0; }
+.dcell { aspect-ratio: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; border-radius: 8px; border: 1px solid var(--line); background: var(--card); font-size: 11px; line-height: 1.1; padding: 0; color: var(--mut); }
+.dcell b { font-size: 11px; } .dcell .ic { width: 12px; height: 12px; }
+.dcell.full { background: var(--soft); color: var(--pri); border-color: var(--pri); } .dcell.part { background: var(--gold-s); color: var(--gold); } .dcell.na { opacity: .3; }
+@media (max-width: 360px) { .dgrid { grid-template-columns: repeat(7, 1fr); } }
+
+/* v1.8: repetition counter, error kinds */
+.rcnt { display: flex; align-items: baseline; gap: 2px; padding: 0 6px; } .rcnt b { font-size: 26px; line-height: 1; color: var(--pri); } .rcnt small { color: var(--mut); }
+.chips.tight { gap: 5px; } .chips.tight .chip { padding: 3px 10px; font-size: 12.5px; }
+.sess { align-items: center; } .sess > button.grow { text-align: start; padding: 8px 10px; border-radius: 12px; border: 1px solid var(--line); background: var(--card); } .sess b { display: block; } .sess small { display: block; }
+details.repcfg { margin-top: 8px; } details.repcfg summary { cursor: pointer; color: var(--pri); font-weight: 700; }

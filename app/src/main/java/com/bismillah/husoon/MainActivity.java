@@ -681,6 +681,28 @@ public class MainActivity extends Activity {
             return f != null && f.isFile() && f.length() > 0;
         }
 
+        /** The names of the files in a folder (JSON array), without the unfinished ones. */
+        @JavascriptInterface
+        public String listDir(String path) {
+            org.json.JSONArray a = new org.json.JSONArray();
+            File d = downloader.resolve(path);
+            String[] names = d == null ? null : d.list();
+            if (names != null) for (String n : names) if (!n.endsWith(".part")) a.put(n);
+            return a.toString();
+        }
+
+        @JavascriptInterface
+        public boolean deleteFile(String path) {
+            File f = downloader.resolve(path);
+            return f != null && f.isFile() && f.delete();
+        }
+
+        /** Leave the app (after the user confirmed in the page). */
+        @JavascriptInterface
+        public void exitApp() {
+            runOnUiThread(MainActivity.this::finish);
+        }
+
         @JavascriptInterface
         public String dirInfo(String path) {
             long[] x = Downloader.info(downloader.resolve(path));

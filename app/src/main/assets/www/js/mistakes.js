@@ -3,7 +3,17 @@
  * can be seen at a glance and recited again. An ayah recited cleanly twice afterwards leaves the list. */
 const Mist = (() => {
   const db = () => Store.S.mist || (Store.S.mist = {});
-  const KIND = { err: 'خطأ في التسميع', skip: 'تجاوز كلمة', hint: 'تلميح', peek: 'اختلاس نظر', test: 'خطأ في الاختبار' };
+  const KIND = { err: 'خطأ في التسميع', skip: 'تجاوز كلمة', hint: 'تلميح', peek: 'اختلاس نظر', test: 'خطأ في الاختبار', khatm: 'نهاية الآية', nutq: 'نطق', nasiya: 'نسيان كلمة', ziyada: 'إضافة كلمة', juz: 'نسيان جزء من كلمة', rabt: 'ربط بما قبلها', other: 'غير ذلك' };
+  // the kinds of slip the reader can name for an ayah (one tap), each one a group in the bookmarks: [kind, label, group]
+  const TAGS = [['khatm', 'نهاية الآية', 'أخطاء الخواتيم'], ['nutq', 'نطق', 'أخطاء النطق'], ['nasiya', 'نسيان كلمة', 'نسيان كلمة'], ['ziyada', 'إضافة كلمة', 'إضافة كلمة'], ['juz', 'نسيان جزء من كلمة', 'نسيان جزء من كلمة'], ['rabt', 'ربط بما قبلها', 'ضعف الربط بما قبلها'], ['other', 'غير ذلك', 'أخطاء أخرى']];
+  const chips = g => TAGS.map(([k, l, grp]) => `<button class="chip ${Store.S.marks[g] === grp ? 'on' : ''}" data-a="mistTag" data-g="${g}" data-k="${k}">${l}</button>`).join('');
+  Act.mistTag = el => {
+    const g = +el.dataset.g, t = TAGS.find(x => x[0] === el.dataset.k), S = Store.S;
+    if (S.marks[g] === t[2]) delete S.marks[g]; // tapping the same kind again takes it off
+    else { if (!S.cats.marks.includes(t[2])) S.cats.marks.push(t[2]); S.marks[g] = t[2]; add(g, null, t[0]); }
+    Store.save(); el.parentElement.innerHTML = chips(g);
+  };
+  Act.ayErr = el => { const g = +el.dataset.g; UI.sheet(`<h3>${ic('flag')} ما نوع الخطأ؟</h3><small class="mut">${F.ayahRef(g)}</small><div class="chips tight mt8">${chips(g)}</div><button class="btn pri grow" data-a="sheetClose">تم</button>`); };
   // g: ayah, i: Uthmani word index (or null), kind: one of KIND, heard: what the recogniser heard
   const add = (g, i, kind, heard) => {
     if (g == null || g < 0) return;
@@ -43,5 +53,5 @@ const Mist = (() => {
   Act.mistTasmee = () => { const gs = sorted().slice(0, 40).map(m => m.g).sort((a, b) => a - b); Tasmee.start(Q.toRanges(gs), 'تسميع مواضع أخطائي', false); };
   Act.mistDel = el => { delete db()[+el.dataset.g]; Store.save(); UI.refresh(); };
   Act.mistClear = () => UI.confirm('مسح سجلّ الأخطاء كله؟', 'مسح', () => { Store.S.mist = {}; Store.save(); UI.refresh(); }, true);
-  return { add, clean, count, list, open };
+  return { add, clean, count, list, open, chips, TAGS };
 })();

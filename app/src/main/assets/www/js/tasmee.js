@@ -4,7 +4,7 @@
  * plain-spelling words are matched against the plain spelling of the ayahs (data/search.js), and every
  * plain word is tied to the Uthmani word it belongs to (QSPLIT), so the displayed word is revealed. */
 const Tasmee = (() => {
-  const T = { ub: 0, engine: '', diag: [], dict: false, lh: -1, lhg: new Set(), err: {}, lastHeard: 0, on: false, listening: false, paused: false, words: [], exp: [], base: 0, cur: 0, tmp: null, wrong: 0, hints: 0, ranges: null, title: '', heard: '' };
+  const T = { rep: null, hdone: 0, locate: false, sid: '', ub: 0, engine: '', diag: [], dict: false, lh: -1, lhg: new Set(), err: {}, lastHeard: 0, on: false, listening: false, paused: false, words: [], exp: [], base: 0, cur: 0, tmp: null, wrong: 0, hints: 0, ranges: null, title: '', heard: '' };
   const norm = s => bare(s).replace(/ؤ/g, 'و').replace(/ئ/g, 'ي').replace(/ء/g, '').replace(/[^ء-ي ]/g, '');
   const lev = (a, b) => {
     if (a === b) return 0;
@@ -27,6 +27,7 @@ const Tasmee = (() => {
     const ch = coll(h), ce = coll(e);
     if (ch === ce) return true;
     const n = Math.max(ch.length, ce.length), m = Math.min(ch.length, ce.length);
+    if (n <= 3) return false; // short words (2-3 letters) are never forgiven: a letter missing there is another word
     if (lev(ch, ce) <= (n <= 1 ? 0 : n === 2 ? 1 : Math.max(1, Math.round(n * 0.4)))) return true; // letters missing or changed, anywhere
     if (m >= 2 && m >= Math.ceil(n * 0.5) && (ce.includes(ch) || ch.includes(ce))) return true; // the start or the end is missing
     const sh = skel(ch), se = skel(ce);
@@ -70,6 +71,7 @@ const Tasmee = (() => {
   };
   // states: 0 hidden, 1 recited, 2 skipped (shown as a mistake), 3 revealed by a hint
   const wordState = (wi, marks) => {
+    if (T.rep) return 1; // repetition sessions show the text
     const w = T.words[wi]; if (w.alias != null) return wordState(w.alias, marks);
     let any = false, all = true, worst = 1;
     T.exp.forEach((x, k) => {
@@ -90,31 +92,31 @@ const Tasmee = (() => {
   const WINDOW = 30;
   const near = (a, b) => { const x = coll(a), y = coll(b); return x === y || lev(x, y) <= Math.max(1, Math.round(Math.max(x.length, y.length) * 0.2)); }; // for joined words: closer
   const run = (heard, p) => {
-    const N = T.exp.length, marks = new Map(); let e = p, explained = 0, ins = 0;
+    const N = T.exp.length, marks = new Map(); let e = p, explained = 0, ins = 0, hEnd = 0;
     for (let h = 0; h < heard.length && e < N; h++) {
       const ex = T.exp[e], w = heard[h];
       if (ex.alt) { // the letter names that open some surahs: الم = ألف لام ميم (one expected word, several heard)
         let m = 0; while (m < ex.alt.length && h + m < heard.length && close(heard[h + m], ex.alt[m])) m++;
-        if (m === ex.alt.length) { marks.set(e++, 1); explained += m; h += m - 1; continue; }
+        if (m === ex.alt.length) { marks.set(e++, 1); explained += m; h += m - 1; hEnd = h + 1; continue; }
         if (m > 0 && h + m === heard.length) { explained += m; break; } // still being said
         let q = 0; while (q < ex.t.length && h + q < heard.length && heard[h + q] === ex.t[q]) q++; // or the letters themselves: ا ل م
-        if (q === ex.t.length && q > 1) { marks.set(e++, 1); explained += q; h += q - 1; continue; }
+        if (q === ex.t.length && q > 1) { marks.set(e++, 1); explained += q; h += q - 1; hEnd = h + 1; continue; }
       }
       // joined or split by the engine (يا ايها → ياايها, الانهار في → الانهارفي): chosen when the fit is better than word-for-word
       const c = coll(w), one = lev(c, coll(ex.t));
-      if (e + 1 < N && near(w, ex.t + T.exp[e + 1].t) && lev(c, coll(ex.t + T.exp[e + 1].t)) < one) { marks.set(e++, 1); marks.set(e++, 1); explained++; continue; } // one heard word, two expected
-      if (h + 1 < heard.length && close(w + heard[h + 1], ex.t) && lev(coll(w + heard[h + 1]), coll(ex.t)) < one) { marks.set(e++, 1); explained += 2; h++; continue; } // two heard words, one expected
-      if (close(w, ex.t)) { marks.set(e++, 1); explained++; continue; }
-      if (h + 1 < heard.length && close(w + heard[h + 1], ex.t)) { marks.set(e++, 1); explained += 2; h++; continue; }
-      if (e + 1 < N && near(w, ex.t + T.exp[e + 1].t)) { marks.set(e++, 1); marks.set(e++, 1); explained++; continue; }
+      if (e + 1 < N && near(w, ex.t + T.exp[e + 1].t) && lev(c, coll(ex.t + T.exp[e + 1].t)) < one) { marks.set(e++, 1); marks.set(e++, 1); explained++; hEnd = h + 1; continue; } // one heard word, two expected
+      if (h + 1 < heard.length && close(w + heard[h + 1], ex.t) && lev(coll(w + heard[h + 1]), coll(ex.t)) < one) { marks.set(e++, 1); explained += 2; h++; hEnd = h + 1; continue; } // two heard words, one expected
+      if (close(w, ex.t)) { marks.set(e++, 1); explained++; hEnd = h + 1; continue; }
+      if (h + 1 < heard.length && close(w + heard[h + 1], ex.t)) { marks.set(e++, 1); explained += 2; h++; hEnd = h + 1; continue; }
+      if (e + 1 < N && near(w, ex.t + T.exp[e + 1].t)) { marks.set(e++, 1); marks.set(e++, 1); explained++; hEnd = h + 1; continue; }
       if (!strict() && e >= T.base) { // the lenient mode: a skipped word (up to 3) is passed and shown red, when the next heard word agrees
         let j = 1;
-        for (; j <= 3 && e + j < N; j++) if (close(w, T.exp[e + j].t) && (h + 1 >= heard.length || e + j + 1 >= N || close(heard[h + 1], T.exp[e + j + 1].t))) break;
-        if (j <= 3 && e + j < N) { for (let x = 0; x < j; x++) marks.set(e + x, 2); marks.set(e + j, 1); e += j + 1; explained++; continue; }
+        for (; j <= 3 && e + j < N && T.words[T.exp[e + j].w].g === T.words[ex.w].g; j++) /* never across an ayah */ if (close(w, T.exp[e + j].t) && (h + 1 >= heard.length || e + j + 1 >= N || close(heard[h + 1], T.exp[e + j + 1].t))) break;
+        if (j <= 3 && e + j < N) { for (let x = 0; x < j; x++) marks.set(e + x, 2); marks.set(e + j, 1); e += j + 1; explained++; hEnd = h + 1; continue; }
       }
       ins++; // noise, or a word said again that is not the expected one
     }
-    return { marks, cur: e, explained, ins, wrong: ins, start: p };
+    return { marks, cur: e, explained, ins, wrong: ins, start: p, hEnd };
   };
   const align = heard => {
     let top = null;
@@ -124,7 +126,7 @@ const Tasmee = (() => {
       // most explained words wins; then the further position; then the start nearest the position
       if (!top || r.explained > top.explained || (r.explained === top.explained && (r.cur > top.cur || (r.cur === top.cur && r.start > top.start)))) top = r;
     }
-    return top || { marks: new Map(), cur: T.base, explained: 0, ins: 0, wrong: 0, start: T.base };
+    return top || { marks: new Map(), cur: T.base, explained: 0, ins: 0, wrong: 0, start: T.base, hEnd: 0 };
   };
   const words = text => norm(text).split(' ').filter(Boolean);
   // (the isti'adha and the basmala said before a surah need no special care: heard words that match nothing are skipped)
@@ -149,7 +151,7 @@ const Tasmee = (() => {
     ahead();
     let top = null;
     for (const t of texts) {
-      const hw = words(t), r = align(hw);
+      const hw = words(t).slice(T.hdone), r = align(hw);
       if (!top || r.explained > top.r.explained || (r.explained === top.r.explained && r.cur > top.r.cur)) top = { t, hw, r };
     }
     return top;
@@ -164,27 +166,75 @@ const Tasmee = (() => {
     while (T.base >= T.exp.length - 20 && extend());
     return T.base > before;
   };
-  const onPartial = texts => {
-    if (!T.on) return;
-    const b = best(texts); if (!b) return;
-    if (b.hw.length) T.lastHeard = Date.now();
-    take(b, false); paint();
-    if (T.base >= T.exp.length) finish();
-  };
-  const onFinal = texts => {
-    if (!T.on) return;
-    const b = best(texts);
-    if (b) {
-      if (b.hw.length) T.lastHeard = Date.now();
-      const moved = take(b, true);
-      if (!moved && b.hw.length >= 2 && !repeat(b.hw) && !preamble(b.hw) && T.base < T.exp.length) { // said something, but not the expected words
-        const x = T.exp[T.base], w = T.words[x.w];
-        T.err[w.g] = (T.err[w.g] || 0) + 1; Mist.add(w.g, w.i, 'err', b.t);
+  /* Starting by the voice: when the tasmee' begins from a page, the first words the user says decide where in the page it
+   * begins — one word if it is enough, two or three when several ayahs of the page begin alike. */
+  const findStart = hw => {
+    const starts = []; let last = -1;
+    T.exp.forEach((x, k) => { const g = T.words[x.w].g; if (g !== last) { starts.push(k); last = g; } });
+    if (starts.length < 2) return 0;
+    const same = (w, x) => close(w, x.t) || (x.alt && close(w, x.alt[0]));
+    for (let off = 0; off <= 3 && off < hw.length; off++) { // a word or two of noise before the first one is allowed
+      let cand = starts;
+      for (let m = 1; m <= Math.min(6, hw.length - off); m++) {
+        cand = cand.filter(k => k + m <= T.exp.length && same(hw[off + m - 1], T.exp[k + m - 1]));
+        if (cand.length === 1 || (cand.length > 1 && m === 6)) return cand[0];
+        if (!cand.length) break;
+        if (m === hw.length - off) return -1; // still several: wait for the next words
       }
     }
-    T.ub = T.base; T.heard = ''; paint(); // the next utterance starts from here
-    if (T.base >= T.exp.length) finish();
+    return -1;
   };
+  const resolveStart = k => {
+    T.locate = false;
+    for (let i = 0; i < k; i++) { T.exp[i].st = 1; T.exp[i].pre = true; } // the ayahs before it are not part of this tasmee'
+    T.base = T.cur = T.ub = k;
+  };
+  // the words of the current step of a repetition session
+  const repLoad = () => {
+    const R = T.rep, st = R.plan.steps[R.i];
+    T.words = []; T.exp = []; build(st.r, T.words, T.exp); T.exp.forEach(x => { x.st = 0; });
+    T.base = T.cur = T.ub = 0;
+    const g = st.r[0][0]; if (Mushaf.pageOfAyah(g) !== Mushaf.R.page) Mushaf.goPage(Mushaf.pageOfAyah(g)); else Mushaf.refresh(); // redrawn with the new word numbers
+  };
+  // one complete reading of the step: count it; after the set number the next step comes (the plan goes on page after page)
+  const repComplete = () => {
+    const R = T.rep, st = R.plan.steps[R.i];
+    R.n++;
+    if (R.n >= st.times) {
+      R.i++; R.n = 0;
+      if (R.i >= R.plan.steps.length && !R.plan.more()) { saveSession(); UI.toast('أتممتَ الجلسة'); stop(); return; }
+      repLoad();
+    } else { T.exp.forEach(x => { x.st = 0; }); T.base = T.cur = T.ub = 0; }
+    saveSession(); bar(); paint();
+  };
+  const process = (texts, final) => {
+    if (!T.on) return;
+    ahead();
+    if (T.locate) {
+      let k = -1; for (const t of texts) { k = findStart(words(t)); if (k >= 0) break; }
+      if (k < 0) { if (words(texts[0] || '').length) T.lastHeard = Date.now(); T.heard = texts[0] || ''; if (final) T.heard = ''; bar(); return; }
+      resolveStart(k);
+    }
+    let last = null, moved = false;
+    for (let guard = 0; guard < 4; guard++) {
+      const b = best(texts); if (!b) break;
+      last = b; if (b.hw.length) T.lastHeard = Date.now();
+      if (take(b, final)) moved = true;
+      if (!(T.rep && T.base >= T.exp.length)) break;
+      T.hdone += b.r.hEnd; repComplete(); if (!T.on) return; // a reading was completed: the rest of the utterance belongs to the next one
+    }
+    if (final) {
+      if (last && !moved && !T.rep && last.hw.length >= 2 && !repeat(last.hw) && !preamble(last.hw) && T.base < T.exp.length) { // said something, but not the expected words
+        const w = T.words[T.exp[T.base].w];
+        T.err[w.g] = (T.err[w.g] || 0) + 1; Mist.add(w.g, w.i, 'err', last.t);
+      }
+      T.ub = T.rep ? 0 : T.base; T.hdone = 0; T.heard = ''; // the next utterance starts from here
+    }
+    paint();
+    if (!T.rep && T.base >= T.exp.length && !T.cont) finish();
+  };
+  const onPartial = texts => process(texts, false);
+  const onFinal = texts => process(texts, true);
   const list = t => { try { const a = JSON.parse(t); return Array.isArray(a) ? a.map(String) : [String(t)]; } catch (e) { return [String(t || '')]; } };
   window.onSr = (type, text) => {
     if (type === 'partial') onPartial([text]);
@@ -195,7 +245,7 @@ const Tasmee = (() => {
     else if (type === 'engine') { T.engine = text; bar(); }
     else if (type === 'error') {
       T.listening = false;
-      if (text === 'paused') { if (T.on) { T.paused = true; T.auto = true; } bar(); return; } // the user left the app: keep the place
+      if (text === 'paused') { if (T.on) { T.paused = true; T.auto = true; saveSession(); } bar(); return; } // the user left the app: keep the place
       bar();
       const msg = {
         perm: 'لم يُسمح باستخدام الميكروفون',
@@ -242,7 +292,7 @@ const Tasmee = (() => {
   const mute = () => { T.listening = false; if (Native && Native.srStop) Native.srStop(); if (web) { try { web.stop(); } catch (e) {} } };
 
   /* drawing: Mushaf renders the words; we update their classes */
-  const CLS = ['h', 'ok', 'sk', 'hint'];
+  const CLS = ['h', 'ok', 'ok', 'hint']; // a skipped word shows like any other: the microphone may have missed it, so it is not marked as a mistake
   const cursorWord = () => { const k = T.tmp ? T.tmp.cur : T.base; return k < T.exp.length ? T.exp[k].w : -1; };
   const paint = () => {
     if (!T.on) return;
@@ -255,6 +305,7 @@ const Tasmee = (() => {
     // follow to the page of the next word
     if (cw >= 0) {
       const g = T.words[cw].g;
+      if (g !== T.saveG) { T.saveG = g; saveSession(); }
       if (Mushaf.pageOfAyah(g) !== Mushaf.R.page) Mushaf.goPage(Mushaf.pageOfAyah(g));
       else { const el = document.getElementById('tw-' + cw); if (el) el.scrollIntoView({ block: 'nearest', behavior: 'smooth' }); }
     }
@@ -265,12 +316,17 @@ const Tasmee = (() => {
     T.exp.forEach(x => { if (x.pre) return; if (x.st === 1) ok++; else if (x.st === 2) sk++; else if (x.st === 3) hint++; });
     return { ok, sk, hint, total: T.exp.filter(x => !x.pre).length };
   };
+  const KINDN = { ayah: 'الآية', link: 'ربط', page: 'الصفحة كاملة', pagenext: 'ربط الصفحة بالتالية', pageprev: 'ربط الصفحة بالسابقة' };
   const bar = () => {
     const el = $('#tsm-bar'); if (!el || !T.on) return;
-    const s = stats(), keep = $('#tsm-dict'), val = keep ? keep.value : '', focus = keep && document.activeElement === keep;
-    el.innerHTML = `<span class="${T.listening && !T.paused ? 'pulse' : 'pulse off'}"></span><div class="grow"><b>${T.paused ? 'التسميع متوقف مؤقتًا' : T.listening ? 'أسمعك… اقرأ من حفظك' : 'جارٍ تشغيل الميكروفون…'}</b>
-      <small>${num(s.ok)} صحيحة · ${num(s.sk)} فائتة · ${num(s.hint)} بالتلميح · ${num(s.total - s.ok - s.sk - s.hint)} باقية${T.engine ? ' · ' + esc(T.engine) : ''}</small>${T.heard ? `<small class="heard" translate="no">«${esc(T.heard.split(' ').filter(Boolean).slice(-5).join(' '))}»</small>` : ''}</div>
-      <button class="ib sm ${T.dict ? 'on' : ''}" data-a="tsmDict" aria-label="الإملاء بلوحة المفاتيح">${ic('edit')}</button><button class="btn sm" data-a="tsmHint">تلميح</button><button class="ib sm" data-a="tsmPause">${ic(T.paused ? 'play' : 'pause')}</button><button class="ib sm" data-a="tsmStop">${ic('x')}</button>${T.dict ? `<input id="tsm-dict" class="dict" type="text" dir="rtl" lang="ar" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="اضغط هنا ثم زر الميكروفون في لوحة المفاتيح واقرأ…" data-i="tsmDictIn">` : ''}`;
+    const keep = $('#tsm-dict'), val = keep ? keep.value : '', focus = keep && document.activeElement === keep;
+    const R = T.rep, st = R && R.plan.steps[R.i];
+    const head = T.paused ? 'التسميع متوقف مؤقتًا' : T.locate ? 'اقرأ من أول أي آية في الصفحة' : T.listening ? 'أسمعك…' : 'جارٍ تشغيل الميكروفون…';
+    const sub = st ? `${KINDN[st.kind]} · ${F.ayahRef(st.r[0][0])}${st.r[0][1] !== st.r[0][0] ? ' ← ' + F.ayahRef(st.r[0][1]) : ''}` : (T.engine ? esc(T.engine) : '');
+    el.innerHTML = `<span class="${T.listening && !T.paused ? 'pulse' : 'pulse off'}"></span><div class="grow"><b>${head}</b>
+      ${sub ? `<small translate="no">${sub}</small>` : ''}${T.heard ? `<small class="heard" translate="no">«${esc(T.heard.split(' ').filter(Boolean).slice(-5).join(' '))}»</small>` : ''}</div>
+      ${st ? `<div class="rcnt" translate="no"><b>${num(R.n + 1)}</b><small>/ ${num(st.times)}</small></div>` : ''}
+      <button class="ib sm ${T.dict ? 'on' : ''}" data-a="tsmDict" aria-label="الإملاء بلوحة المفاتيح">${ic('edit')}</button>${T.rep || T.locate ? '' : '<button class="btn sm" data-a="tsmHint">تلميح</button>'}<button class="ib sm" data-a="tsmPause">${ic(T.paused ? 'play' : 'pause')}</button><button class="ib sm" data-a="tsmStop">${ic('x')}</button>${T.dict ? `<input id="tsm-dict" class="dict" type="text" dir="rtl" lang="ar" autocomplete="off" autocorrect="off" spellcheck="false" placeholder="اضغط هنا ثم زر الميكروفون في لوحة المفاتيح واقرأ…" data-i="tsmDictIn">` : ''}`;
     const nd = $('#tsm-dict'); if (nd) { nd.value = val; if (focus) nd.focus(); }
   };
   const html = (g, i, uth) => { // one Uthmani word, called by Mushaf while rendering a page
@@ -281,7 +337,8 @@ const Tasmee = (() => {
 
   /* start / stop */
   const ready = () => (window.QSEARCH_ARR ? Promise.resolve() : Search.load());
-  const start = async (ranges, title, cont) => {
+  const start = async (ranges, title, cont, opts) => {
+    opts = opts || {};
     const can = (Native && Native.srStart) || window.SpeechRecognition || window.webkitSpeechRecognition;
     if (!can) { UI.toast('التسميع الآلي يعمل داخل تطبيق أندرويد'); return false; }
     if (Native && Native.srAvailable && !Native.srAvailable()) { window.onSr('error', 'unavailable'); return false; }
@@ -289,8 +346,11 @@ const Tasmee = (() => {
     Player.stop();
     await ready(); await Similar.load();
     Object.assign(T, { ub: 0, peek: new Set(), lh: -1, lhg: new Set(), err: {}, lastHeard: Date.now(), dict: false, diag: [], on: true, paused: false, auto: false, listening: false, words: [], exp: [], base: 0, cur: 0, tmp: null, wrong: 0, hints: 0, ranges, title: title || 'التسميع', heard: '', cont: cont !== false }); // by default it goes on into the following pages and surahs until stopped
+    T.sid = opts.sid || newId(); T.hdone = 0; T.locate = !!opts.locate && !opts.rep; T.rep = opts.rep ? { plan: opts.rep, i: opts.rep.i0 || 0, n: opts.rep.n0 || 0 } : null;
+    if (T.rep) { while (T.rep.i >= T.rep.plan.steps.length && T.rep.plan.more()); ranges = T.rep.plan.steps[T.rep.i].r; T.ranges = ranges; T.cont = false; }
     build(ranges, T.words, T.exp);
     T.exp.forEach(x => { x.st = 0; });
+    if (opts.at) { for (let i = 0; i < opts.at && i < T.exp.length; i++) { T.exp[i].st = 1; T.exp[i].pre = true; } T.base = T.cur = T.ub = Math.min(opts.at, T.exp.length - 1); } // continuing a saved session
     ahead();
     Mushaf.open({ ranges, title: T.title, tasmee: true });
     listen();
@@ -312,8 +372,18 @@ const Tasmee = (() => {
     }, 5000);
     return true;
   };
+  // where the user stopped, kept (the last 10 sessions) so that it can be continued after leaving the app, a call, a dead battery…
+  const saveSession = () => {
+    if (!T.sid || !T.exp.length) return;
+    if (T.rep) { const st = T.rep.plan.steps[T.rep.i]; Sess.put({ id: T.sid, type: 'rep', title: T.title, p: T.rep.plan.p, g0: T.rep.plan.g0, i: T.rep.i, n: T.rep.n, at: st.r[0][0] }); return; }
+    const x = T.exp[Math.min(T.base, T.exp.length - 1)], g = T.words[x.w].g;
+    let k = 0; for (let i = Math.min(T.base, T.exp.length) - 1; i >= 0 && T.words[T.exp[i].w].g === g; i--) k++;
+    if (T.base >= T.exp.length && !T.cont) return;
+    Sess.put({ id: T.sid, type: 'tasmee', title: T.title, g, k });
+  };
   const stop = () => {
     if (!T.on) return;
+    saveSession();
     T.on = false; mute(); clearInterval(T.idle);
     if (Native && Native.keepScreenOn) Native.keepScreenOn(false);
     Mushaf.refresh();
@@ -330,17 +400,17 @@ const Tasmee = (() => {
     const weak = Object.keys(why).map(Number).sort((a, b) => a - b), rev = weak.length || clean.size ? Plan.tasmeeReview(weak, clean) : { added: 0, advanced: 0 };
     clean.forEach(g => Mist.clean(g));
     stop();
-    const pct = s.total ? Math.round(s.ok / s.total * 100) : 0;
-    UI.sheet(`<div class="cele" style="margin:0">${ic('award')}<b>${pct >= 95 ? 'ما شاء الله، تسميع متقن' : pct >= 80 ? 'أحسنت، راجع المواضع الفائتة' : 'يحتاج المقطع مراجعة أكثر'}</b><p>${esc(title)}</p></div>
-      <div class="stat4 mt8"><div class="card"><b>${num(pct)}٪</b><small>نسبة الصحيح</small></div><div class="card"><b>${num(s.ok)}</b><small>كلمة صحيحة</small></div><div class="card"><b>${num(s.sk)}</b><small>كلمة فائتة</small></div><div class="card"><b>${num(s.hint)}</b><small>بالتلميح</small></div></div>
-      ${weak.length ? `<p class="lbl">مواضع تحتاج مراجعة</p><div class="weak">${weak.slice(0, 12).map(g => `<div><b>${F.ayahRef(g)}</b><small class="mut">${[...why[g]].map(k => ({ hint: 'احتجتَ تلميحًا', letter: 'تلميح الحرف الأول', peek: 'اختلستَ النظر', err: 'أخطأتَ فيها' }[k])).join(' · ')}</small></div>`).join('')}</div>${rev.added ? `<p class="card soft">${ic('clock')} أُضيف ${num(rev.added)} موضعًا إلى مراجعة الغد.</p>` : ''}<button class="btn grow" data-a="tsmMark">${ic('bookmark')} علّمها في «${esc(Store.S.cats.marks[0] || 'مواضع الخطأ')}»</button>` : ''}${rev.advanced ? `<p class="card soft">${ic('check')} تباعد موعد مراجعة ${num(rev.advanced)} مقطعًا أتقنتَه.</p>` : ''}
-      <div class="row gap"><button class="btn pri grow" data-a="tsmAgain">${ic('refresh')} أعد التسميع</button><button class="btn grow" data-a="sheetClose">تم</button></div>`);
-    Act.tsmMark = () => { const c = Store.S.cats.marks[0] || 'مواضع الخطأ'; weak.forEach(g => { Store.S.marks[g] = c; }); Store.save(); UI.closeSheet(); UI.toast('أُضيفت إلى العلامات'); };
+    // No percentage and no "accuracy": part of what looks like a mistake is the microphone's, not the reader's. What is kept
+    // is only where to look again — saved in the mistakes log — and the user may say what kind of slip it was, in one tap each.
+    UI.sheet(`<h3>${ic('check')} انتهى التسميع</h3><p class="mut" translate="no">${esc(title)}</p>
+      ${weak.length ? `<p>حُفظت <b>${num(weak.length)}</b> من المواضع في «سجلّ أخطائي»${rev.added ? ' وفي مراجعة الغد' : ''}. إن شئت حدّد نوع الخطأ:</p>
+        <div class="weak">${weak.slice(0, 10).map(g => `<div><b>${F.ayahRef(g)}</b><div class="chips tight">${Mist.chips(g)}</div></div>`).join('')}</div>${weak.length > 10 ? `<p class="mut sm">وغيرها في سجلّ أخطائي.</p>` : ''}`
+        : '<p>لم تُسجَّل مواضع تحتاج مراجعة.</p>'}
+      <div class="row gap"><button class="btn grow" data-a="tsmAgain">${ic('refresh')} أعد</button><button class="btn pri grow" data-a="sheetClose">تم</button></div>`);
     Act.tsmAgain = () => { UI.closeSheet(); start(r, title, cont); };
-    UI.vibrate([60, 60, 160]);
   };
   Act.tsmHint = () => { // first the first letter, then the whole word
-    if (T.base >= T.exp.length) return;
+    if (T.rep || T.locate || T.base >= T.exp.length) return;
     const w = T.exp[T.base].w, g = T.words[w].g;
     if (T.lh !== w) { T.lh = w; T.lhg.add(g); Mist.add(g, T.words[w].i, 'hint'); T.tmp = null; paint(); return; }
     T.lh = -1;
@@ -354,13 +424,24 @@ const Tasmee = (() => {
     T.peek = T.peek || new Set(); T.peek.add(w.g); Mist.add(w.g, w.i, 'peek');
   };
   Act.tsmPause = () => { if (T.paused) { T.lastHeard = Date.now(); if (T.dict) T.paused = false; else listen(); } else { mute(); T.paused = true; } bar(); };
-  Act.tsmStop = () => { if (stats().ok + stats().sk + stats().hint) finish(); else stop(); };
+  Act.tsmStop = () => {
+    if (!T.on) return;
+    if (T.rep) { stop(); UI.toast('حُفظت الجلسة لتكمل منها'); return; }
+    if (stats().ok + stats().sk + stats().hint) finish(); else stop();
+  };
   Act.toolTasmee = () => {
     UI.sheet(`<h3>${ic('mic')} التسميع الآلي</h3><p class="mut">اقرأ من حفظك، والتطبيق يستمع: تظهر كل كلمة تقرؤها بعد أن كانت مخفية، وإن أخطأت ينتظرك حتى تقرأ الكلمة الصحيحة (يمكن تغيير ذلك من الإعدادات).</p>
       <p class="lbl">ماذا تسمّع؟</p>${Tools.rangePick('tsm')}<button class="btn pri grow" data-a="tsmGo">${ic('mic')} ابدأ التسميع</button>
+      ${Sess.html('tasmee')}
       <p class="mut sm">يستعمل خدمة التعرّف على الكلام في هاتفك، وقد تحتاج اتصالًا بالإنترنت. اقرأ بوضوح وبسرعة معتدلة.</p>
       <button class="btn sm grow" data-a="srSetup">${ic('gear')} محرك التسميع وتجربته</button>`);
   };
+  // continue a saved session where it stopped
+  const resume = x => {
+    UI.closeSheet();
+    if (x.type === 'rep') return Rep.resume(x);
+    start([[x.g, Mushaf.pageEnd(x.g)]], x.title, true, { at: x.k, sid: x.id });
+  };
   Act.tsmGo = () => { const r = Tools.readRange('tsm'); UI.closeSheet(); start(r, 'تسميع — ' + F.ranges(r)); };
-  return { start, stop, html, peek, bar, get diag() { return T.diag; }, dict: () => startDict(false), get on() { return T.on; }, _T: T, _align: align, _norm: norm, _words: words };
+  return { start, stop, html, peek, resume, bar, get diag() { return T.diag; }, dict: () => startDict(false), get on() { return T.on; }, _T: T, _align: align, _norm: norm, _words: words };
 })();

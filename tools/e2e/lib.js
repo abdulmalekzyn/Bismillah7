@@ -19,7 +19,7 @@ const bridge = () => {
   window.Android = {
     fileExists: () => false, dirInfo: () => '{"n":0,"bytes":0}', deleteDir() {}, dlStart: (id, j) => __calls.push(['dl', id]), dlCancel() {}, exportDir: () => true,
     httpGet: id => setTimeout(() => window.onHttp && window.onHttp(id, false, 'test'), 0), keepScreenOn() {}, setDark() {}, setReminders() {}, setImmersive() {},
-    netType: () => window.__net, srAvailable: () => true, srEngineList: () => '[]', srStart: (l, e) => __calls.push(['sr', l]), srStop() {}, saveFile() {},
+    netType: () => window.__net, listDir: () => JSON.stringify(window.__files || []), deleteFile: p => { __calls.push(['del', p]); return true; }, exitApp: () => __calls.push(['exit']), srAvailable: () => true, srEngineList: () => '[]', srStart: (l, e) => __calls.push(['sr', l]), srStop() {}, saveFile() {},
   };
 };
 // open the app as a set-up user; o.state(S) may change the stored state before the start

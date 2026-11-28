@@ -148,7 +148,7 @@ const Reciters = (() => {
   };
   const isFav = id => (C().favRec || []).includes(id);
   const toggleFav = id => { const f = C().favRec || (C().favRec = []); const i = f.indexOf(id); if (i < 0) f.unshift(id); else f.splice(i, 1); Store.save(); };
-  const select = id => { C().reciter = id; Store.save(); Player.restart(); };
+  const select = id => { C().reciter = id; if (!isSurah(id)) C().reciterAyah = id; Store.save(); Player.restart(); }; // reciterAyah: the verse-by-verse reciter used for single ayahs
 
   /* ---- online catalogue (read through the native layer to avoid CORS; cached for offline) ---- */
   let cat = null, loading = null;
@@ -285,10 +285,11 @@ const Player = (() => {
   const play = (ranges, o) => {
     if (Rec.active()) { UI.toast('أوقف التسجيل أولًا'); return; }
     const c = Store.S.cfg; rec = c.reciter;
+    // a reciter recorded as whole surahs cannot give one ayah (it would stream the whole surah): use a verse-by-verse reciter then
+    if (Reciters.isSurah(rec) && Q.expand(ranges).length < Q.SU[Q.surahOf[ranges[0][0]]].count) { rec = c.reciterAyah || 'Husary_64kbps'; if (!play.told) { play.told = 1; UI.toast('هذا القارئ مسجَّل سورًا كاملة، فاستُعمل «' + Reciters.name(rec) + '» (آية آية) لهذه الآية'); } }
     opts = Object.assign({ each: c.playRepeat || 1, loop: 1, gap: c.playGap || 0 }, o);
     list = build(ranges);
     if (!list.length) { UI.toast(Reciters.isSurah(rec) ? 'هذه السورة غير مسجّلة لهذا القارئ — اختر قارئًا آخر' : 'لا شيء للتشغيل'); return; }
-    if (Reciters.isSurah(rec) && Q.expand(ranges).length < Q.SU[list[0].s].count) UI.toast('هذا القارئ يُشغَّل سورةً كاملة؛ لتكرار آيات بعينها اختر قارئًا من «آية آية»');
     i = 0; rep = 0; loops = 0; fails = 0; on = true; clearTimeout(gapT); gapT = null;
     load();
   };

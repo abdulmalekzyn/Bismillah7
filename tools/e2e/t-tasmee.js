@@ -66,7 +66,29 @@ module.exports = async () => {
   await stop();
   // hidden words are all the same size, so their length gives nothing away
   await p.evaluate(() => { Mushaf.open({ page: 50 }); Act.mTasmee(); }); await p.waitForTimeout(900);
-  ok(await p.evaluate(() => { const w = [...document.querySelectorAll('.tw.h')].map(e => Math.round(e.getBoundingClientRect().width)); return w.length > 20 && Math.max(...w) - Math.min(...w) <= 1; }), 'every hidden word is the same width');
+  ok(await p.evaluate(() => [...document.querySelectorAll('.ln')].every(l => { const w = [...l.querySelectorAll('.tw.h')].map(e => Math.round(e.getBoundingClientRect().width)); return !w.length || Math.max(...w) - Math.min(...w) <= 1; }) && document.querySelectorAll('.tw.h').length > 20), 'in a line, every hidden word is the same width');
+  await stop();
+  // starting by the voice: from a page, the first words decide where it begins
+  await p.evaluate(() => { Mushaf.open({ page: Mushaf.pageOfAyah(Q.gid(1, 3)) }); Act.mTasmee(); }); await p.waitForTimeout(800);
+  ok(await p.evaluate(() => Tasmee._T.locate), 'a tasmee\' started from a page waits for the first words');
+  await say('الذين يؤمنون بالغيب'); ok(await p.evaluate(() => !Tasmee._T.locate && Tasmee._T.words[Tasmee._T.exp[Tasmee._T.base - 1].w].g === Q.gid(1, 3)), 'it began at the ayah the reader began with (2:3)');
+  await stop();
+  // very short words are never forgiven
+  // repetition session: counts every reading, then links
+  await p.evaluate(() => { Store.S.cfg.rep = { ayah: 3, link: 2, page: 2, pageLink: 2 }; Mushaf.open({ page: 1 }); Rep.start(0); }); await p.waitForTimeout(900);
+  const R = () => p.evaluate(() => { const r = Tasmee._T.rep; return { i: r.i, n: r.n, kind: r.plan.steps[r.i].kind, times: r.plan.steps[r.i].times }; });
+  await say('بسم الله الرحمن الرحيم'); ok((await R()).n === 1, 'one reading is counted');
+  await say('بسم الله الرحمن الرحيم بسم الله الرحمن الرحيم'); let r = await R(); ok(r.i === 1 && r.kind === 'link', 'after the set number it goes on to linking ayah with ayah');
+  await say('بسم الله الرحمن الرحيم الحمد لله رب العالمين'); await say('بسم الله الرحمن الرحيم الحمد لله رب العالمين'); r = await R(); ok(r.i === 2, 'then the next link');
+  ok(await p.evaluate(() => Store.S.sessions.filter(x => x.type === 'rep').length === 1), 'the session is saved');
+  await p.evaluate(() => Act.tsmStop()); await p.waitForTimeout(200);
+  const sv = await p.evaluate(() => Store.S.sessions.find(x => x.type === 'rep')); ok(sv.i === 2, 'saved where it stopped');
+  await p.evaluate(s => Tasmee.resume(s), sv); await p.waitForTimeout(800); r = await R(); ok(r.i === 2, 'and continued from there');
+  await stop();
+  // short words (2-3 letters) are never forgiven; longer ones are
+  await p.evaluate(() => { Mushaf.open({ page: 2 }); Tasmee.start([[Q.gid(1, 2), Q.gid(1, 2)]], 'x'); }); await p.waitForTimeout(800);
+  await say('ذلك الكتاب لو ريب فيه'); ok((await st()).base === 2, 'a short word heard wrong (لو for لا) is not accepted (' + (await st()).base + ')');
+  await say('لا ريب فيه'); ok((await st()).base === 5, 'the right short word is');
   await stop();
   // hints
   await p.evaluate(() => { Mushaf.open({ page: 1 }); Act.mTasmee(); }); await p.waitForTimeout(800);

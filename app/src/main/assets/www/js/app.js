@@ -6,6 +6,7 @@ const Startup = {
     if (this.done || !Store.S.setup) return; this.done = true;
     const ui = Store.S.ui;
     if (!ui.edInit) { ui.edInit = 1; ui.edition = 'text'; Store.save(); } // default: the light text mushaf set in the lines of the King Fahd Complex printing
+    if (!ui.tsmV) { ui.tsmV = 1; Store.S.cfg.tsmStrict = true; Store.save(); } // tasmee': not passing a mistake is the default
     Editions.migrate(); // frees the page images the first versions downloaded by themselves
     setTimeout(() => {
       const e = Editions.get(ui.edition); if (e.ext) Editions.download(e.id, true); // completes (or resumes) a chosen printed edition (Wi-Fi only unless allowed)
