@@ -1,0 +1,137 @@
+# id	en	tr	id	ur	fr
+1mml78c	Surah	Sure	Surah	سورۃ	Sourate
+0n14nra	From Surah {} to Surah {}	{} suresinden {} suresine	Dari surah {} sampai surah {}	سورۃ {} سے سورۃ {} تک	De la sourate {} à la sourate {}
+1g9uu2x	{}: ayah {}	{}: {}. ayet	{}: ayat {}	{}: آیت {}	{} : verset {}
+0bsu30w	≈ {} juz	≈ {} cüz	≈ {} juz	≈ {} پارے	≈ {} juz'
+1npj7x2	About a quarter page	Yaklaşık çeyrek sayfa	Sekitar seperempat halaman	تقریباً چوتھائی صفحہ	Environ un quart de page
+06jkl92	About half a page	Yaklaşık yarım sayfa	Sekitar setengah halaman	تقریباً آدھا صفحہ	Environ une demi-page
+1bcvu6z	≈ {} pages	≈ {} sayfa	≈ {} halaman	≈ {} صفحات	≈ {} pages
+0eukehy	MB	MB	MB	MB	Mo
+1rwkks4	KB	KB	KB	KB	Ko
+0u5so7r	General	Genel	Umum	عمومی	Général
+1079hr4	Reflection	Tefekkür	Tadabbur	تدبر	Méditation
+0zfp3wk	Tafsir	Tefsir	Tafsir	تفسیر	Tafsir
+0nhjgo7	Similar verses	Benzer ayetler	Ayat mirip	متشابہات	Versets similaires
+1oo36oo	Recitation mistakes	Okuma hataları	Kesalahan bacaan	تلاوت کی غلطیاں	Erreurs de récitation
+15iyh62	Tajweed	Tecvid	Tajwid	تجوید	Tajwid
+1jogn35	Mistakes	Hatalı yerler	Tempat kesalahan	غلطی کے مقامات	Erreurs
+0ly73x8	Similar verses	Benzer ayetler	Ayat mirip	متشابہات	Versets similaires
+11ynai8	Reading marks	Okuma işaretleri	Penanda bacaan	تلاوت کے نشان	Marque-pages de lecture
+1jd1255	New memorization	Yeni ezber	Hafalan baru	نیا حفظ	Nouvelle mémorisation
+06gf33p	Review	Tekrar	Murajaah	دہرائی	Révision
+059c64l	Night preparation	Gece hazırlığı	Persiapan malam	رات کی تیاری	Préparation du soir
+162s81h	Note groups	Not grupları	Kelompok catatan	نوٹس کی درجہ بندی	Groupes de notes
+0e6ujrc	Bookmark groups	Yer imi grupları	Kelompok penanda	نشانیوں کی درجہ بندی	Groupes de marque-pages
+1oi2kt0	New group name	Yeni grup adı	Nama kelompok baru	نئی درجہ بندی کا نام	Nom du nouveau groupe
+1fa5snk	Name your groups as you like. Renaming applies to everything inside.	Grupları dilediğiniz gibi adlandırın. Ad değişikliği içindeki her şeye uygulanır.	Beri nama kelompok sesuka Anda. Perubahan nama berlaku untuk semua isinya.	درجہ بندیوں کے نام اپنی مرضی سے رکھیں۔ نام بدلنے سے اس کے اندر سب پر اطلاق ہوگا۔	Nommez vos groupes comme vous voulez. Le nouveau nom s'applique à tout leur contenu.
+12loc2f	Add	Ekle	Tambah	شامل کریں	Ajouter
+10m12p4	Done	Tamam	Selesai	ہو گیا	Terminé
+05da2rv	Delete “{}” with its bookmarks ({})?	“{}” grubu yer imleriyle ({}) silinsin mi?	Hapus “{}” beserta penandanya ({})?	“{}” کو اس کی نشانیوں ({}) سمیت حذف کریں؟	Supprimer « {} » avec ses marque-pages ({}) ?
+04ihwwo	Delete “{}”? Its notes ({}) will move to the first group.	“{}” silinsin mi? Notları ({}) ilk gruba taşınacak.	Hapus “{}”? Catatannya ({}) akan dipindahkan ke kelompok pertama.	“{}” حذف کریں؟ اس کے نوٹس ({}) پہلی درجہ بندی میں منتقل ہو جائیں گے۔	Supprimer « {} » ? Ses notes ({}) iront dans le premier groupe.
+0b8eysb	Delete	Sil	Hapus	حذف کریں	Supprimer
+0idaqqd	Remove bookmark	Yer imini kaldır	Hapus penanda	نشانی ہٹائیں	Retirer le marque-page
+0envx8t	A new group, named by you	Kendi adlandırdığınız yeni grup	Kelompok baru dengan nama Anda	اپنے نام سے نئی درجہ بندی	Un nouveau groupe, à votre nom
+0xfnbv1	Bookmark	Yer imi	Penanda	نشانی	Marque-page
+1gtuw9g	Bookmark added to “	Yer imi şuraya eklendi: “	Penanda ditambahkan ke “	نشانی شامل ہو گئی: “	Marque-page ajouté à «
+1w4lv7k	Bookmark removed	Yer imi kaldırıldı	Penanda dihapus	نشانی ہٹا دی گئی	Marque-page retiré
+1eylgsq	“{}” finished, {} items failed — try again to complete them	“{}” bitti, {} öğe indirilemedi — tamamlamak için yeniden deneyin	“{}” selesai, {} item gagal — coba lagi untuk melengkapinya	“{}” مکمل، {} اشیاء ناکام — مکمل کرنے کے لیے دوبارہ کوشش کریں	« {} » terminé, {} éléments ont échoué — réessayez pour compléter
+128i7yu	“{}” downloaded	“{}” indirildi	“{}” selesai diunduh	“{}” ڈاؤن لوڈ ہو گیا	« {} » téléchargé
+1ekm6g8	Download finished, {} files failed — try again to complete them	İndirme bitti, {} dosya indirilemedi — tamamlamak için yeniden deneyin	Unduhan selesai, {} file gagal — coba lagi untuk melengkapinya	ڈاؤن لوڈ مکمل، {} فائلیں ناکام — دوبارہ کوشش کریں	Téléchargement terminé, {} fichiers ont échoué — réessayez
+1v8fxoh	Recitation downloaded	Tilavet indirildi	Murattal selesai diunduh	تلاوت ڈاؤن لوڈ ہو گئی	Récitation téléchargée
+0h41ufe	failed	başarısız	gagal	ناکام	échec
+1gf1di0	Stop	Durdur	Hentikan	روکیں	Arrêter
+0wsow7g	This edition is fully downloaded	Bu baskı tamamen indirildi	Edisi ini sudah terunduh lengkap	یہ نسخہ مکمل ڈاؤن لوڈ ہو چکا ہے	Cette édition est entièrement téléchargée
+12h39v2	The previous edition was removed to save space	Yer açmak için önceki baskı silindi	Edisi sebelumnya dihapus untuk menghemat ruang	جگہ بچانے کے لیے پچھلا نسخہ حذف کر دیا گیا	L'édition précédente a été supprimée pour gagner de la place
+0r21f8w	Al-Mukhtasar fi al-Tafsir	el-Muhtasar fi't-Tefsir	Al-Mukhtashar fi at-Tafsir	المختصر فی التفسیر	Al-Mukhtasar fi at-Tafsir
+1kls0v3	Brief and clear; each surah opens with its aims, which helps you picture its theme	Kısa ve açık; her sure, konusunu kavratan amaçlarıyla başlar	Ringkas dan jelas; setiap surah diawali tujuannya sehingga temanya mudah dibayangkan	مختصر اور واضح؛ ہر سورۃ اپنے مقاصد سے شروع ہوتی ہے جس سے موضوع سمجھنا آسان ہوتا ہے	Bref et clair ; chaque sourate commence par ses objectifs, ce qui aide à saisir son thème
+0q5fhdo	Al-Tafsir al-Muyassar	et-Tefsiru'l-Müyesser	At-Tafsir al-Muyassar	التفسیر المیسر	At-Tafsir al-Muyassar
+1asu25o	The meaning of the ayah in short, simple words — ideal right before memorizing	Ayetin anlamı kısa ve sade cümlelerle — ezberden hemen önce okumak için ideal	Makna ayat dengan kalimat singkat dan mudah — cocok tepat sebelum menghafal	آیت کا مطلب آسان اور مختصر الفاظ میں — حفظ سے پہلے پڑھنے کے لیے بہترین	Le sens du verset en mots simples et courts — idéal juste avant de mémoriser
+01gr7s6	Tafsir al-Sa'di	Sa'dî Tefsiri	Tafsir As-Sa'di	تفسیر سعدی	Tafsir As-Sa'di
+1awoyeu	Smooth meanings and lessons that bring the ayah close to the heart	Ayeti kalbe yaklaştıran akıcı anlamlar ve faydalar	Makna dan faedah yang mengalir, mendekatkan ayat ke hati	سلیس معانی اور فوائد جو آیت کو دل کے قریب کرتے ہیں	Des sens et leçons fluides qui rapprochent le verset du cœur
+0c1eqxo	Tafsir al-Jalalayn	Celâleyn Tefsiri	Tafsir Al-Jalalain	تفسیر جلالین	Tafsir Al-Jalalayn
+09wekg4	A concise commentary that follows the words of the ayah	Ayetin lafzına bitişik kısa açıklama	Penjelasan ringkas yang mengikuti lafaz ayat	آیت کے الفاظ کے ساتھ مختصر شرح	Un commentaire concis qui suit les mots du verset
+08nvbcv	Al-Wajiz by al-Wahidi	Vâhidî'nin el-Vecîz'i	Al-Wajiz karya Al-Wahidi	الوجیز للواحدی	Al-Wajiz d'Al-Wahidi
+1eeij53	One of the shortest and earliest tafsirs	En kısa ve en eski tefsirlerden	Salah satu tafsir paling ringkas dan paling awal	سب سے مختصر اور قدیم تفاسیر میں سے	L'un des tafsirs les plus courts et les plus anciens
+0biczea	Al-Muyassar fi Gharib al-Qur'an	el-Müyesser fî Garîbi'l-Kur'ân	Al-Muyassar fi Gharib Al-Qur'an	المیسر فی غریب القرآن	Al-Muyassar fi Gharib Al-Qur'an
+1ove7m6	Meanings of the unusual words in the ayah — so you never memorize what you don't understand	Ayetteki garip kelimelerin anlamları — anlamadığınızı ezberlemeyin	Makna kata-kata asing dalam ayat — agar tidak menghafal yang tidak dipahami	آیت کے مشکل الفاظ کے معانی — تاکہ بغیر سمجھے حفظ نہ ہو	Le sens des mots rares du verset — pour ne pas mémoriser sans comprendre
+13zf8ys	Al-Siraj fi Bayan Gharib al-Qur'an	es-Sirâc fî Beyâni Garîbi'l-Kur'ân	As-Siraj fi Bayan Gharib Al-Qur'an	السراج فی بیان غریب القرآن	As-Siraj fi Bayan Gharib Al-Qur'an
+0qo0cuw	Word meanings in brief	Kelime anlamları kısaca	Makna kosakata secara singkat	الفاظ کے معانی مختصراً	Le sens des mots en bref
+1ooduvn	Simplified grammatical analysis (I'rab)	Kolaylaştırılmış i'râb	I'rab yang dimudahkan	آسان اعراب	I'rab simplifié
+1kuedtc	Simple grammar that fixes the vowels of each word	Kelimelerin harekelerini sağlamlaştıran sade i'râb	Analisis tata bahasa sederhana untuk memantapkan harakat kata	آسان اعراب جو الفاظ کے حرکات درست کرتا ہے	Une grammaire simple qui fixe les voyelles des mots
+0fg82ag	Nazm al-Durar — the coherence of verses and surahs (al-Biqa'i)	Nazmu'd-Durer — ayet ve surelerin uyumu (Bikâî)	Nazm Ad-Durar — keterkaitan ayat dan surah (Al-Biqa'i)	نظم الدرر فی تناسب الآیات والسور (البقاعی)	Nazm ad-Durar — la cohérence des versets et des sourates (Al-Biqa'i)
+157m6ou	The fullest work on how each ayah connects to the one before — a key reference for linking ayahs	Her ayetin öncekiyle bağlantısını en geniş işleyen eser — ayetleri birbirine bağlamada temel kaynak	Karya terluas tentang hubungan setiap ayat dengan sebelumnya — rujukan utama untuk menyambung ayat	ہر آیت کا پچھلی آیت سے تعلق بیان کرنے والی سب سے جامع کتاب — آیات جوڑنے کی بنیادی کتاب	L'ouvrage le plus complet sur le lien de chaque verset avec le précédent — une référence pour enchaîner les versets
+1kq8fvq	Al-Tahrir wa al-Tanwir (Ibn Ashur)	et-Tahrîr ve't-Tenvîr (İbn Âşûr)	At-Tahrir wa At-Tanwir (Ibnu Asyur)	التحریر والتنویر (ابن عاشور)	At-Tahrir wa at-Tanwir (Ibn Achour)
+0dkbj5a	Attentive to the links between ayahs and the aims of each surah	Ayetler arası münasebete ve surelerin amaçlarına önem verir	Memperhatikan munasabah antarayat dan tujuan surah	آیات کے باہمی ربط اور سورتوں کے مقاصد پر توجہ	Attentif aux liens entre les versets et aux objectifs des sourates
+0owl0eu	Tafsir Ibn Kathir	İbn Kesîr Tefsiri	Tafsir Ibnu Katsir	تفسیر ابن کثیر	Tafsir Ibn Kathir
+05j27o8	Explains the Qur'an by the Qur'an, linking the ayah to its parallels	Kur'an'ı Kur'an'la açıklar, ayeti benzerlerine bağlar	Menafsirkan Al-Qur'an dengan Al-Qur'an, menghubungkan ayat dengan padanannya	قرآن کی تفسیر قرآن سے کرتا ہے اور آیت کو اس جیسی آیات سے جوڑتا ہے	Explique le Coran par le Coran et relie le verset à ses semblables
+1126t6f	Adwa' al-Bayan (al-Shinqiti)	Advâu'l-Beyân (Şinkîtî)	Adhwa' Al-Bayan (Asy-Syinqithi)	اضواء البیان (الشنقیطی)	Adwa' al-Bayan (Ach-Chinqiti)
+04my2st	Explaining the Qur'an by the Qur'an — gathers similar passages	Kur'an'ı Kur'an'la tefsir — benzer yerleri bir araya getirir	Tafsir Al-Qur'an dengan Al-Qur'an — mengumpulkan ayat-ayat yang mirip	قرآن کی قرآن سے تفسیر — متشابہ مقامات کو جمع کرتا ہے	Le Coran expliqué par le Coran — rassemble les passages similaires
+0usdfn6	Tadabbur wa 'Amal	Tedebbür ve Amel	Tadabbur wa 'Amal	تدبر و عمل	Tadabbur wa 'Amal
+13jcwji	Reflective and practical pauses that fix the meaning	Anlamı pekiştiren tefekkür ve uygulama durakları	Renungan dan pelajaran praktis yang memantapkan makna	تدبر اور عملی نکات جو معنی کو پختہ کرتے ہیں	Des pauses de méditation et de pratique qui ancrent le sens
+0obf3d7	Tafsir al-Tabari	Taberî Tefsiri	Tafsir Ath-Thabari	تفسیر طبری	Tafsir At-Tabari
+05hnicp	The mother reference of narration-based tafsir	Rivayet tefsirinin ana kaynağı	Rujukan induk tafsir bil ma'tsur	تفسیر بالماثور کا بنیادی مرجع	La référence mère du tafsir par la tradition
+0cpf0i7	Tafsir al-Baghawi	Begavî Tefsiri	Tafsir Al-Baghawi	تفسیر بغوی	Tafsir Al-Baghawi
+1dgq9a9	A medium-length narration-based tafsir	Orta hacimli rivayet tefsiri	Tafsir bil ma'tsur berukuran sedang	متوسط حجم کی تفسیر بالماثور	Un tafsir par la tradition de taille moyenne
+0rdhuz1	Tafsir al-Qurtubi	Kurtubî Tefsiri	Tafsir Al-Qurthubi	تفسیر قرطبی	Tafsir Al-Qurtubi
+1w239qo	The compendium of the rulings of the Qur'an	Kur'an ahkâmının câmii	Himpunan hukum-hukum Al-Qur'an	احکام القرآن کا جامع	Le recueil des statuts du Coran
+0m5mr06	Al-Tafsir al-Wasit (Tantawi)	et-Tefsîru'l-Vasît (Tantâvî)	At-Tafsir Al-Wasith (Thanthawi)	التفسیر الوسیط (طنطاوی)	At-Tafsir al-Wasit (Tantawi)
+1sw6bax	A detailed modern tafsir	Ayrıntılı çağdaş tefsir	Tafsir kontemporer yang terperinci	مفصل جدید تفسیر	Un tafsir contemporain détaillé
+0euz09a	Fath al-Qadir (al-Shawkani)	Fethu'l-Kadîr (Şevkânî)	Fath Al-Qadir (Asy-Syaukani)	فتح القدیر (الشوکانی)	Fath al-Qadir (Ach-Chawkani)
+0bcpydg	Combines narration and reasoning	Rivayet ve dirayeti birleştirir	Memadukan riwayat dan dirayah	روایت اور درایت کو جمع کرتا ہے	Allie la tradition et la réflexion
+15wqsqs	Zad al-Masir (Ibn al-Jawzi)	Zâdü'l-Mesîr (İbnü'l-Cevzî)	Zad Al-Masir (Ibnul Jauzi)	زاد المسیر (ابن الجوزی)	Zad al-Masir (Ibn al-Jawzi)
+0386qj4	Gathers the opinions concisely	Görüşleri kısaca toplar	Menghimpun pendapat secara ringkas	اقوال کو اختصار سے جمع کرتا ہے	Rassemble les avis avec concision
+1mrr8qw	Tafsir Ibn Uthaymeen	İbn Useymîn Tefsiri	Tafsir Ibnu Utsaimin	تفسیر ابن عثیمین	Tafsir Ibn 'Uthaymin
+01m5b6h	Lessons drawn from the ayahs	Ayetlerden çıkarılan faydalar	Faedah yang diambil dari ayat-ayat	آیات سے اخذ کردہ فوائد	Leçons tirées des versets
+1xsb24b	Helps memorization	Ezbere yardımcı	Membantu hafalan	حفظ میں مددگار	Aide à la mémorisation
+06c1qte	Short and easy — read before memorizing a passage so it settles with understanding	Kısa ve kolay — bir bölümü ezberlemeden önce okuyun ki anlayarak yerleşsin	Singkat dan mudah — baca sebelum menghafal agar melekat dengan pemahaman	مختصر اور آسان — حصہ حفظ کرنے سے پہلے پڑھیں تاکہ سمجھ کے ساتھ پختہ ہو	Court et facile — lisez-le avant de mémoriser un passage pour qu'il s'ancre avec compréhension
+1llzxm8	Vocabulary and grammar	Kelimeler ve i'râb	Kosakata dan i'rab	مفردات اور اعراب	Vocabulaire et grammaire
+1k4gu3x	To get word meanings and vowels right	Kelime anlamlarını ve harekeleri doğru öğrenmek için	Untuk memantapkan makna kata dan harakatnya	الفاظ کے معانی اور حرکات درست کرنے کے لیے	Pour bien saisir le sens des mots et leurs voyelles
+0kqx0xn	References for linking and understanding	Bağlantı ve anlamaya yardımcı kaynaklar	Rujukan untuk menyambung dan memahami	ربط اور فہم کے لیے مراجع	Références pour relier et comprendre
+1eslflc	To link the ayah to what precedes it and to its parallels, and to grasp the aims of the surah	Ayeti öncesine ve benzerlerine bağlamak, surenin amaçlarını kavramak için	Untuk menghubungkan ayat dengan sebelumnya dan padanannya, serta memahami tujuan surah	آیت کو پچھلی آیت اور اس جیسی آیات سے جوڑنے اور سورۃ کے مقاصد سمجھنے کے لیے	Pour relier le verset à ce qui précède et à ses semblables, et saisir les objectifs de la sourate
+1vjz244	Nazm al-Durar	Nazmu'd-Durer	Nazm Ad-Durar	نظم الدرر	Nazm ad-Durar
+13mya9b	Ibn Ashur	İbn Âşûr	Ibnu Asyur	ابن عاشور	Ibn Achour
+1vjiizv	Ibn Kathir	İbn Kesîr	Ibnu Katsir	ابن کثیر	Ibn Kathir
+16wgwgs	Adwa' al-Bayan	Advâu'l-Beyân	Adhwa' Al-Bayan	اضواء البیان	Adwa' al-Bayan
+0j6z6pn	Al-Mukhtasar	el-Muhtasar	Al-Mukhtashar	المختصر	Al-Mukhtasar
+1rntnkm	Al-Muyassar	el-Müyesser	Al-Muyassar	المیسر	Al-Muyassar
+191pqjr	Al-Sa'di	Sa'dî	As-Sa'di	سعدی	As-Sa'di
+0qh21zd	Al-Jalalayn	Celâleyn	Al-Jalalain	جلالین	Al-Jalalayn
+1badfi0	Gharib al-Qur'an	Garîbü'l-Kur'ân	Gharib Al-Qur'an	غریب القرآن	Gharib al-Qur'an
+1otxi29	Al-Siraj	es-Sirâc	As-Siraj	السراج	As-Siraj
+1fmlg18	I'rab	İ'râb	I'rab	اعراب	I'rab
+092wdyc	Already downloaded	Zaten indirildi	Sudah diunduh	پہلے ہی ڈاؤن لوڈ ہو چکا	Déjà téléchargé
+0jt6jok	This book has no commentary for this ayah.	Bu kitapta bu ayetin tefsiri yok.	Tidak ada tafsir untuk ayat ini dalam kitab ini.	اس کتاب میں اس آیت کی تفسیر موجود نہیں۔	Ce livre ne commente pas ce verset.
+1tma7r5	Tafsir	Tefsir	Tafsir	تفسیر	Tafsir
+1g0iopj	Note	Not	Catatan	نوٹ	Note
+12lsu7y	Mushaf	Mushaf	Mushaf	مصحف	Mushaf
+0z3eqz4	{} · page {}	{} · sayfa {}	{} · halaman {}	{} · صفحہ {}	{} · page {}
+0xdxu4t	Previous	Önceki	Sebelumnya	پچھلا	Précédent
+1wrai4a	Next	Sonraki	Berikutnya	اگلا	Suivant
+1dxg4tz	All tafsirs	Tüm tefsirler	Semua tafsir	تمام تفاسیر	Tous les tafsirs
+1955en2	Preparing the index…	Dizin hazırlanıyor…	Menyiapkan indeks…	فہرست تیار ہو رہی ہے…	Préparation de l'index…
+1xk4ox1	Type a word or part of an ayah — no need for diacritics or hamzas.	Bir kelime ya da ayetin bir kısmını yazın — hareke ve hemze gerekmez.	Ketik satu kata atau potongan ayat — tidak perlu harakat atau hamzah.	کوئی لفظ یا آیت کا حصہ لکھیں — اعراب اور ہمزہ کی ضرورت نہیں۔	Tapez un mot ou une partie de verset — sans voyelles ni hamzas.
+17bto5l	showing the first 150	ilk 150 gösteriliyor	menampilkan 150 pertama	پہلے 150 دکھائے جا رہے ہیں	les 150 premiers sont affichés
+0bsov0m	Ayahs found: {}	Bulunan ayet: {}	Jumlah ayat: {}	آیات کی تعداد: {}	Versets trouvés : {}
+06etu2y	No results. Try a shorter word or another spelling.	Sonuç yok. Daha kısa bir kelime ya da başka bir yazım deneyin.	Tidak ada hasil. Coba kata yang lebih pendek atau ejaan lain.	کوئی نتیجہ نہیں۔ چھوٹا لفظ یا دوسرا املا آزمائیں۔	Aucun résultat. Essayez un mot plus court ou une autre graphie.
+03r83zz	p. {} · Juz {}	s. {} · {}. cüz	hlm. {} · Juz {}	ص {} · پارہ {}	p. {} · juz' {}
+0f0499g	Search the Mushaf	Mushafta ara	Cari di Mushaf	مصحف میں تلاش	Rechercher dans le Mushaf
+12055sp	Search the Qur'an…	Kur'an'da ara…	Cari di Al-Qur'an…	قرآن میں تلاش کریں…	Rechercher dans le Coran…
+19hlyjj	Search result	Arama sonucu	Hasil pencarian	تلاش کا نتیجہ	Résultat de recherche
+0ratnoh	{} pages of today's portion left	Bugünkü virdden {} sayfa kaldı	Sisa target hari ini {} halaman	آج کے ورد کے {} صفحات باقی	Il reste {} pages pour aujourd'hui
+1p7jnv0	Today's portion is done	Bugünkü vird tamamlandı	Target hari ini selesai	آج کا ورد مکمل	La portion du jour est faite
+02gpevc	Reading khatm:	Tilavet hatmi:	Khatam tilawah:	تلاوت کا ختم:	Khatm de lecture :
+1pob3mg	You have completed the Qur'an — may Allah accept it from you	Kur'an'ı hatmettiniz, Allah kabul etsin	Anda telah khatam Al-Qur'an, semoga Allah menerimanya	آپ نے قرآن ختم کر لیا، اللہ قبول فرمائے	Vous avez terminé le Coran — qu'Allah l'accepte de vous
+1w9dqcm	This is khatm number {}. Renew the pledge and start a new one.	Bu {}. hatminiz. Ahdi yenileyip yeni bir hatme başlayın.	Ini khatam ke-{}. Perbarui tekad dan mulai khatam baru.	یہ آپ کا ختم نمبر {} ہے۔ عہد تازہ کریں اور نیا ختم شروع کریں۔	C'est votre khatm n° {}. Renouvelez l'engagement et commencez-en un nouveau.
+0eeobiq	New khatm	Yeni hatim	Khatam baru	نیا ختم	Nouveau khatm
+1o96hfi	Reading recorded up to page {}	Okumanız {}. sayfaya kadar kaydedildi	Bacaan tercatat sampai halaman {}	صفحہ {} تک آپ کی تلاوت درج ہو گئی	Lecture enregistrée jusqu'à la page {}
+0qdtzdj	3 days	3 gün	3 hari	3 دن	3 jours
+0rl11hy	A week	Bir hafta	Seminggu	ایک ہفتہ	Une semaine
+1erkk09	10 days	10 gün	10 hari	10 دن	10 jours
+0pf1lz0	15 days	15 gün	15 hari	15 دن	15 jours
+1povnzb	A month	Bir ay	Sebulan	ایک مہینہ	Un mois
+0bmr3n6	Two months	İki ay	Dua bulan	دو مہینے	Deux mois
+0voyxt6	Previous khatms: {}	Önceki hatimler: {}	Khatam sebelumnya: {}	پچھلے ختم: {}	Khatms précédents : {}
+0jsr7j9	“Read the Qur'an, for it will come on the Day of Resurrection as an intercessor for its companions.”	“Kur'an okuyun; çünkü o, kıyamet gününde okuyanlarına şefaatçi olarak gelecektir.”	“Bacalah Al-Qur'an, karena ia akan datang pada hari kiamat sebagai pemberi syafaat bagi pembacanya.”	“قرآن پڑھا کرو، کیونکہ یہ قیامت کے دن اپنے پڑھنے والوں کے لیے سفارشی بن کر آئے گا۔”	« Lisez le Coran, car il viendra le Jour de la Résurrection intercéder pour ses compagnons. »
+0p6iagx	Narrated by Muslim	Müslim rivayet etmiştir	HR. Muslim	مسلم نے روایت کیا	Rapporté par Muslim
+1nbwnt2	Start a reading khatm	Tilavet hatmine başla	Mulai khatam tilawah	تلاوت کا ختم شروع کریں	Commencer un khatm de lecture
+0o2lkts	Choose the duration; the app splits the daily portion and adjusts it if you get ahead or behind.	Süreyi seçin; uygulama günlük virdi böler, öne geçer ya da geride kalırsanız ayarlar.	Pilih durasinya; aplikasi membagi target harian dan menyesuaikannya jika Anda maju atau tertinggal.	مدت منتخب کریں؛ ایپ روزانہ کا ورد تقسیم کرے گی اور آگے پیچھے ہونے پر خود بدل دے گی۔	Choisissez la durée ; l'application répartit la portion quotidienne et l'ajuste si vous avancez ou prenez du retard.
